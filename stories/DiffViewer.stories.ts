@@ -1,5 +1,5 @@
 import { DiffViewer } from "../src/components/DiffViewer";
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 
 const ORIGINAL = `---
 title: Meeting Notes

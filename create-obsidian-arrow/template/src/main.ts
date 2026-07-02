@@ -2,10 +2,10 @@
 // This is the one extra line a plugin would add to adopt @arrow-js/framework.
 import "@arrow-js/framework";
 
-import { startRouter } from "./router/client";
-import { applyTheme } from "./sandbox/theme";
+import { startRouter } from "../tools/router/client";
+import { applyTheme } from "../tools/sandbox/theme";
 import "./utilities.css";
-import "./sandbox/sandbox.css";
+import "../tools/sandbox/sandbox.css";
 
 applyTheme();
 

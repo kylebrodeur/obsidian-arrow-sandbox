@@ -36,7 +36,7 @@ STEPS (in order)
    - Apply:    npx create-obsidian-arrow update
    - Then:     pnpm install
    Refreshes scripts/, docs/, .github/, .husky/, biome.json, AGENTS.md, CLAUDE.md,
-   src/viewer/, src/router/, src/sandbox/, src/main.ts, src/utilities.css, test/,
+   tools/, src/main.ts, src/utilities.css, test/,
    and merges package.json scripts/deps. It never touches src/components/, public/,
    index.html, vite.config.ts, tsconfig.json, or .gitignore.
 

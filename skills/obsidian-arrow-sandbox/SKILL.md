@@ -54,14 +54,14 @@ skill (`npx create-obsidian-arrow update`).
 Add `src/components/MyThing.ts` exporting an Arrow `component()`. Use Obsidian
 classes + `var(--…)` tokens first; reach for `oas-*` utility classes
 (`src/utilities.css`) for layout and spacing; add scoped custom CSS only when
-neither covers it. Sandbox-only chrome lives in `src/sandbox/sandbox.css`.
+neither covers it. Sandbox-only chrome lives in `tools/sandbox/sandbox.css`.
 
 Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
 directory, keeping `src/` purely for components. It appears at
 `/components/<slug>` automatically. Minimal example:
 
 ```ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({
@@ -98,4 +98,4 @@ async components, add `@arrow-js/framework` to the plugin and the side-effect
 once — components may use `oas-`-prefixed utility classes (flex, gap, padding,
 typography, border helpers built on Obsidian's token scale). The prefix prevents
 any conflict with Obsidian's selectors; all ported components share one copy.
-Leave sandbox chrome (`src/sandbox/*`) behind.
+Leave sandbox chrome (`tools/sandbox/*`) behind.

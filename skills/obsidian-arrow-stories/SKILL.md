@@ -33,7 +33,7 @@ callouts, tags, suggestion lists, file tree rows, and more.
 **Use Obsidian's class first. Add `oas-*` utilities second. Write custom CSS last.**
 
 If a gap remains after Obsidian's classes and the `oas-*` utilities, add a
-single scoped rule to `src/sandbox/sandbox.css` (sandbox chrome) or a
+single scoped rule to `tools/sandbox/sandbox.css` (sandbox chrome) or a
 co-located component CSS file (e.g. `src/components/MyThing.css`),
 namespaced: `.my-panel button.my-action { … }`.
 
@@ -93,7 +93,7 @@ directory. `src/` contains only component code; `stories/` is user-owned and
 never touched by the update command.
 
 ```ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({
@@ -167,7 +167,7 @@ as separate stories and link them:
 
 ```ts
 // stories/MyThing.stories.ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
 export default defineStories({
     variants: { default: () => MyThing() },
@@ -175,7 +175,7 @@ export default defineStories({
 });
 
 // stories/ToggleRow.stories.ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { ToggleRow } from "../src/components/MyThing";
 export default defineStories({
     componentPath: "src/components/MyThing.ts",  // lives in the same file as MyThing
@@ -268,7 +268,7 @@ browser in both themes, and you're satisfied with the variant coverage.
 ## Quick reference
 
 ```ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { MyThing, MySubThing } from "../src/components/MyThing";
 
 export default defineStories({

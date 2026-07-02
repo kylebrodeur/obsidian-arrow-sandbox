@@ -15,9 +15,9 @@
  *
  * Update refreshes *managed* files from the template and merges package.json
  * scripts + missing deps. Managed = scripts/, docs/, .github/, .husky/,
- * biome.json, AGENTS.md, CLAUDE.md, src/viewer/, src/router/, src/sandbox/,
- * src/main.ts, src/utilities.css, test/. Never touches src/components/, public/,
- * index.html, vite.config.ts, tsconfig.json, or .gitignore. Use --dry-run first.
+ * biome.json, AGENTS.md, CLAUDE.md, tools/, src/main.ts, src/utilities.css,
+ * test/. Never touches src/components/, stories/, public/, index.html,
+ * vite.config.ts, tsconfig.json, or .gitignore. Use --dry-run first.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -29,10 +29,10 @@ const templateDir = path.join(here, "template");
 
 // Files/dirs the template owns and `update` may overwrite/merge.
 //
-// src/ is split: infrastructure subdirs are managed; src/components/ is
-// user-owned and never touched. Everything else (public/, index.html,
-// vite.config.ts, tsconfig.json, lockfile, .gitignore, port-parity.json, …)
-// is also user-owned. Skills aren't here — they're pulled from the published
+// src/components/ and stories/ are user-owned and never touched.
+// tools/ contains all viewer/router/sandbox infrastructure and IS managed.
+// Everything else (public/, index.html, vite.config.ts, tsconfig.json,
+// lockfile, .gitignore, port-parity.json, …) is also user-owned. Skills aren't here — they're pulled from the published
 // repo via `pnpm skills:update`, not vendored into the scaffold.
 const MANAGED = [
 	// Tooling
@@ -43,10 +43,8 @@ const MANAGED = [
 	"biome.json",
 	"AGENTS.md",
 	"CLAUDE.md",
-	// Viewer infrastructure — sandbox-only, NOT src/components/
-	"src/viewer",
-	"src/router",
-	"src/sandbox",
+	// Viewer infrastructure — all managed; src/components/ and stories/ are user-owned
+	"tools",
 	"src/main.ts",
 	"src/utilities.css",
 	// Viewer tests
@@ -196,7 +194,7 @@ function update(targetArg) {
 	console.log(
 		dryRun
 			? "\n(dry run — nothing written.)"
-			: "\nLeft alone: src/components/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore.\n(src/viewer, src/router, src/sandbox, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nRun `pnpm install` then `pnpm check`. Update skills separately with `pnpm skills:update`.\n"
+			: "\nLeft alone: src/components/, stories/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore.\n(tools/, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nRun `pnpm install` then `pnpm check`. Update skills separately with `pnpm skills:update`.\n"
 	);
 }
 

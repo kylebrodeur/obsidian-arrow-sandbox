@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-maintenance
-description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh managed files with create-obsidian-arrow update (scripts, docs, CI, src/viewer, src/router, src/sandbox, src/main.ts, src/utilities.css, test — never src/components/), update agent skills with pnpm skills:update, fix skills scoping for nested repos, and re-pull Obsidian styling.
+description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh managed files with create-obsidian-arrow update (scripts, docs, CI, tools, src/main.ts, src/utilities.css, test — never src/components/), update agent skills with pnpm skills:update, fix skills scoping for nested repos, and re-pull Obsidian styling.
 ---
 
 # Maintaining an existing Obsidian Arrow project
@@ -24,7 +24,7 @@ Refreshes the **managed** files from the latest template and **merges**
 `package.json` scripts + any missing deps.
 
 Managed = `scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`, `AGENTS.md`,
-`CLAUDE.md`, `src/viewer/`, `src/router/`, `src/sandbox/`, `src/main.ts`,
+`CLAUDE.md`, `tools/viewer/`, `tools/router/`, `tools/sandbox/`, `src/main.ts`,
 `src/utilities.css`, `test/`.
 
 **Never touches** `src/components/` (your components), `public/`, `index.html`,

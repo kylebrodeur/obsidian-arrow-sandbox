@@ -5,7 +5,7 @@ import {
 	kebabCase,
 	storyMetaFromGlobKey,
 	titleFromSlug,
-} from "../src/viewer/derive.ts";
+} from "../tools/viewer/derive.ts";
 
 test("kebabCase converts PascalCase and spaces/underscores", () => {
 	assert.equal(kebabCase("SettingsPanel"), "settings-panel");

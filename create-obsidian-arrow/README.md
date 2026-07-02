@@ -46,7 +46,7 @@ prints this hint when it detects nesting.
 
 The scaffolder is create-only, but `update` refreshes an existing project's
 **managed** files (`scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`,
-agent guides, `src/viewer/`, `src/router/`, `src/sandbox/`, `src/main.ts`,
+agent guides, `tools/viewer/`, `tools/router/`, `tools/sandbox/`, `src/main.ts`,
 `src/utilities.css`, `test/`) and merges new `package.json` scripts/deps —
 it never touches `src/components/`, `stories/`, `public/`, `index.html`, or
 build configs:

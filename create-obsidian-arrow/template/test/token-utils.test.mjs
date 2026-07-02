@@ -5,7 +5,7 @@ import {
 	filterTokens,
 	groupTokens,
 	parseCustomProps,
-} from "../src/viewer/token-utils.ts";
+} from "../tools/viewer/token-utils.ts";
 
 test("parseCustomProps extracts custom property declarations from rule text", () => {
 	const css = "body.theme-dark { --text-accent: #a288ff; --size-4-2: 8px; color: red; }";

@@ -93,7 +93,7 @@ in `boundary()`.
   it. Scope under container + element type, use `var(--…)` tokens for values.
 - Add a story by creating `stories/MyThing.stories.ts` — stories live in the
   top-level `stories/` directory (not in `src/`). Import via
-  `"../src/viewer/stories"` and `"../src/components/MyThing"`. See the
+  `"../tools/viewer/stories"` and `"../src/components/MyThing"`. See the
   `obsidian-arrow-stories` skill for the full `defineStories` API (variants,
   children, status, notes). Browse live tokens at `/reference`, curated classes
   at `/reference/classes`.
@@ -106,7 +106,7 @@ in `boundary()`.
 - Scope any custom rule under a container class + element type (e.g.
   `.oas-frame button.oas-theme-toggle`) so it beats Obsidian's global
   `button:not(.clickable-icon)` rule and never leaks. Sandbox-only chrome lives
-  in `src/sandbox/sandbox.css`; component styling stays on Obsidian classes.
+  in `tools/sandbox/sandbox.css`; component styling stays on Obsidian classes.
 
 ## Verify before claiming done
 
@@ -128,7 +128,7 @@ is mechanical: copy the component file into the plugin's view directory and
 mount it from `ItemView.onOpen()` via `template(this.contentEl)`. If it uses
 `boundary()`/async components, add `@arrow-js/framework` to the plugin and the
 `import '@arrow-js/framework'` side-effect import. Strip any sandbox chrome
-(`src/sandbox/*`) — that stays here.
+(`tools/sandbox/*`) — that stays here.
 
 **Bring `src/utilities.css` along.** Components may use `oas-`-prefixed utility
 classes (flex, gap, padding, typography, border — all built on Obsidian's token

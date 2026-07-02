@@ -78,7 +78,7 @@ status flag, DRY patterns) see the `obsidian-arrow-stories` skill.
 **Port a component into a plugin:** copy the component file and `src/utilities.css`
 (once, shared by all ports) into the plugin. Mount from `ItemView.onOpen()` via
 `template(this.contentEl)`. If it uses `boundary()`/async, add
-`@arrow-js/framework` and `import '@arrow-js/framework'`. Leave `src/sandbox/*`
+`@arrow-js/framework` and `import '@arrow-js/framework'`. Leave `tools/sandbox/*`
 behind.
 
 ## Scaffold vs. clone

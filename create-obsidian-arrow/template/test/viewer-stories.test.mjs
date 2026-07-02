@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defineStories, normalizeVariants, validateStoryDef } from "../src/viewer/stories.ts";
+import { defineStories, normalizeVariants, validateStoryDef } from "../tools/viewer/stories.ts";
 
 test("defineStories is an identity that preserves the def", () => {
 	const def = { variants: { default: () => "x" } };

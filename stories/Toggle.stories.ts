@@ -1,6 +1,6 @@
 import { reactive } from "@arrow-js/core";
 import { Toggle } from "../src/components/SettingsPanel";
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 
 export default defineStories({
 	description: "Obsidian checkbox-container toggle used by SettingsPanel.",

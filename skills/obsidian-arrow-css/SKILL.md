@@ -162,7 +162,7 @@ Obsidian's global rules have specificity **(0,1,1)** — e.g.
 ```
 
 Rules:
-- Sandbox-only chrome (toolbar, frame, sidebar) → `src/sandbox/sandbox.css`
+- Sandbox-only chrome (toolbar, frame, sidebar) → `tools/sandbox/sandbox.css`
 - Component-specific overrides → a co-located `MyThing.css` imported in `main.ts`,
   or scoped rules in `sandbox.css`
 - Never add rules that target unscoped element types — they will leak

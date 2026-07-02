@@ -148,7 +148,7 @@ Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
 directory, keeping `src/` purely for component code:
 
 ```ts
-import { defineStories } from "../src/viewer/stories";
+import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({

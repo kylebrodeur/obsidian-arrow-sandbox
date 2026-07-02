@@ -74,9 +74,9 @@ CONVENTIONS
   .vertical-tab-*, .modal, .mod-cta) and var(--…) tokens first; add custom CSS
   only when Obsidian has no class, scoped under a container class + element type
   (e.g. `.my-panel button.my-action`) so it beats Obsidian's global button rule.
-- Sandbox-only chrome lives in src/sandbox/* — it does NOT port to a plugin.
+- Sandbox-only chrome lives in tools/sandbox/* — it does NOT port to a plugin.
 - Add a story by creating `stories/MyThing.stories.ts` (top-level `stories/`
-  dir, NOT in `src/`). Import: `"../src/viewer/stories"` and
+  dir, NOT in `src/`). Import: `"../tools/viewer/stories"` and
   `"../src/components/MyThing"`. It appears at `/components/<slug>` automatically.
   Browse tokens at `/reference`, curated classes at `/reference/classes`.
 
@@ -93,7 +93,7 @@ components, add @arrow-js/framework to the plugin and the side-effect
 `import '@arrow-js/framework'`. Also copy src/utilities.css into the plugin once
 (all ported components share it) — components may use oas-* utility classes
 (flex, gap, padding, text, border helpers built on Obsidian's token scale).
-Leave src/sandbox/* behind. Guard against drift with the porting-parity check
+Leave tools/sandbox/* behind. Guard against drift with the porting-parity check
 (see the arrow-js-obsidian-porting skill).
 
 MAINTENANCE (existing project)
