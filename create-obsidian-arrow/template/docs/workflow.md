@@ -49,8 +49,9 @@ Then point the agent at [`AGENTS.md`](../AGENTS.md), or brief a fresh agent with
 `skills` CLI is cwd-relative). To install them at the outer repo instead:
 `pnpm skills:install --yes --project-dir=<outer-repo>` (or `--global`).
 
-**Refresh an existing project's tooling** (scripts, skills, docs, CI — never your
-`src/`): `npx create-obsidian-arrow update` (add `--dry-run` to preview).
+**Refresh an existing project's tooling** (scripts, docs, CI, viewer/router/sandbox
+in `src/` — never `src/components/` or `stories/`):
+`npx create-obsidian-arrow update` (add `--dry-run` to preview).
 
 ## Build → verify → port loop
 
@@ -58,7 +59,7 @@ Then point the agent at [`AGENTS.md`](../AGENTS.md), or brief a fresh agent with
 # 1. Check /reference/classes in the running sandbox — does Obsidian have a class
 #    for your pattern? Use it before writing custom CSS.
 # 2. Add src/components/MyThing.ts (Arrow component)
-# 3. Add src/components/MyThing.stories.ts (co-located story file)
+# 3. Add stories/MyThing.stories.ts (story file — lives in stories/, not src/)
 pnpm dev          # iterate with HMR
 #    /components          → index of all discovered stories
 #    /components/my-thing → story for MyThing

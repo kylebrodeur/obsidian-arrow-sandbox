@@ -45,9 +45,11 @@ prints this hint when it detects nesting.
 ## Update an existing project
 
 The scaffolder is create-only, but `update` refreshes an existing project's
-**managed** tooling (`scripts/`, `skills/`, `docs/`, `.github/`, `.husky/`,
-`biome.json`, agent guides) and merges new `package.json` scripts/deps — it never
-touches your `src/`, `public/`, `index.html`, or build configs:
+**managed** files (`scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`,
+agent guides, `src/viewer/`, `src/router/`, `src/sandbox/`, `src/main.ts`,
+`src/utilities.css`, `test/`) and merges new `package.json` scripts/deps —
+it never touches `src/components/`, `stories/`, `public/`, `index.html`, or
+build configs:
 
 ```sh
 npx create-obsidian-arrow update            # in the project (or: update <dir>)
@@ -69,7 +71,7 @@ node create-obsidian-arrow/index.mjs update ../my-app   # update
 
 A full sandbox: client-only Vite + TS, `@arrow-js/core` + `@arrow-js/framework`
 (no SSR), `routeToPage` + Navigation-API router, a Storybook-style component
-viewer at `/components` (co-locate `*.stories.ts` to add stories), a live token
+viewer at `/components` (add `*.stories.ts` files in `stories/`), a live token
 and class reference at `/reference`, Biome + husky pre-commit + `node:test` +
 GitHub Actions CI, a `skills:install` that pulls the agent skills from the
 published repo, and the `pull-css` script that extracts Obsidian's `app.css`.

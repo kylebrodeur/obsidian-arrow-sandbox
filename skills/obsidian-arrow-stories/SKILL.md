@@ -1,20 +1,21 @@
 ---
 name: obsidian-arrow-stories
-description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, co-locating *.stories.ts files, the complete defineStories API (variants, children, status, notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
+description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/ (not src/), the complete defineStories API (variants, children, status, notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
 ---
 
 # Component & Story Authoring
 
-The sandbox has a built-in Storybook-style viewer. Every component gets a
-co-located `*.stories.ts` file — no registration, no imports to update — and
-it appears at `/components/<slug>` automatically via `import.meta.glob`.
+The sandbox has a built-in Storybook-style viewer. Each component gets a
+`*.stories.ts` file in the top-level `stories/` directory — no registration,
+no imports to update — and it appears at `/components/<slug>` automatically
+via `import.meta.glob`.
 
 ## Workflow in order
 
 ```
 1. Check /reference/classes → does Obsidian already have a class for your pattern?
 2. Write src/components/MyThing.ts (Arrow component)
-3. Write src/components/MyThing.stories.ts (story file)
+3. Write stories/MyThing.stories.ts (story file — in stories/, not src/)
 4. pnpm dev → /components → click the story, verify in browser
 5. Add variants for meaningful state differences
 6. Extract sub-components; link them via children
@@ -33,7 +34,8 @@ callouts, tags, suggestion lists, file tree rows, and more.
 
 If a gap remains after Obsidian's classes and the `oas-*` utilities, add a
 single scoped rule to `src/sandbox/sandbox.css` (sandbox chrome) or a
-co-located component CSS file, namespaced: `.my-panel button.my-action { … }`.
+co-located component CSS file (e.g. `src/components/MyThing.css`),
+namespaced: `.my-panel button.my-action { … }`.
 
 ## 2. Writing the component
 
@@ -86,11 +88,13 @@ html`<div class="oas-flex oas-items-center oas-gap-2">…</div>`
 
 ## 3. The stories file
 
-Co-locate `src/components/MyThing.stories.ts`:
+Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
+directory. `src/` contains only component code; `stories/` is user-owned and
+never touched by the update command.
 
 ```ts
-import { defineStories } from "../viewer/stories";
-import { MyThing } from "./MyThing";
+import { defineStories } from "../src/viewer/stories";
+import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({
     description: "One-line description shown in the viewer and on the Components index.",
@@ -162,15 +166,19 @@ If `MyThing` internally renders `ToggleRow` and `StatusBadge`, register those
 as separate stories and link them:
 
 ```ts
-// MyThing.stories.ts
+// stories/MyThing.stories.ts
+import { defineStories } from "../src/viewer/stories";
+import { MyThing } from "../src/components/MyThing";
 export default defineStories({
     variants: { default: () => MyThing() },
     children: ["toggle-row", "status-badge"],  // slugs of the sub-component stories
 });
 
-// ToggleRow.stories.ts
+// stories/ToggleRow.stories.ts
+import { defineStories } from "../src/viewer/stories";
+import { ToggleRow } from "../src/components/MyThing";
 export default defineStories({
-    componentPath: "src/components/MyThing.ts",  // lives in the same file
+    componentPath: "src/components/MyThing.ts",  // lives in the same file as MyThing
     variants: { default: () => ToggleRow(…) },
 });
 ```
@@ -260,8 +268,8 @@ browser in both themes, and you're satisfied with the variant coverage.
 ## Quick reference
 
 ```ts
-import { defineStories } from "../viewer/stories";
-import { MyThing, MySubThing } from "./MyThing";
+import { defineStories } from "../src/viewer/stories";
+import { MyThing, MySubThing } from "../src/components/MyThing";
 
 export default defineStories({
     description: "Settings row with expandable detail.",

@@ -11,10 +11,12 @@ Update this existing Obsidian Arrow project to the latest tooling and agent
 skills. Do NOT change any of my source code.
 
 HARD CONSTRAINTS
-- Never modify src/, public/, index.html, vite.config.ts, tsconfig.json, or my
-  component/app code. Only managed tooling, skills, and docs may change.
+- Never modify src/components/, stories/, public/, index.html, vite.config.ts,
+  tsconfig.json, or my component/app code. Only managed tooling, skills, docs,
+  and the viewer/router/sandbox infrastructure in src/ may change.
 - Preview before applying anything destructive; don't commit unless I ask.
-- At the end, prove src/ was untouched (`git diff --stat` shows no src/ changes).
+- At the end, prove src/components/ and stories/ were untouched
+  (`git diff --stat` shows no changes to those paths).
 
 CONTEXT
 Scaffolded from create-obsidian-arrow. Tooling + agent skills come from the
@@ -75,6 +77,6 @@ REPORT
 - Skills are pulled from the published repo, so step 3 is location-independent for
   the *source* — only the *install location* matters (run it at the repo root the
   agent uses; reload after).
-- `npx create-obsidian-arrow update` is **create-only-safe**: it refreshes managed
-  files and merges `package.json`, but never overwrites `src/`, `public/`,
+- `npx create-obsidian-arrow update` refreshes managed files and merges
+  `package.json`, but never overwrites `src/components/`, `stories/`, `public/`,
   `index.html`, or build configs. See the `obsidian-arrow-maintenance` skill.

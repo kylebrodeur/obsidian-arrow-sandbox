@@ -24,9 +24,10 @@ Then `cd my-app && pnpm install && pnpm pull-css && pnpm dev`. A freshly
 scaffolded project passes `pnpm run ci` out of the box. The initializer's
 template is generated from this repo (`pnpm create:sync`), so it never drifts.
 
-**Update an existing project's tooling** (refreshes the managed files — scripts,
-skills, docs, agent guides, CI, `biome.json` — and merges new `package.json`
-scripts/deps; never touches `src/`, `public/`, `index.html`, or build configs):
+**Update an existing project's tooling** (refreshes managed files — scripts,
+docs, CI, `biome.json`, agent guides, and the viewer/router/sandbox
+infrastructure in `src/` — merges new `package.json` scripts/deps; never
+touches `src/components/`, `stories/`, `public/`, `index.html`, or build configs):
 
 ```sh
 npx create-obsidian-arrow update            # in the project (or: update <dir>)
@@ -86,7 +87,7 @@ typecheck. CI (`.github/workflows/ci.yml`) runs the `ci` script on push/PR.
 
 ## Agent skills
 
-This repo is the source of truth for five [`skills`](https://github.com/vercel-labs/skills)-compatible
+This repo is the source of truth for seven [`skills`](https://github.com/vercel-labs/skills)-compatible
 skills under [`skills/`](skills/) — it's a skill marketplace. Scaffolds **don't
 vendor copies**; they pull from this published repo, so installs are always
 current.
@@ -143,21 +144,23 @@ with live previews.
 
 ### Add a story
 
-Create `src/components/MyThing.stories.ts` next to the component:
+Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
+directory, keeping `src/` purely for component code:
 
 ```ts
-import { defineStories } from "../viewer/stories";
-import { MyThing } from "./MyThing";
+import { defineStories } from "../src/viewer/stories";
+import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({
 	description: "What it demonstrates.",
+	status: "draft",
 	variants: { default: () => MyThing() },
 });
 ```
 
-It appears in the sidebar and on Home automatically; the src path shown in the
-viewer is derived from the file location. Stories are sandbox-only — they never
-port to the plugin.
+It appears in the sidebar and at `/components` automatically; the component path
+shown in the viewer is derived from the filename. Stories are sandbox-only —
+they never port to the plugin.
 
 ## Porting a component into the plugin
 

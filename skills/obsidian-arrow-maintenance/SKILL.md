@@ -8,7 +8,7 @@ description: Use when updating or maintaining an EXISTING scaffolded obsidian-ar
 How to bring an already-scaffolded project up to date. The scaffolder is
 create-only (it refuses a non-empty dir), so updates split into three tracks:
 **tooling files**, **agent skills**, and **styling**. None of these touch your
-`src/`.
+`src/components/` or `stories/`.
 
 For a ready-to-run checklist you can hand to an agent, see
 `docs/prompts/update-existing.md`.

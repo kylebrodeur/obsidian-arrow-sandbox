@@ -56,12 +56,13 @@ classes + `var(--…)` tokens first; reach for `oas-*` utility classes
 (`src/utilities.css`) for layout and spacing; add scoped custom CSS only when
 neither covers it. Sandbox-only chrome lives in `src/sandbox/sandbox.css`.
 
-Co-locate `src/components/MyThing.stories.ts` — it appears at
+Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
+directory, keeping `src/` purely for components. It appears at
 `/components/<slug>` automatically. Minimal example:
 
 ```ts
-import { defineStories } from "../viewer/stories";
-import { MyThing } from "./MyThing";
+import { defineStories } from "../src/viewer/stories";
+import { MyThing } from "../src/components/MyThing";
 
 export default defineStories({
 	description: "What it demonstrates.",

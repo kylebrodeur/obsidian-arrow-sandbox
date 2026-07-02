@@ -91,10 +91,12 @@ in `boundary()`.
   Prefer `class="oas-flex oas-gap-2"` over `style="display:flex;gap:8px"`.
 - **Custom CSS last** — only when Obsidian has no class and utilities don't cover
   it. Scope under container + element type, use `var(--…)` tokens for values.
-- Add a story by creating a co-located `*.stories.ts` next to the component —
-  it appears at `/components/<slug>` automatically. See the `obsidian-arrow-stories`
-  skill for the full `defineStories` API (variants, children, status, notes).
-  Browse live tokens at `/reference`, curated classes at `/reference/classes`.
+- Add a story by creating `stories/MyThing.stories.ts` — stories live in the
+  top-level `stories/` directory (not in `src/`). Import via
+  `"../src/viewer/stories"` and `"../src/components/MyThing"`. See the
+  `obsidian-arrow-stories` skill for the full `defineStories` API (variants,
+  children, status, notes). Browse live tokens at `/reference`, curated classes
+  at `/reference/classes`.
 
 ## CSS scoping
 

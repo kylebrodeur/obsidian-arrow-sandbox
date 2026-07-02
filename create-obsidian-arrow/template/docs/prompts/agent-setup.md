@@ -75,9 +75,10 @@ CONVENTIONS
   only when Obsidian has no class, scoped under a container class + element type
   (e.g. `.my-panel button.my-action`) so it beats Obsidian's global button rule.
 - Sandbox-only chrome lives in src/sandbox/* — it does NOT port to a plugin.
-- Add a demo by creating a co-located `*.stories.ts` next to the component (see
-  README "Add a story"); it appears at `/components/<slug>` automatically.
-  Browse Obsidian tokens/classes at `/reference`.
+- Add a story by creating `stories/MyThing.stories.ts` (top-level `stories/`
+  dir, NOT in `src/`). Import: `"../src/viewer/stories"` and
+  `"../src/components/MyThing"`. It appears at `/components/<slug>` automatically.
+  Browse tokens at `/reference`, curated classes at `/reference/classes`.
 
 VERIFY BEFORE CLAIMING DONE
 - `pnpm typecheck && pnpm test && pnpm lint` (or `pnpm run ci` for the full chain).
@@ -96,7 +97,8 @@ Leave src/sandbox/* behind. Guard against drift with the porting-parity check
 (see the arrow-js-obsidian-porting skill).
 
 MAINTENANCE (existing project)
-Refresh tooling later with `npx create-obsidian-arrow update` (preserves src/),
+Refresh tooling with `npx create-obsidian-arrow update` (preserves src/components/
+and stories/ — updates viewer, router, sandbox, utilities, and tooling files),
 update skills with `pnpm skills:update`. See the obsidian-arrow-maintenance skill.
 
 Start by scaffolding, running setup steps, then read AGENTS.md and confirm
