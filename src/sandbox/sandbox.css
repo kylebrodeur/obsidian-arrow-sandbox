@@ -430,3 +430,45 @@ body {
 	width: auto;
 	max-width: 100%;
 }
+
+/* DiffViewer — CodeMirror 6 MergeView container */
+.oas-diff-viewer {
+	height: 480px;
+	overflow: hidden;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+}
+
+.oas-diff-viewer .cm-mergeView {
+	height: 100%;
+}
+
+.oas-diff-viewer .cm-editor {
+	height: 100%;
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+.oas-diff-viewer .cm-scroller {
+	overflow: auto;
+	font-family: var(--font-monospace);
+}
+
+.oas-diff-viewer .cm-mergeViewEditor {
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+.oas-diff-viewer .cm-mergeViewEditor:last-child {
+	border-right: none;
+}
+
+.oas-diff-viewer .cm-deletedChunk {
+	background: color-mix(in srgb, var(--color-red) 15%, transparent);
+}
+
+.oas-diff-viewer .cm-insertedChunk,
+.oas-diff-viewer .cm-changedLine {
+	background: color-mix(in srgb, var(--color-green) 12%, transparent);
+}
