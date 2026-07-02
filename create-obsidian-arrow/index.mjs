@@ -181,12 +181,25 @@ function update(targetArg) {
 	}
 	const pkgChanges = mergePackageJson(path.join(root, "package.json"));
 
+	// Create stories/ if missing — user-owned (never overwritten), but must
+	// exist before the first story file can be added.
+	const storiesDir = path.join(root, "stories");
+	const storiesCreated = !fs.existsSync(storiesDir);
+	if (storiesCreated && !dryRun) {
+		fs.mkdirSync(storiesDir);
+	}
+
 	const verb = dryRun ? "Would refresh" : "Refreshed";
 	console.log(
 		`${verb} ${written.length} managed file(s) in ${path.relative(process.cwd(), root) || "."}:`
 	);
 	for (const file of written) {
 		console.log(`  ${file}`);
+	}
+	if (storiesCreated) {
+		console.log(
+			`  stories/  ${dryRun ? "(would create empty)" : "(created empty — add your *.stories.ts files here)"}`
+		);
 	}
 	if (pkgChanges.length > 0) {
 		console.log(`package.json: ${dryRun ? "would update" : "updated"} ${pkgChanges.join(", ")}`);
