@@ -3,10 +3,11 @@ import type { StoryDef, StoryVariant } from "./stories";
 import { normalizeVariants, validateStoryDef } from "./stories";
 
 /**
- * Discovers co-located *.stories.ts files at build time. The glob key IS the
- * file path, so src locations shown in the viewer are derived, never
- * hand-maintained. One malformed story file is skipped (with a console.warn
- * and an entry in invalidStories) — it never blanks the viewer.
+ * Discovers stories/*.stories.ts files at build time. Stories live in the
+ * top-level stories/ directory (not in src/), keeping src/ pure component code.
+ * The glob key IS the file path, so src locations shown in the viewer are
+ * derived, never hand-maintained. One malformed story file is skipped (with a
+ * console.warn and an entry in invalidStories) — it never blanks the viewer.
  */
 
 export interface DiscoveredStory {
@@ -25,7 +26,7 @@ export interface InvalidStory {
 	reason: string;
 }
 
-const modules = import.meta.glob("../components/**/*.stories.ts", { eager: true }) as Record<
+const modules = import.meta.glob("../../stories/**/*.stories.ts", { eager: true }) as Record<
 	string,
 	{ default?: unknown }
 >;

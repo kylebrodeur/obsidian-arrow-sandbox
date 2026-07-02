@@ -19,16 +19,16 @@ test("titleFromSlug start-cases", () => {
 });
 
 test("storyMetaFromGlobKey derives slug + repo-relative paths", () => {
-	const meta = storyMetaFromGlobKey("../components/SettingsPanel.stories.ts");
+	const meta = storyMetaFromGlobKey("../../stories/SettingsPanel.stories.ts");
 	assert.equal(meta.slug, "settings-panel");
-	assert.equal(meta.storiesPath, "src/components/SettingsPanel.stories.ts");
+	assert.equal(meta.storiesPath, "stories/SettingsPanel.stories.ts");
 	assert.equal(meta.componentPath, "src/components/SettingsPanel.ts");
 });
 
 test("storyMetaFromGlobKey handles nested directories", () => {
-	const meta = storyMetaFromGlobKey("../components/chat/MessageFeed.stories.ts");
+	const meta = storyMetaFromGlobKey("../../stories/chat/MessageFeed.stories.ts");
 	assert.equal(meta.slug, "message-feed");
-	assert.equal(meta.storiesPath, "src/components/chat/MessageFeed.stories.ts");
+	assert.equal(meta.storiesPath, "stories/chat/MessageFeed.stories.ts");
 	assert.equal(meta.componentPath, "src/components/chat/MessageFeed.ts");
 });
 

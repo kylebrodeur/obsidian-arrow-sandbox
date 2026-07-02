@@ -1,10 +1,11 @@
 import { reactive } from "@arrow-js/core";
-import { defineStories } from "../viewer/stories";
-import { Toggle } from "./SettingsPanel";
+import { Toggle } from "../src/components/SettingsPanel";
+import { defineStories } from "../src/viewer/stories";
 
 export default defineStories({
 	description: "Obsidian checkbox-container toggle used by SettingsPanel.",
 	componentPath: "src/components/SettingsPanel.ts",
+	status: "live",
 	variants: {
 		interactive: () => {
 			const state = reactive({ on: true });
@@ -24,5 +25,4 @@ export default defineStories({
 			notes: "Static off state (click does nothing).",
 		},
 	},
-	status: "live",
 });
