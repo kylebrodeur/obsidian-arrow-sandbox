@@ -1457,6 +1457,289 @@ git commit -m "docs: update all docs and skills for component architecture v2"
 
 ---
 
+---
+
+### Task 10: Scoping class adoption lint
+
+**Context:** Discovered in the pi-vault-mind refactor: `shared.css` defined ~40 rules scoped under `.vault-mind-composer-shell` as an ancestor selector, but neither composer root ever carried the class. The CSS was syntactically valid and the file was imported — so the orphaned CSS lint (Task 6) would NOT have caught it. The entire shared layer was silently inert for an extended period.
+
+**Files:**
+- Create: `scripts/check-scope-classes.mjs`
+- Modify: `package.json` (add `check:scope` script, include in `check`)
+
+**Interfaces:**
+- Produces: `pnpm check:scope` exits 1 if any class used as an ancestor selector in CSS has zero occurrences in any `.ts` template file under `src/`
+
+- [ ] **Step 1: Create `scripts/check-scope-classes.mjs`**
+
+```js
+#!/usr/bin/env node
+/**
+ * Checks that every class used as an ancestor selector in CSS
+ * (e.g. ".my-shell .descendant" — the ".my-shell" part) also appears
+ * in at least one Arrow template in src/.
+ *
+ * Catches "designed layer never wired up" bugs: CSS exists, is imported,
+ * but the ancestor class is never applied to a component root.
+ *
+ * Exit 1 on violations (ancestor classes with zero template occurrences).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const srcDir = path.join(root, "src");
+
+function walk(dir, ext, results = []) {
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, ext, results);
+    else if (entry.name.endsWith(ext)) results.push(full);
+  }
+  return results;
+}
+
+// Collect all ancestor selector classes from CSS files
+// Pattern: .ancestor-class followed by whitespace and another selector
+const ancestorRe = /\.([\w-]+)\s+[.#\[a-zA-Z]/g;
+const cssFiles = walk(srcDir, ".css");
+const ancestorClasses = new Map(); // class → [cssFile, ...]
+
+for (const cssFile of cssFiles) {
+  const content = fs.readFileSync(cssFile, "utf8");
+  let m;
+  ancestorRe.lastIndex = 0;
+  while ((m = ancestorRe.exec(content)) !== null) {
+    const cls = m[1];
+    if (!ancestorClasses.has(cls)) ancestorClasses.set(cls, []);
+    ancestorClasses.get(cls).push(path.relative(root, cssFile));
+  }
+}
+
+if (ancestorClasses.size === 0) {
+  console.log("check:scope — no ancestor selectors found ✓");
+  process.exit(0);
+}
+
+// Check each ancestor class appears in at least one .ts template
+const tsFiles = walk(srcDir, ".ts");
+const tsContent = tsFiles.map((f) => fs.readFileSync(f, "utf8")).join("\n");
+
+let violations = 0;
+for (const [cls, cssFilePaths] of ancestorClasses) {
+  // Check if the class string appears anywhere in templates
+  // (as a class="..." value or in a reactive class expression)
+  if (!tsContent.includes(cls)) {
+    console.error(
+      `VIOLATION: .${cls} used as ancestor selector in CSS but never applied in any template:`
+    );
+    for (const f of cssFilePaths) console.error(`  defined in: ${f}`);
+    violations++;
+  }
+}
+
+if (violations > 0) {
+  console.error(
+    `\ncheck:scope — ${violations} ancestor class(es) never applied in templates.` +
+    `\nAdd the class to a component root or remove the CSS rules.`
+  );
+  process.exit(1);
+}
+
+console.log(`check:scope — all ${ancestorClasses.size} ancestor classes verified in templates ✓`);
+```
+
+- [ ] **Step 2: Add to `package.json`**
+
+```json
+"check:scope": "node scripts/check-scope-classes.mjs",
+"check": "pnpm biome check . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:imports && pnpm check:scope"
+```
+
+- [ ] **Step 3: Verify on current codebase**
+
+```sh
+node scripts/check-scope-classes.mjs
+```
+
+Expected: clean (sandbox CSS uses `.oas-frame .descendant` scoping — verify these classes appear in `tools/sandbox/` templates; fix any that don't).
+
+- [ ] **Step 4: Run full CI**
+
+```sh
+pnpm run ci
+```
+
+- [ ] **Step 5: Sync template and commit**
+
+```sh
+pnpm create:sync
+git add -A
+git commit -m "feat: check:scope — lint ancestor selector classes for template adoption"
+```
+
+---
+
+### Task 11: Document review — update all skills and docs based on refactor findings
+
+**Context:** A real-world refactor of pi-vault-mind's arrow-sandbox (see `pi-vault-mind/docs/plans/pi-vault-mind-refactor-plan.md` and `upstream-sandbox-tooling-notes.md`) exposed three gaps in the scaffold's documentation that caused real pain:
+
+1. **Cold-load verification** — Vite's dev server keeps CSS modules registered across SPA navigation. A genuinely fresh module graph requires closing and reopening the browser tab, not just navigating away and back. The refactor agent discovered this empirically. Orphaned CSS and missing ancestor classes are invisible until cold-loaded.
+
+2. **Story variant design rules** — The refactor attempted a `copied` variant (clipboard-dependent state that self-reverts after 1.5s). It was built, found unreliable, and dropped. The stories skill should say upfront: async/external-API/timer-dependent state cannot be durably captured as a static story variant — use `notes` instead.
+
+3. **Speculative primitive rule** — `CaretPopover` was built before any consumer was ready to adopt it, became dead code, and had to be deleted with rework cost. The patterns skill and stories skill should say: only extract a primitive when 2+ consumers are immediately ready to adopt it.
+
+**Files:**
+- Modify: `AGENTS.md` (verification section)
+- Modify: `docs/workflow.md` (verification step)
+- Modify: `skills/obsidian-arrow-stories/SKILL.md` (variant design + primitive rules)
+- Modify: `skills/arrow-js-obsidian-patterns/SKILL.md` (speculative primitive rule)
+- Modify: `skills/obsidian-arrow-css/SKILL.md` (ancestor selector adoption)
+- Modify: `skills/obsidian-arrow-sandbox/SKILL.md` (cold-load + computed-style)
+
+- [ ] **Step 1: Update `AGENTS.md` — expand verification section**
+
+Find the `## Verify before claiming done` section. Replace with:
+
+```markdown
+## Verify before claiming done
+
+```sh
+pnpm typecheck    # tsc --noEmit
+pnpm test         # node:test
+pnpm lint         # biome
+pnpm check        # all of the above + CSS orphan + import boundary + scope checks
+```
+
+Then confirm the actual render:
+
+1. **Cold-load required.** Close and reopen the browser tab — do not just navigate
+   within the SPA. Vite's dev server keeps CSS module state across in-tab navigation,
+   which masks orphaned CSS and missing ancestor classes until a genuine cold load.
+
+2. **Check a computed style.** For each CSS change, assert at least one computed property
+   (`display`, `flexDirection`, `padding`) in the browser console — element count and
+   console-clean alone do not prove styles are applied:
+   ```js
+   getComputedStyle(document.querySelector('.my-class')).display // → "flex"
+   ```
+
+3. **Console clean.** No `[viewer]` warnings, no Arrow errors, no unhandled rejections.
+
+Do not claim a component works on typecheck alone. Arrow's footguns and CSS adoption bugs
+only surface at render time.
+```
+
+- [ ] **Step 2: Update `docs/workflow.md` — cold-load in the build loop**
+
+Find the line "Always confirm the actual render in the browser". Replace the paragraph with:
+
+```markdown
+Always confirm the actual render in the browser — Arrow's footguns and CSS scoping bugs
+surface only at render time. **Close and reopen the tab** before each verification step
+(do not rely on Vite's hot-module cache, which keeps CSS registered across SPA
+navigation). Assert at least one computed CSS property per component, not just "console
+clean." See [`AGENTS.md`](../AGENTS.md) for the full verification checklist.
+```
+
+- [ ] **Step 3: Update `skills/obsidian-arrow-stories/SKILL.md` — variant design rules**
+
+After the "Variants — when to add them" section, add:
+
+```markdown
+### When NOT to use a variant — use `notes` instead
+
+Some states cannot be reliably captured as a static story variant:
+
+- **Clipboard / external API dependent state** — `navigator.clipboard.writeText()` succeeds
+  only in a secure, focused browser context. A `"copied"` variant that depends on it will
+  fail or hang in headless/automated contexts. Document the behavior in `notes` on the
+  `default` variant instead.
+- **Self-reverting state** — if a state automatically reverts after N ms (a toast, a
+  "copied" checkmark, an animation), a static variant can never durably represent it.
+  Use `notes` to document the timing.
+- **Permission-gated state** — camera, microphone, geolocation etc. require runtime
+  permission grants that story rendering cannot reliably trigger.
+
+For all of the above: the `notes` field on another variant is the right documentation surface.
+
+### Primitive extraction timing
+
+Only extract a primitive when **2+ consumers are immediately ready to adopt it**. Do not
+build a primitive speculatively for future consumers — unverified primitives become dead
+code that must be deleted later (with rework cost). The correct order is:
+
+1. Identify the duplicated pattern in 2+ working implementations
+2. Extract the primitive from one of them (keeping its test coverage green)
+3. Migrate the second consumer immediately in the same session
+4. Only then consider what other consumers might benefit
+```
+
+- [ ] **Step 4: Update `skills/arrow-js-obsidian-patterns/SKILL.md` — speculative primitives**
+
+After the "CSS scoping & specificity" section, add:
+
+```markdown
+## Primitive extraction
+
+Only extract a shared primitive when 2+ consumers are **immediately ready to adopt it**.
+
+Speculative primitives — built for anticipated future consumers — become dead code when
+those consumers don't materialize or when the real implementation diverges from the
+anticipated shape. The cost of deleting an unverified primitive is higher than the cost
+of extracting it later from working code.
+
+The correct extraction sequence:
+1. Identify the shared pattern in 2+ existing, working implementations
+2. Extract from one → migrate the second in the same session
+3. Verify both pass CI and cold-load in the browser before calling the primitive stable
+```
+
+- [ ] **Step 5: Update `skills/obsidian-arrow-css/SKILL.md` — ancestor selector adoption**
+
+In the "4. Writing scoped custom CSS" section, add after the specificity example:
+
+```markdown
+### Verify ancestor classes are applied in templates
+
+When CSS uses a class as an ancestor selector (`.my-shell .descendant { … }`), verify
+that `.my-shell` is actually applied to a component root in at least one Arrow template.
+
+A CSS file can be syntactically valid, imported with no errors, and still have zero effect
+if the ancestor class is never mounted. This is **not caught by the orphaned-CSS lint**
+(which only checks if the *file* has importers) — it requires either `pnpm check:scope`
+(automated) or a manual grep:
+
+```sh
+grep -r "my-shell" src/ --include="*.ts"
+```
+
+If the grep returns nothing, the CSS layer is silently inert.
+```
+
+- [ ] **Step 6: Update `skills/obsidian-arrow-sandbox/SKILL.md` — verification**
+
+Replace the "Verify before claiming done" section with the expanded version from Step 1 (same content, adapted to skill format).
+
+- [ ] **Step 7: Run full CI**
+
+```sh
+pnpm run ci
+```
+
+- [ ] **Step 8: Sync template and commit**
+
+```sh
+pnpm create:sync
+git add -A
+git commit -m "docs: refactor findings — cold-load verification, variant design rules, primitive timing, scope class adoption"
+```
+
+---
+
 ## Self-Review
 
 **Spec coverage check:**
@@ -1481,7 +1764,12 @@ git commit -m "docs: update all docs and skills for component architecture v2"
 | PostCSS prefix pipeline | Task 8 |
 | `porting.config.json` user-owned | Task 8 |
 | Parity hash covers CSS | Task 8 |
-| All docs/skills updated | Task 9 |
+| All docs/skills updated | Tasks 9 + 11 |
+| Scoping class adoption lint | Task 10 |
+| Cold-load verification documented | Task 11 |
+| Story variant design rules (no async/timer variants) | Task 11 |
+| Speculative primitive rule | Task 11 |
+| Ancestor selector adoption guidance in obsidian-arrow-css | Task 11 |
 
 **No placeholders found.** All code blocks are complete.
 

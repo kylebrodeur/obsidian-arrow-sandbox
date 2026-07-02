@@ -388,7 +388,59 @@ The `component-hash.mjs` parity check is extended to hash `(component.ts, compon
 
 ---
 
-## 10. Decision Record
+## 10. Findings from pi-vault-mind refactor (added post-spec)
+
+A real-world refactor of `pi-vault-mind/packages/arrow-sandbox` (see
+`pi-vault-mind/docs/plans/pi-vault-mind-refactor-plan.md`) validated several
+design decisions and exposed three gaps not covered by the original spec.
+
+### Validated
+
+- Per-component CSS split exposed 350 lines of dead CSS that had no markup — our
+  orphaned CSS lint script catches this mechanically.
+- Icon map consolidation (`shared/icons.ts`) removed 3 duplicate per-area copies.
+- The `decorator` field was needed for every story requiring ancestor class context.
+- Cold-load verification (close/reopen tab) was required to find orphaned CSS bugs
+  — Vite's SPA navigation preserves CSS module state and masks these.
+
+### Gap 1: Scoping class adoption lint
+
+The `.vault-mind-composer-shell` ancestor selector was defined in `shared.css` and
+the file was imported — but the class was never applied to any component root.
+The orphaned CSS lint would NOT have caught this. A `scripts/check-scope-classes.mjs`
+lint extracts ancestor selector classes from CSS and verifies each appears in at
+least one `.ts` template. Added as Task 10.
+
+### Gap 2: Speculative primitive rule
+
+`CaretPopover` was built before any consumer was ready to adopt it, became dead code,
+and required reversal. Rule added to AGENTS.md and `arrow-js-obsidian-patterns` skill:
+**only extract a primitive when 2+ consumers are immediately ready to adopt it.**
+Speculative primitives built for future use become dead code.
+
+### Gap 3: Story variant design rules
+
+A `"copied"` variant (clipboard-dependent, self-reverting state) was built and had to
+be dropped because it could never reliably render. Rule added to `obsidian-arrow-stories`
+skill: **async/external-API/timer-dependent state → document in `notes`, not a variant.**
+
+### Skills audit (pi-vault-mind refactor had all 7 skills available)
+
+| Skill | Effectiveness | Gap found |
+|-------|--------------|-----------|
+| `arrow-js-obsidian-templates` | Helped — footguns avoided | None |
+| `arrow-js-obsidian-patterns` | Helped — CSS scoping bug found | Missing: speculative primitive rule; ancestor class adoption check |
+| `obsidian-arrow-stories` | Should have helped variant design | Missing: async/timer variant rule; primitive extraction timing |
+| `obsidian-arrow-css` | Should have helped CSS scoping | Missing: ancestor selector adoption verification |
+| `obsidian-arrow-sandbox` | Partial — verification incomplete | Missing: cold-load requirement; computed-style assertion guidance |
+| `obsidian-arrow-porting` | Helpful for parity awareness | None found |
+| `obsidian-arrow-maintenance` | Not applicable in this context | — |
+
+All gaps addressed in Task 11 (document review + skills updates).
+
+---
+
+## 11. Decision Record
 
 | Decision | Rationale |
 |---|---|
