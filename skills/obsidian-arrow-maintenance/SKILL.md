@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-maintenance
-description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh the managed tooling with create-obsidian-arrow update, update installed agent skills with pnpm skills:update, fix skills scoping when the project is nested inside another repo (--project-dir / --global), and re-pull Obsidian styling. Only tooling/skills/docs are refreshed; your src is preserved.
+description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh managed files with create-obsidian-arrow update (scripts, docs, CI, src/viewer, src/router, src/sandbox, src/main.ts, src/utilities.css, test — never src/components/), update agent skills with pnpm skills:update, fix skills scoping for nested repos, and re-pull Obsidian styling.
 ---
 
 # Maintaining an existing Obsidian Arrow project
@@ -20,10 +20,15 @@ npx create-obsidian-arrow update            # in the project root (or: update <d
 npx create-obsidian-arrow update --dry-run  # preview what would change first
 ```
 
-Refreshes the **managed** files from the latest template — `scripts/`, `skills/`,
-`docs/`, `.github/`, `.husky/`, `biome.json`, `AGENTS.md`, `CLAUDE.md` — and
-**merges** `package.json` scripts + any missing deps. It **never** touches `src/`,
-`public/`, `index.html`, `vite.config.ts`, `tsconfig.json`, or `.gitignore`. After
+Refreshes the **managed** files from the latest template and **merges**
+`package.json` scripts + any missing deps.
+
+Managed = `scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`, `AGENTS.md`,
+`CLAUDE.md`, `src/viewer/`, `src/router/`, `src/sandbox/`, `src/main.ts`,
+`src/utilities.css`, `test/`.
+
+**Never touches** `src/components/` (your components), `public/`, `index.html`,
+`vite.config.ts`, `tsconfig.json`, or `.gitignore`. After
 it runs: `pnpm install && pnpm check`.
 
 ## 2. Update the installed agent skills

@@ -13,9 +13,11 @@
  * Scaffold copies the vendored template/, restores .gitignore (vendored as
  * _gitignore), names the project, and runs `git init`.
  *
- * Update refreshes only the *managed* tooling files from the template and merges
- * package.json scripts + missing deps — it never touches your src/, public/,
- * index.html, or the core build configs. Use --dry-run to preview.
+ * Update refreshes *managed* files from the template and merges package.json
+ * scripts + missing deps. Managed = scripts/, docs/, .github/, .husky/,
+ * biome.json, AGENTS.md, CLAUDE.md, src/viewer/, src/router/, src/sandbox/,
+ * src/main.ts, src/utilities.css, test/. Never touches src/components/, public/,
+ * index.html, vite.config.ts, tsconfig.json, or .gitignore. Use --dry-run first.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,12 +27,31 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(here, "template");
 
-// Files/dirs the template owns and `update` may overwrite/merge. Everything else
-// (src/, public/, index.html, vite.config.ts, tsconfig.json, lockfile, .gitignore,
-// port-parity.json, …) is treated as user-owned and left alone. Skills aren't
-// here — they're pulled from the published repo via `pnpm skills:update`, not
-// vendored into the scaffold.
-const MANAGED = ["scripts", "docs", ".github", ".husky", "biome.json", "AGENTS.md", "CLAUDE.md"];
+// Files/dirs the template owns and `update` may overwrite/merge.
+//
+// src/ is split: infrastructure subdirs are managed; src/components/ is
+// user-owned and never touched. Everything else (public/, index.html,
+// vite.config.ts, tsconfig.json, lockfile, .gitignore, port-parity.json, …)
+// is also user-owned. Skills aren't here — they're pulled from the published
+// repo via `pnpm skills:update`, not vendored into the scaffold.
+const MANAGED = [
+	// Tooling
+	"scripts",
+	"docs",
+	".github",
+	".husky",
+	"biome.json",
+	"AGENTS.md",
+	"CLAUDE.md",
+	// Viewer infrastructure — sandbox-only, NOT src/components/
+	"src/viewer",
+	"src/router",
+	"src/sandbox",
+	"src/main.ts",
+	"src/utilities.css",
+	// Viewer tests
+	"test",
+];
 
 const argv = process.argv.slice(2);
 const dryRun = argv.includes("--dry-run");
@@ -175,7 +196,7 @@ function update(targetArg) {
 	console.log(
 		dryRun
 			? "\n(dry run — nothing written.)"
-			: "\nLeft alone: src/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore.\nRun `pnpm install` then `pnpm check`. Update skills separately with `pnpm skills:update`.\n"
+			: "\nLeft alone: src/components/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore.\n(src/viewer, src/router, src/sandbox, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nRun `pnpm install` then `pnpm check`. Update skills separately with `pnpm skills:update`.\n"
 	);
 }
 

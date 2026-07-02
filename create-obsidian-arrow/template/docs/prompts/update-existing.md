@@ -29,12 +29,14 @@ STEPS (in order)
      project dir. If the OUTER root differs, that's where skills must be installed
      so the session's skill:// registry (repo-root + global only) can find them.
 
-2. Refresh tooling — preserves src/
+2. Refresh tooling — preserves src/components/ only
    - Preview:  npx create-obsidian-arrow update --dry-run
    - Apply:    npx create-obsidian-arrow update
    - Then:     pnpm install
-   Refreshes scripts/, docs/, .github/, .husky/, biome.json, AGENTS.md, CLAUDE.md
-   and merges package.json scripts/deps. It never touches src/, public/, or configs.
+   Refreshes scripts/, docs/, .github/, .husky/, biome.json, AGENTS.md, CLAUDE.md,
+   src/viewer/, src/router/, src/sandbox/, src/main.ts, src/utilities.css, test/,
+   and merges package.json scripts/deps. It never touches src/components/, public/,
+   index.html, vite.config.ts, tsconfig.json, or .gitignore.
 
 3. Reset agent skills to the current set
    - Audit:   npx skills list
