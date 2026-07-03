@@ -98,6 +98,7 @@ for (const viewDir of viewDirs) {
 			[...importers]
 				.map((imp) => {
 					const rel = path.relative(viewsDir, imp);
+					if (rel.startsWith("..")) return null;
 					if (!rel.includes("/")) return null;
 					return path.join(viewsDir, rel.split("/")[0]);
 				})
