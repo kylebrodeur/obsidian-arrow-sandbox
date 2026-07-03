@@ -20,7 +20,27 @@
 
 ## 2. Directory Structure
 
-### Rules
+### Component composition analysis — required before any primitive design
+
+Before writing a primitive or deciding where a component lives, do a **survey of all existing implementations** in the area. Do not design primitives from conceptual similarity — design them from actual shared code.
+
+**The workflow:**
+
+1. **Survey first.** Read every hand-rolled component in the area (and adjacent areas). Do not skip any.
+
+2. **Map shared shapes at the template level.** The question is not "do these do similar things?" It is "do these produce identical DOM structure, CSS class patterns, and prop interfaces?" List the actual template fragments that repeat.
+
+3. **Let the primitive emerge from the survey.** The shared code IS the primitive interface. Design it from what actually recurs, not from a concept of what should recur. If you cannot point to two concrete identical fragments, there is no primitive yet.
+
+4. **Extract and migrate simultaneously.** Extract the primitive from one consumer, then migrate the second consumer in the same session — before the session ends. A primitive without live consumers is dead code waiting to be deleted.
+
+5. **Verify the result is smaller.** The resulting primitive + its consumers must be simpler and shorter than the hand-rolled originals combined. If the primitive has more parameters than the originals had lines of duplication, the abstraction is wrong.
+
+6. **View-folder components:** apply the same analysis within a view. If a fragment recurs inside one view's files, extract it as a flat component in the view folder. If it recurs across views, it belongs in `src/components/`.
+
+**What this prevents:** the `CaretPopover` failure pattern — a primitive designed from conceptual similarity ("these all position near a caret") before studying what the actual implementations (`ContextSuggest`, `SlashSuggest`, `AutocompletePopover`) share at the DOM level. When the agent eventually surveyed those implementations, it found `Suggest` and `PickerTrigger` — the actual shared shapes. `CaretPopover` was deleted; `Suggest` and `PickerTrigger` shipped.
+
+### Structural rules
 
 - `src/views/` — full-pane components mounted from `ItemView.onOpen()`. Named `*View.ts` or `*Panel.ts`.
 - `src/components/` — reusable primitives. Importable by any view or component.

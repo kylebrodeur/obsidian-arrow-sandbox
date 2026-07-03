@@ -8,6 +8,52 @@
 
 **Tech Stack:** Arrow.js v1.0.6, TypeScript, Vite, Node.js built-in `fs`/`path` for scripts, PostCSS (new dep for Task 10 only), Biome, `node:test`
 
+## Subagent distribution
+
+The 11 tasks fall into 5 waves. Tasks within the same wave touch non-overlapping files and can be dispatched as parallel subagents.
+
+```
+Wave 1 — foundation (sequential chain, one subagent at a time)
+  T1  kind/decorator types          → tools/viewer/stories.ts, discovery.ts, tests
+  T2  StoryPage split               → tools/viewer/StoryPage.ts, router/routeToPage.ts
+  T3  Two-panel client layout       → tools/router/client.ts, sandbox/sandbox.css
+
+Wave 2 — independent (dispatch all four in parallel after T1 completes)
+  T4  Shell primitives              → src/components/EmptyState/, LoadingState.ts, icons.ts
+  T5  Scaffolding scripts           → scripts/create-component.mjs, create-view.mjs
+  T6  Orphaned CSS lint             → scripts/check-orphaned-css.mjs
+  T10 Scope class lint              → scripts/check-scope-classes.mjs
+
+Wave 3 — depends on lint convention being established (after Wave 2)
+  T7  Import boundary lint          → scripts/check-view-imports.mjs
+  T8  PostCSS pipeline              → scripts/port-css.mjs, porting.config.example.json
+
+Wave 4 — docs (after all implementation tasks complete)
+  T9  Architecture docs             → AGENTS.md, README.md, docs/workflow.md
+
+Wave 5 — skills (after T9, uses its content as the source of truth)
+  T11 Skills + refactor findings    → all skills/*/SKILL.md files
+```
+
+**Dispatch notes:**
+- T2 depends on T1 completing — `DiscoveredStory.kind` must exist before StoryPage reads it.
+- T3 depends on T2 completing — `Page.canvas` must exist before `client.ts` reads it.
+- T4, T5, T6, T10 are fully independent. Run all four in parallel after T1.
+- T7 and T8 can run in parallel with each other after Wave 2.
+- T9 must read the final state of all implementation tasks. Run it after Waves 1–3.
+- T11 must read T9's docs to stay consistent. Run it after T9.
+
+**Model recommendations:**
+- T1, T2, T3: sonnet (type system + viewer logic — judgment required)
+- T4: haiku (shell primitives — well-specified, low complexity)
+- T5: sonnet (scaffolding scripts — path logic needs care)
+- T6, T7, T10: haiku (lint scripts — mechanical, well-specified)
+- T8: sonnet (PostCSS — non-trivial transform logic)
+- T9: sonnet (docs — needs synthesis of all prior tasks)
+- T11: opus (skills rewrite — judgment on composition methodology wording)
+
+---
+
 ## Global Constraints
 
 - Arrow template rules: no HTML comments inside `html\`\``; attribute expressions must be the entire value; `${() => x}` for reactive, `${x}` for static; event handlers typed `(e: Event)` not narrowed subtypes
@@ -1584,13 +1630,13 @@ git commit -m "feat: check:scope — lint ancestor selector classes for template
 
 ### Task 11: Document review — update all skills and docs based on refactor findings
 
-**Context:** A real-world refactor of pi-vault-mind's arrow-sandbox (see `pi-vault-mind/docs/plans/pi-vault-mind-refactor-plan.md` and `upstream-sandbox-tooling-notes.md`) exposed three gaps in the scaffold's documentation that caused real pain:
+**Context:** A real-world refactor of pi-vault-mind's arrow-sandbox (see `pi-vault-mind/docs/plans/pi-vault-mind-refactor-plan.md` and `upstream-sandbox-tooling-notes.md`) exposed gaps in the scaffold's documentation that caused real pain. The root issues:
 
-1. **Cold-load verification** — Vite's dev server keeps CSS modules registered across SPA navigation. A genuinely fresh module graph requires closing and reopening the browser tab, not just navigating away and back. The refactor agent discovered this empirically. Orphaned CSS and missing ancestor classes are invisible until cold-loaded.
+1. **Cold-load verification** — Vite's dev server keeps CSS modules registered across SPA navigation. Orphaned CSS and missing ancestor classes are invisible until the tab is genuinely closed and reopened. The refactor agent discovered this empirically — it must be in the docs.
 
-2. **Story variant design rules** — The refactor attempted a `copied` variant (clipboard-dependent state that self-reverts after 1.5s). It was built, found unreliable, and dropped. The stories skill should say upfront: async/external-API/timer-dependent state cannot be durably captured as a static story variant — use `notes` instead.
+2. **Story variant design** — A `"copied"` variant (clipboard-dependent, self-reverting after 1.5s) was built and dropped because it cannot reliably represent durable state. Async/external-API/timer-dependent state belongs in `notes`, not a variant.
 
-3. **Speculative primitive rule** — `CaretPopover` was built before any consumer was ready to adopt it, became dead code, and had to be deleted with rework cost. The patterns skill and stories skill should say: only extract a primitive when 2+ consumers are immediately ready to adopt it.
+3. **Component composition analysis missing from every skill.** The `CaretPopover` failure was not a timing problem (building before consumers were ready). It was a methodology problem: the agent designed a primitive from conceptual similarity without surveying what the actual implementations shared at the template level. When it finally did the survey, it found `Suggest` and `PickerTrigger` — the real shared shapes. The correct workflow — **survey all implementations first, let the primitive emerge from actual shared code, extract and migrate simultaneously** — must be prescribed in `AGENTS.md`, the patterns skill, and the stories skill. A "timing rule" (2+ consumers) treats the symptom; the composition analysis treats the cause.
 
 **Files:**
 - Modify: `AGENTS.md` (verification section)
@@ -1645,7 +1691,7 @@ navigation). Assert at least one computed CSS property per component, not just "
 clean." See [`AGENTS.md`](../AGENTS.md) for the full verification checklist.
 ```
 
-- [ ] **Step 3: Update `skills/obsidian-arrow-stories/SKILL.md` — variant design rules**
+- [ ] **Step 3: Update `skills/obsidian-arrow-stories/SKILL.md` — variant design + composition analysis**
 
 After the "Variants — when to add them" section, add:
 
@@ -1655,47 +1701,66 @@ After the "Variants — when to add them" section, add:
 Some states cannot be reliably captured as a static story variant:
 
 - **Clipboard / external API dependent state** — `navigator.clipboard.writeText()` succeeds
-  only in a secure, focused browser context. A `"copied"` variant that depends on it will
-  fail or hang in headless/automated contexts. Document the behavior in `notes` on the
-  `default` variant instead.
+  only in a secure, focused browser context. A `"copied"` variant will fail or hang in
+  headless/automated contexts. Document the behavior in `notes` on the `default` variant.
 - **Self-reverting state** — if a state automatically reverts after N ms (a toast, a
   "copied" checkmark, an animation), a static variant can never durably represent it.
-  Use `notes` to document the timing.
-- **Permission-gated state** — camera, microphone, geolocation etc. require runtime
-  permission grants that story rendering cannot reliably trigger.
+  Use `notes` to document the timing behavior.
+- **Permission-gated state** — camera, microphone, geolocation require runtime grants
+  that story rendering cannot reliably trigger.
 
-For all of the above: the `notes` field on another variant is the right documentation surface.
+For all of the above: the `notes` field on another variant is the right surface.
 
-### Primitive extraction timing
+### Before extracting a primitive — composition analysis
 
-Only extract a primitive when **2+ consumers are immediately ready to adopt it**. Do not
-build a primitive speculatively for future consumers — unverified primitives become dead
-code that must be deleted later (with rework cost). The correct order is:
+Before writing any primitive or deciding something belongs in `src/components/`, do a
+survey of all existing implementations. Do not design from conceptual similarity.
 
-1. Identify the duplicated pattern in 2+ working implementations
-2. Extract the primitive from one of them (keeping its test coverage green)
-3. Migrate the second consumer immediately in the same session
-4. Only then consider what other consumers might benefit
+**Required workflow:**
+
+1. **Survey first.** Read every hand-rolled component in scope — all of them, not just
+   the obvious candidates.
+
+2. **Map shared shapes at the template level.** "These do similar things" is not enough.
+   "These produce identical DOM structure and CSS class patterns" is the signal. List the
+   actual repeated template fragments.
+
+3. **Let the primitive emerge from the survey.** The shared code IS the interface.
+   Design from what actually recurs in the code, not from a concept of what should recur.
+   If you cannot point to two concrete identical fragments, there is no primitive yet.
+
+4. **Extract and migrate simultaneously.** Extract from one consumer, migrate the second
+   in the same session — before the session ends. A primitive without live consumers is
+   dead code waiting to be deleted.
+
+5. **Verify the result is smaller.** The primitive + consumers must be simpler than the
+   hand-rolled originals combined. If the primitive has more parameters than the originals
+   had lines of duplication, the abstraction is wrong — go back to the survey.
 ```
 
-- [ ] **Step 4: Update `skills/arrow-js-obsidian-patterns/SKILL.md` — speculative primitives**
+- [ ] **Step 4: Update `skills/arrow-js-obsidian-patterns/SKILL.md` — composition analysis**
 
 After the "CSS scoping & specificity" section, add:
 
 ```markdown
-## Primitive extraction
+## Component composition analysis
 
-Only extract a shared primitive when 2+ consumers are **immediately ready to adopt it**.
+Before extracting any primitive, survey all existing implementations. The `CaretPopover`
+failure pattern — designing from conceptual similarity without studying shared template
+structure — produces primitives that don't fit real consumers and must be deleted.
 
-Speculative primitives — built for anticipated future consumers — become dead code when
-those consumers don't materialize or when the real implementation diverges from the
-anticipated shape. The cost of deleting an unverified primitive is higher than the cost
-of extracting it later from working code.
+**The correct sequence:**
 
-The correct extraction sequence:
-1. Identify the shared pattern in 2+ existing, working implementations
-2. Extract from one → migrate the second in the same session
-3. Verify both pass CI and cold-load in the browser before calling the primitive stable
+1. Read every hand-rolled implementation in the area. All of them.
+2. Find repeated DOM structures and CSS class patterns — not conceptual similarities.
+3. Design the primitive from those actual shared fragments. If you can't point to two
+   identical code fragments, there is no primitive yet.
+4. Extract from one consumer, migrate the second immediately in the same session.
+5. The primitive + consumers must be shorter than the originals. If not, the abstraction
+   is wrong — return to the survey.
+
+**What this replaces:** "only extract when 2+ consumers are ready." That's a symptom
+fix. The real fix is doing the survey before designing anything.
 ```
 
 - [ ] **Step 5: Update `skills/obsidian-arrow-css/SKILL.md` — ancestor selector adoption**
