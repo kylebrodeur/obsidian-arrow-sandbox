@@ -96,6 +96,80 @@ node scripts/component-hash.mjs --check port-parity.json
 On drift the commit fails: *edit the sandbox component and re-port* (don't
 hand-edit the copy); use `--update` only to intentionally re-bless.
 
+## CSS porting — `pnpm port:css`
+
+Components use `oas-*` utility classes and scoped custom CSS during development.
+When porting to the real plugin, class names need a project-specific prefix so
+they don't collide with other plugins. The `port:css` command handles this at
+port time — it never modifies source files.
+
+### Setup: `porting.config.json`
+
+Create `porting.config.json` at the project root (copy from `porting.config.example.json`):
+
+```jsonc
+{
+  "cssPrefix": "vault-mind-",        // prefix applied to every class selector
+  "viewSubScope": true,              // view CSS gains ancestor selector (see below)
+  "include": [                       // CSS files to process (glob patterns)
+    "src/components/**/*.css",
+    "src/views/**/*.css"
+  ],
+  "outDir": "port-output/css"        // where prefixed output is written
+}
+```
+
+This file is **user-owned** — it is never touched by `create-obsidian-arrow update`.
+
+### Running it
+
+```sh
+pnpm port:css
+```
+
+Produces a prefixed copy of every matched CSS file under `outDir/`, plus an
+`outDir/index.css` that `@import`s them all. Copy those into your plugin's styles
+directory and import `index.css`.
+
+### What it does to class names
+
+Every class selector in the output gets the prefix prepended:
+
+```css
+/* source */
+.composer { display: flex; }
+
+/* output (cssPrefix: "vault-mind-") */
+.vault-mind-composer { display: flex; }
+```
+
+### `viewSubScope: true` — ancestor scoping for view CSS
+
+When enabled, CSS files inside `src/views/<ViewName>/` get an additional ancestor
+selector derived from the view folder name and the prefix:
+
+```css
+/* source: src/views/ChatView/Composer.css */
+.composer { display: flex; }
+
+/* output (cssPrefix: "vault-mind-", viewSubScope: true) */
+.vault-mind-chat-view .vault-mind-composer { display: flex; }
+```
+
+This means the view's CSS only activates inside its own workspace leaf — no
+cross-view bleed. The ancestor class (`.vault-mind-chat-view`) must be applied to
+the view's root element in the plugin's `ItemView.onOpen()` or equivalent.
+
+Disable `viewSubScope` if your views don't need that isolation (e.g., a settings
+panel that mounts as a modal rather than a leaf).
+
+### When to run
+
+Run `pnpm port:css` as the final step before copying files into the plugin. It is
+not part of `pnpm ci` — it's a one-shot port operation, not a development check.
+
+---
+
 ## What this does NOT do (by design)
 
 - **No runtime component-DOM hashing in Obsidian.** Source parity already

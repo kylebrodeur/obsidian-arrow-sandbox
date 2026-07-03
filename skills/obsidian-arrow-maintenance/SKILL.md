@@ -92,3 +92,16 @@ sandbox source (see the **arrow-js-obsidian-porting** skill):
 ```sh
 node scripts/component-hash.mjs --check port-parity.json
 ```
+
+## 6. Export prefixed CSS for the plugin — `pnpm port:css`
+
+When components are ready to port, run the CSS prefix pipeline. Requires a
+`porting.config.json` at the project root (copy from `porting.config.example.json`
+and set your plugin's `cssPrefix`). See the **arrow-js-obsidian-porting** skill
+for setup and `viewSubScope` docs.
+
+```sh
+pnpm port:css          # writes prefixed CSS to outDir/
+```
+
+This is a one-shot port step — not part of `pnpm ci`.

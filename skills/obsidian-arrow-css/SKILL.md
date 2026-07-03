@@ -232,6 +232,26 @@ Before calling a component done, ask for each custom rule:
 
 If all five pass, the rule belongs.
 
+## Porting CSS to the plugin — `pnpm port:css`
+
+When porting to the real plugin, class names must be prefixed to avoid collisions.
+The `port:css` command handles this automatically at port time (never modifies
+source files). Configure `porting.config.json` at the project root:
+
+```jsonc
+{
+  "cssPrefix": "my-plugin-",     // prepended to every class selector in output
+  "viewSubScope": true,          // view CSS gets ancestor selector for leaf isolation
+  "include": ["src/components/**/*.css", "src/views/**/*.css"],
+  "outDir": "port-output/css"
+}
+```
+
+Run `pnpm port:css` as the final step before copying into the plugin. Output lands
+in `outDir/` with an `index.css` that `@import`s everything. See the
+**arrow-js-obsidian-porting** skill for the full reference including `viewSubScope`
+behavior and how ancestor selectors are derived.
+
 ## Keeping `utilities.css` in sync across ports
 
 When you update `src/utilities.css` in the sandbox (add a utility, rename a
