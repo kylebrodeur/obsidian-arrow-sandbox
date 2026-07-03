@@ -110,12 +110,6 @@ export const Home = component((): ArrowTemplate => {
 		</div>
 
 		<div class="oasbox-settings">
-			<div class="setting-item setting-item-heading">
-				<div class="setting-item-info">
-					<div class="setting-item-name">Views</div>
-					<div class="setting-item-description">Main pages in this sandbox.</div>
-				</div>
-			</div>
 			${VIEWS.map((view) =>
 				html`
 					<div class="setting-item">
