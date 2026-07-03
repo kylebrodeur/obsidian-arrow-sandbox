@@ -60,27 +60,18 @@ test("inline @event handlers type the param as Event, not a narrowed subtype", (
 /**
  * Footgun #4 (type-level): `as unknown as ArrowTemplate` or
  * `as unknown as ArrowExpression` double-cast. This silences TypeScript but
- * renders as [object Object] at runtime for anything that isn't actually an
- * Arrow template. The only legitimate use is DiffViewer.ts (CM6 DOM element).
+ * Arrow.js 1.x does NOT support raw Node insertion in template expressions —
+ * it falls through to createTextNode(String(value)), rendering "[object HTMLDivElement]".
+ * Use queueMicrotask to mount imperative widgets (see DiffViewer.ts for the pattern).
  */
-const ALLOWED_DOUBLE_CAST_FILES = new Set([
-	"components/DiffViewer.ts",
-	"components/DiffViewer/DiffViewer.ts",
-]);
-
 test("no `as unknown as Arrow*` double-cast outside DiffViewer", () => {
-	const offenders = tsFiles(srcDir)
-		.filter((file) =>
-			/as unknown as Arrow(?:Template|Expression)/.test(fs.readFileSync(file, "utf8"))
-		)
-		.filter((file) => {
-			const rel = path.relative(srcDir, file);
-			return !ALLOWED_DOUBLE_CAST_FILES.has(rel);
-		});
+	const offenders = tsFiles(srcDir).filter((file) =>
+		/as unknown as Arrow(?:Template|Expression)/.test(fs.readFileSync(file, "utf8"))
+	);
 	assert.deepEqual(
 		offenders.map((f) => path.relative(srcDir, f)),
 		[],
-		"`as unknown as ArrowTemplate/ArrowExpression` passes tsc but renders as [object Object] at runtime — remove the cast or add a biome-ignore with justification"
+		"`as unknown as ArrowTemplate/ArrowExpression` renders as [object Object] — use queueMicrotask to mount imperative widgets instead (see DiffViewer.ts)"
 	);
 });
 
@@ -112,5 +103,29 @@ test("story variants must not call Date.now()", () => {
 		offenders.map((f) => path.relative(storiesDir, f)),
 		[],
 		"Story variants must not call Date.now() — use static mock data from mock-data.ts instead"
+	);
+});
+
+/**
+ * Footgun #6 (story metadata): status must be "live" or "draft" if set.
+ * An unknown status silently causes the badge to be omitted, making the
+ * story appear as a draft without explanation.
+ */
+const VALID_STATUS = new Set(["live", "draft"]);
+
+test("story status field must be 'live', 'draft', or absent", () => {
+	const offenders = [];
+	for (const file of storiesFiles(storiesDir)) {
+		const src = fs.readFileSync(file, "utf8");
+		// Match status: "something" — catch values other than live/draft
+		const match = src.match(/\bstatus:\s*["']([^"']+)["']/);
+		if (match && !VALID_STATUS.has(match[1])) {
+			offenders.push(`${path.relative(storiesDir, file)}: status "${match[1]}"`);
+		}
+	}
+	assert.deepEqual(
+		offenders,
+		[],
+		`Story status must be "live" or "draft" (or omitted). Invalid:\n${offenders.join("\n")}`
 	);
 });
