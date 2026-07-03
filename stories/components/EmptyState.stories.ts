@@ -4,6 +4,7 @@ import { defineStories } from "../../tools/viewer/stories";
 export default defineStories({
 	description: "Reusable empty state for any view — icon, title, description, optional action.",
 	status: "live",
+	componentPath: "src/components/EmptyState/EmptyState.ts",
 	variants: {
 		default: () => EmptyState({ title: "Nothing here yet" }),
 		"with description": () => {
