@@ -1,5 +1,3 @@
-import type { ArrowExpression } from "@arrow-js/core";
-
 export const ICON_MAP: Record<string, string> = {
 	check: "✓",
 	x: "✕",
