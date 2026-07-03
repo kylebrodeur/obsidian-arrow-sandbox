@@ -1,12 +1,13 @@
 {
 	"name": "create-obsidian-arrow",
-	"version": "0.5.1",
+	"version": "0.5.2",
 	"description": "Scaffold an Obsidian-styled Arrow.js UI sandbox (pnpm create obsidian-arrow <dir>).",
 	"type": "module",
 	"bin": {
-		"create-obsidian-arrow": "index.mjs"
+		"create-obsidian-arrow": "index.mjs",
+		"oasbox": "oasbox.mjs"
 	},
-	"files": ["index.mjs", "template"],
+	"files": ["index.mjs", "oasbox.mjs", "template"],
 	"scripts": {
 		"prepack": "node scripts/sync-template.mjs"
 	},
