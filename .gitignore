@@ -13,3 +13,6 @@ public/app.css
 
 # subagent-driven-development scratch (briefs, reports, ledger)
 .superpowers/
+
+# PostCSS porting output (port-time only; never commit)
+port-output/

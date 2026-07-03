@@ -1,0 +1,6 @@
+{
+	"cssPrefix": "my-plugin-",
+	"viewSubScope": false,
+	"include": ["src/components/**/*.css", "src/views/**/*.css"],
+	"outDir": "port-output/css"
+}

@@ -38,7 +38,18 @@ function fail(message) {
 
 function hashFile(file) {
 	try {
-		return hashSource(fs.readFileSync(file, "utf8"));
+		let source = fs.readFileSync(file, "utf8");
+
+		// For .ts files, include co-located CSS if it exists
+		if (file.endsWith(".ts")) {
+			const cssPath = file.replace(/\.ts$/, ".css");
+			if (fs.existsSync(cssPath)) {
+				const cssSource = fs.readFileSync(cssPath, "utf8");
+				source = `${source}\n/* CSS */\n${cssSource}`;
+			}
+		}
+
+		return hashSource(source);
 	} catch (error) {
 		fail(`cannot read ${file} (${error.code ?? error.message})`);
 		return ""; // unreachable; fail() exits
