@@ -65,11 +65,19 @@ oas-justify-start  oas-justify-center  oas-justify-end  oas-justify-between
 oas-grow  oas-shrink-0
 ```
 
-**Spacing** (Obsidian's 4-px step scale: 1=4px, 2=8px, 3=12px, 4=16px)
+**Spacing** — two Obsidian token families:
+
+*4-px scale* (N maps to `--size-4-N`): 1=4px, 2=8px, 3=12px, 4=16px, 5=20px, 6=24px
 ```
-oas-gap-{1–4}
-oas-p-{1–4}   oas-px-{2–3}   oas-py-{1–3}
-oas-mt-{1–3}  oas-mb-{1–3}   oas-ml-auto
+oas-gap-{1–6}
+oas-p-{1–6}   oas-px-{2–6}   oas-py-{1–6}
+oas-mt-{1–6}  oas-mb-{1–6}   oas-ml-auto
+```
+
+*2-px sub-scale* (class name mirrors Obsidian token name): 2-1=2px, 2-3=6px
+```
+oas-gap-2-1  oas-p-2-1  oas-px-2-1  oas-py-2-1  oas-mt-2-1  oas-mb-2-1
+oas-gap-2-3  oas-p-2-3  oas-px-2-3  oas-py-2-3  oas-mt-2-3  oas-mb-2-3
 ```
 
 **Sizing**
@@ -92,7 +100,8 @@ oas-truncate  oas-overflow-hidden  oas-overflow-auto
 
 **Border**
 ```
-oas-border  oas-border-b  oas-border-t  oas-rounded-s  oas-rounded-m
+oas-border  oas-border-b  oas-border-t
+oas-rounded-s  oas-rounded-m  oas-rounded-l
 ```
 
 **Interaction**
@@ -126,8 +135,9 @@ right token before reaching for a hardcoded value.
 
 | Category | Key tokens |
 |----------|-----------|
-| Spacing | `--size-4-1` (4px) → `--size-4-8` (32px) |
-| Radius | `--radius-s`, `--radius-m`, `--radius-xl` |
+| Spacing (4-px scale) | `--size-4-1` (4px) → `--size-4-6` (24px) |
+| Spacing (2-px sub-scale) | `--size-2-1` (2px), `--size-2-3` (6px) |
+| Radius | `--radius-s`, `--radius-m`, `--radius-l`, `--radius-xl` |
 | Background | `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--background-modifier-hover` |
 | Text | `--text-normal`, `--text-muted`, `--text-faint`, `--text-accent`, `--text-error`, `--text-success` |
 | Interactive | `--interactive-accent`, `--interactive-normal`, `--interactive-hover` |

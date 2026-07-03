@@ -52,7 +52,56 @@
 	flex-shrink: 0;
 }
 
-/* ── Spacing (Obsidian 4-px step scale) ─────────────────────── */
+/*
+ * Spacing — two Obsidian token families:
+ *
+ * 4-px scale  oas-gap-N / oas-p-N / oas-px-N / oas-py-N / oas-mt-N / oas-mb-N
+ *   N=1 → --size-4-1 (4px)   N=2 → --size-4-2 (8px)   N=3 → --size-4-3 (12px)
+ *   N=4 → --size-4-4 (16px)  N=5 → --size-4-5 (20px)  N=6 → --size-4-6 (24px)
+ *
+ * 2-px sub-scale  oas-gap-2-1 / oas-p-2-1 … (mirrors Obsidian token name)
+ *   2-1 → --size-2-1 (2px)   2-3 → --size-2-3 (6px)
+ */
+
+/* 2-px sub-scale ── */
+.oas-gap-2-1 {
+	gap: var(--size-2-1);
+}
+.oas-p-2-1 {
+	padding: var(--size-2-1);
+}
+.oas-px-2-1 {
+	padding-inline: var(--size-2-1);
+}
+.oas-py-2-1 {
+	padding-block: var(--size-2-1);
+}
+.oas-mt-2-1 {
+	margin-top: var(--size-2-1);
+}
+.oas-mb-2-1 {
+	margin-bottom: var(--size-2-1);
+}
+.oas-gap-2-3 {
+	gap: var(--size-2-3);
+}
+.oas-p-2-3 {
+	padding: var(--size-2-3);
+}
+.oas-px-2-3 {
+	padding-inline: var(--size-2-3);
+}
+.oas-py-2-3 {
+	padding-block: var(--size-2-3);
+}
+.oas-mt-2-3 {
+	margin-top: var(--size-2-3);
+}
+.oas-mb-2-3 {
+	margin-bottom: var(--size-2-3);
+}
+
+/* 4-px scale ── */
 .oas-gap-1 {
 	gap: var(--size-4-1);
 }
@@ -64,6 +113,12 @@
 }
 .oas-gap-4 {
 	gap: var(--size-4-4);
+}
+.oas-gap-5 {
+	gap: var(--size-4-5);
+}
+.oas-gap-6 {
+	gap: var(--size-4-6);
 }
 .oas-p-1 {
 	padding: var(--size-4-1);
@@ -77,11 +132,26 @@
 .oas-p-4 {
 	padding: var(--size-4-4);
 }
+.oas-p-5 {
+	padding: var(--size-4-5);
+}
+.oas-p-6 {
+	padding: var(--size-4-6);
+}
 .oas-px-2 {
 	padding-inline: var(--size-4-2);
 }
 .oas-px-3 {
 	padding-inline: var(--size-4-3);
+}
+.oas-px-4 {
+	padding-inline: var(--size-4-4);
+}
+.oas-px-5 {
+	padding-inline: var(--size-4-5);
+}
+.oas-px-6 {
+	padding-inline: var(--size-4-6);
 }
 .oas-py-1 {
 	padding-block: var(--size-4-1);
@@ -92,6 +162,15 @@
 .oas-py-3 {
 	padding-block: var(--size-4-3);
 }
+.oas-py-4 {
+	padding-block: var(--size-4-4);
+}
+.oas-py-5 {
+	padding-block: var(--size-4-5);
+}
+.oas-py-6 {
+	padding-block: var(--size-4-6);
+}
 .oas-mt-1 {
 	margin-top: var(--size-4-1);
 }
@@ -101,6 +180,15 @@
 .oas-mt-3 {
 	margin-top: var(--size-4-3);
 }
+.oas-mt-4 {
+	margin-top: var(--size-4-4);
+}
+.oas-mt-5 {
+	margin-top: var(--size-4-5);
+}
+.oas-mt-6 {
+	margin-top: var(--size-4-6);
+}
 .oas-mb-1 {
 	margin-bottom: var(--size-4-1);
 }
@@ -109,6 +197,15 @@
 }
 .oas-mb-3 {
 	margin-bottom: var(--size-4-3);
+}
+.oas-mb-4 {
+	margin-bottom: var(--size-4-4);
+}
+.oas-mb-5 {
+	margin-bottom: var(--size-4-5);
+}
+.oas-mb-6 {
+	margin-bottom: var(--size-4-6);
 }
 .oas-ml-auto {
 	margin-left: auto;
@@ -194,6 +291,9 @@
 }
 .oas-rounded-m {
 	border-radius: var(--radius-m);
+}
+.oas-rounded-l {
+	border-radius: var(--radius-l);
 }
 
 /* ── Interaction ─────────────────────────────────────────────── */
