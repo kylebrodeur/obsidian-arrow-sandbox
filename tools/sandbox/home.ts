@@ -30,6 +30,7 @@ const GETTING_STARTED = [
 
 const VIEWS = [
 	{ label: "Components", path: "/components", note: "Component story viewer" },
+	{ label: "Views", path: "/views", note: "Full-pane view stories" },
 	{ label: "Tokens", path: "/reference", note: "CSS custom property reference" },
 	{ label: "Classes", path: "/reference/classes", note: "Obsidian class catalog" },
 ];
@@ -38,7 +39,7 @@ export const Home = component((): ArrowTemplate => {
 	setTimeout(recheck, 250);
 
 	return html`
-		<div class="oas-settings">
+		<div class="oasbox-settings">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">Obsidian Arrow Sandbox</div>
@@ -63,7 +64,7 @@ export const Home = component((): ArrowTemplate => {
 						style="${() =>
 							`color: ${stylingLoaded() ? "var(--text-success)" : "var(--text-error)"}; font-weight: var(--font-semibold);`}"
 					>${() => (stylingLoaded() ? "READY" : "MISSING")}</span>
-					<button class="oas-recheck" @click="${recheck}">Re-check</button>
+					<button class="oasbox-recheck" @click="${recheck}">Re-check</button>
 				</div>
 			</div>
 
@@ -88,7 +89,7 @@ export const Home = component((): ArrowTemplate => {
 				<span class="oas-card-chevron">›</span>
 			</div>
 			<div class="oas-card-body">
-				<div class="oas-settings">
+				<div class="oasbox-settings">
 					${GETTING_STARTED.map((step) =>
 						html`
 							<div class="setting-item">
@@ -108,7 +109,7 @@ export const Home = component((): ArrowTemplate => {
 			</div>
 		</div>
 
-		<div class="oas-settings">
+		<div class="oasbox-settings">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">Views</div>
@@ -125,7 +126,7 @@ export const Home = component((): ArrowTemplate => {
 							<div class="setting-item-description">${view.note}</div>
 						</div>
 						<div class="setting-item-control">
-							<a class="mod-cta oas-open-link" href="${view.path}">Open</a>
+							<a class="mod-cta oasbox-open-link" href="${view.path}">Open</a>
 						</div>
 					</div>
 				`.key(view.label)

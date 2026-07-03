@@ -37,6 +37,5 @@ export function DiffViewer(options: DiffViewerOptions): ArrowExpression {
 		collapseUnchanged: { margin: 3, minSize: 4 },
 	});
 
-	// biome-ignore lint/suspicious/noExplicitAny: Arrow accepts Node at runtime; type doesn't include it
 	return el as unknown as ArrowExpression;
 }

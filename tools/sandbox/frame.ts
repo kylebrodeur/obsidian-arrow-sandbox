@@ -13,23 +13,23 @@ import { themeState, toggleTheme } from "./theme";
  * Sandbox chrome only — the route view mounted inside is what ports to a plugin.
  */
 export const Frame = (title: string, content: ArrowExpression): ArrowTemplate => html`
-	<div class="workspace-leaf oas-frame" style="${() => `width:${layoutState.width}px`}">
+	<div class="workspace-leaf oasbox-frame" style="${() => `width:${layoutState.width}px`}">
 		<div class="workspace-leaf-content" data-type="arrow-sandbox">
 			<div class="view-header">
-				<div class="oas-view-header-left">
-					<a class="clickable-icon oas-home" href="/" aria-label="Examples">⌂</a>
+				<div class="oasbox-view-header-left">
+					<a class="clickable-icon oasbox-home" href="/" aria-label="Examples">⌂</a>
 					<div class="view-header-title">${title}</div>
 				</div>
 				<div class="view-actions">
 					<button
-						class="clickable-icon oas-theme-toggle"
+						class="clickable-icon oasbox-theme-toggle"
 						aria-label="Toggle theme"
 						@click="${toggleTheme}"
 					>${() => (themeState.theme === "theme-dark" ? "☾" : "☀")}</button>
 				</div>
 			</div>
-			<div class="view-content oas-view-content">${content}</div>
+			<div class="view-content oasbox-view-content">${content}</div>
 		</div>
-		<div class="oas-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
+		<div class="oasbox-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
 	</div>
 `;

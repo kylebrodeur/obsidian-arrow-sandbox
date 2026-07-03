@@ -344,3 +344,25 @@ export default defineStories({
     children: ["my-sub-thing"],
 });
 ```
+
+## Shell stories — starting points for new views and components
+
+Two live stories ship with the scaffold as starting points:
+
+- **Shells / View Shell** (`stories/components/ViewShell.stories.ts`) — shows the
+  standard view structure: `oas-shell-view` root with `oas-shell-view-header`,
+  `oas-shell-view-body` (scrollable), and `oas-shell-view-footer` (pinned). Copy
+  this pattern for any new view — duplicate the folder and change names.
+
+- **Shells / Component Shell** (`stories/components/ComponentShell.stories.ts`) —
+  shows `oas-shell-panel` as a card wrapper for standalone components.
+
+Both classes are in `src/utilities.css` (portable — they go with the component into the plugin).
+
+## Story data hygiene
+
+- **Static mock data only.** Never call `Date.now()` inside a variant render
+  function — the test suite checks for this. Put timestamps in a `mock-data.ts`
+  file as constants.
+- **No `as unknown as ArrowTemplate/ArrowExpression` double-casts** outside of
+  `DiffViewer.ts` (CM6 DOM). The test suite checks `src/` for this pattern.

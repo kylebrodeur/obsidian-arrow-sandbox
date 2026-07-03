@@ -303,3 +303,149 @@
 .oas-select-none {
 	user-select: none;
 }
+
+/* ── Badges ──────────────────────────────────────────────────── */
+/* Status and label badges. Portable — copy with components into plugin. */
+.oas-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px var(--size-4-1);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+	vertical-align: middle;
+	margin-left: var(--size-4-1);
+}
+.oas-badge.is-live {
+	background: color-mix(in srgb, var(--text-success) 15%, var(--background-primary));
+	color: var(--text-success);
+}
+.oas-badge.is-draft {
+	background: var(--background-modifier-hover);
+	color: var(--text-faint);
+}
+
+/* ── Collapsible card ────────────────────────────────────────── */
+/* Expandable section with left-border accent. Portable — copy with components. */
+.oas-card {
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-left: 3px solid var(--background-modifier-border-hover);
+}
+.oas-card.is-expanded {
+	border-left-color: var(--interactive-accent);
+}
+.oas-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	padding: var(--size-4-3);
+	cursor: pointer;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+	user-select: none;
+}
+.oas-card-header:hover {
+	background: var(--background-modifier-hover);
+}
+.oas-card-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.oas-card-chevron {
+	flex-shrink: 0;
+	color: var(--text-faint);
+	transition: transform 0.15s;
+	font-size: var(--font-ui-medium);
+	line-height: 1;
+}
+.oas-card.is-expanded .oas-card-chevron {
+	transform: rotate(90deg);
+}
+.oas-card-body {
+	display: none;
+	border-top: 1px solid var(--background-modifier-border);
+}
+.oas-card.is-expanded .oas-card-body {
+	display: block;
+}
+.oas-card-desc {
+	margin: 0;
+	padding: var(--size-4-2) var(--size-4-3);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+.oas-card-note {
+	margin: 0;
+	padding: 0 var(--size-4-3) var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+.oas-card-children {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: var(--size-4-1);
+	padding: var(--size-4-1) var(--size-4-3);
+}
+.oas-card-children-label {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+}
+.oas-card-actions {
+	padding: var(--size-4-2) var(--size-4-3);
+}
+
+/* ── View & component shells ─────────────────────────────────── */
+/*
+ * Portable structural shells. Copy these with your view/component into the
+ * plugin — they rely only on Obsidian tokens and need no sandbox-specific CSS.
+ *
+ * View shell: apply oas-shell-view to the root element your view returns.
+ * The view-content div (Obsidian) is the scroll container; oas-shell-view
+ * fills it as a flex column so the body can grow and the footer stays pinned.
+ *
+ * Component shell: apply oas-shell-panel to a standalone component root for a
+ * card-style container with border, radius, and padding.
+ */
+.oas-shell-view {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+}
+.oas-shell-view-header {
+	flex-shrink: 0;
+}
+.oas-shell-view-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+.oas-shell-view-footer {
+	flex-shrink: 0;
+	border-top: 1px solid var(--background-modifier-border);
+}
+.oas-shell-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	padding: var(--size-4-3);
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+/* ── Loading state ────────────────────────────────────────────── */
+.oas-loading-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-4-4);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}

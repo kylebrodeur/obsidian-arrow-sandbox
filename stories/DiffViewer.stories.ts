@@ -1,4 +1,4 @@
-import { DiffViewer } from "../src/components/DiffViewer";
+import { DiffViewer } from "../src/components/DiffViewer/DiffViewer";
 import { defineStories } from "../tools/viewer/stories";
 
 const ORIGINAL = `---
@@ -63,9 +63,11 @@ const SHORT_MODIFIED = `function greet(name: string, greeting = "Hello"): string
 `;
 
 export default defineStories({
+	title: "DiffViewer",
 	description:
 		"CodeMirror 6 MergeView — side-by-side diff using the same engine as Obsidian's editor. Changed lines highlight inline; unchanged sections collapse.",
-	status: "draft",
+	status: "live",
+	componentPath: "src/components/DiffViewer/DiffViewer.ts",
 	variants: {
 		"markdown document": () => DiffViewer({ original: ORIGINAL, modified: MODIFIED }),
 		"code snippet": () => DiffViewer({ original: SHORT_ORIGINAL, modified: SHORT_MODIFIED }),

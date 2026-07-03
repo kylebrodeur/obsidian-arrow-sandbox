@@ -1,49 +1,25 @@
 import { html } from "@arrow-js/core";
-import type { ArrowTemplate } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
-import type { TreeNode } from "./derive";
-import { findStory, invalidStories, storyTree } from "./discovery";
 
 /**
- * Viewer navigation: component tree (children indented under parents) plus the
- * Reference section. Rendered OUTSIDE the pane, as the first child of the
- * stage. Sandbox chrome — never ports to a plugin.
+ * Viewer navigation sidebar. Sandbox chrome — never ports to a plugin.
  */
 
 function navClass(active: boolean): string {
 	return active
-		? "vertical-tab-nav-item oas-nav-item is-active"
-		: "vertical-tab-nav-item oas-nav-item";
-}
-
-function nodeRows(node: TreeNode, activePath: string, depth: number): ArrowTemplate | string {
-	const story = findStory(node.slug);
-	if (!story) {
-		return "";
-	}
-	const href = `/components/${node.slug}`;
-	return html`
-		<a
-			class="${navClass(activePath === href)}"
-			style="${`padding-left: calc(var(--size-4-3) * ${depth + 1});`}"
-			href="${href}"
-		>${story.title}</a>
-		${node.children.map((child) => nodeRows(child, activePath, depth + 1))}
-	`;
+		? "vertical-tab-nav-item oasbox-nav-item is-active"
+		: "vertical-tab-nav-item oasbox-nav-item";
 }
 
 export function ViewerSidebar(activePath: string): ArrowExpression {
+	const onComponents = activePath.startsWith("/components");
+	const onViews = activePath.startsWith("/views");
 	return html`
-		<nav class="oas-sidebar">
+		<nav class="oasbox-sidebar">
 			<div class="vertical-tab-header-group">
-				<div class="vertical-tab-header-group-title">Components</div>
-				${storyTree.roots.map((node) => nodeRows(node, activePath, 0))}
-				${invalidStories.map(
-					(bad) =>
-						html`<div class="vertical-tab-nav-item oas-nav-invalid" title="${bad.reason}">
-							invalid: ${bad.storiesPath}
-						</div>`
-				)}
+				<div class="vertical-tab-header-group-title">Sandbox</div>
+				<a class="${navClass(onComponents)}" href="/components">Components</a>
+				<a class="${navClass(onViews)}" href="/views">Views</a>
 			</div>
 			<div class="vertical-tab-header-group">
 				<div class="vertical-tab-header-group-title">Reference</div>

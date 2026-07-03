@@ -4,7 +4,7 @@ import { classGroups } from "./obsidian-classes";
 
 export const ClassesPage = component(() => {
 	return html`
-		<div class="oas-reference">
+		<div class="oasbox-reference">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">Obsidian classes</div>
@@ -15,17 +15,17 @@ export const ClassesPage = component(() => {
 			</div>
 			${classGroups.map(
 				(group) => html`
-				<div class="oas-class-group">
+				<div class="oasbox-class-group">
 					<div class="vertical-tab-header-group-title">${group.label}</div>
 					${group.entries.map(
 						(entry) => html`
-						<div class="oas-class-entry">
-							<div class="oas-class-head">
+						<div class="oasbox-class-entry">
+							<div class="oasbox-class-head">
 								<code>${entry.className}</code>
-								<button class="oas-copy" @click="${() => copyText(entry.className)}">Copy</button>
+								<button class="oasbox-copy" @click="${() => copyText(entry.className)}">Copy</button>
 							</div>
-							<div class="oas-class-when">${entry.whenToUse}</div>
-							<div class="oas-class-preview">${entry.preview()}</div>
+							<div class="oasbox-class-when">${entry.whenToUse}</div>
+							<div class="oasbox-class-preview">${entry.preview()}</div>
 						</div>
 					`
 					)}

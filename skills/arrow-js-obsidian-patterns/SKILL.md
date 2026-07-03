@@ -56,10 +56,19 @@ an Arrow template expression (the element doesn't exist yet). Two options:
    For sections that open after mount (dropdowns/popovers), run the sweep in a
    `nextTick(...)` after they render, scoped to that section's element.
 
-2. **In the sandbox (no `obsidian` module).** Use a Lucide import or inline SVG,
-   or plain text/emoji for chrome. The baseline uses text glyphs to stay
-   shim-free; add a Lucide-backed `setIcon` shim (aliased as `obsidian`) when you
-   port icon-using components in.
+2. **In the sandbox (no `obsidian` module).** Use `icon(name)` from
+   `src/components/icons.ts` — it returns a glyph string for common Lucide names
+   and is shim-free. **Always import from icons.ts; never define a local ICON_MAP
+   in component code.** When porting to the plugin, add a Lucide-backed `setIcon`
+   shim (aliased as `obsidian`) and swap the `icon()` calls to `setIcon`.
+
+   ```ts
+   import { icon } from "./icons";       // sandbox: glyph string
+   // html`<span>${icon("search")}</span>`  → "⌕"
+   ```
+
+   Available names: `check`, `x`, `chevron-right`, `chevron-down`, `loader`,
+   `search`, `file`, `folder`, `info`, `warning`, `error`.
 
 ## CSS scoping & specificity (the big one)
 

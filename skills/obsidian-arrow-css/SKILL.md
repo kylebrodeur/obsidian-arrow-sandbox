@@ -9,6 +9,18 @@ Practical guide to styling components so they look native in Obsidian with the
 minimum amount of custom CSS. The goal: every rule you write is load-bearing —
 nothing exists that could have been replaced by an Obsidian class or a utility.
 
+## CSS prefix conventions
+
+Three prefix families, three locations — never mix them:
+
+| Prefix | Location | Portability |
+|--------|----------|------------|
+| `oasbox-*` | `tools/sandbox/sandbox.css` | Sandbox chrome only — **never** copy into a plugin |
+| `oas-*` | `src/utilities.css` | Portable — copy with components into any plugin |
+| `oas-shell-*` | `src/utilities.css` (shell section) | Portable structural shells — view and component roots |
+
+If you see an `oasbox-` class in component code, it is a mistake — those classes exist only in the sandbox frame and won't be styled in a real plugin. Use `oas-*` utilities or scoped component CSS instead.
+
 ## The decision hierarchy
 
 **Always go in this order:**
@@ -107,6 +119,41 @@ oas-rounded-s  oas-rounded-m  oas-rounded-l
 **Interaction**
 ```
 oas-cursor-pointer  oas-select-none
+```
+
+**Badges**
+```
+oas-badge             inline status/label badge
+oas-badge.is-live     success-tinted background (readable contrast)
+oas-badge.is-draft    muted background
+```
+
+**Collapsible card**
+```
+oas-card              expandable section (add is-expanded to open)
+oas-card.is-expanded
+oas-card-header       click target for toggle
+oas-card-title        truncating label text
+oas-card-chevron      rotating › indicator
+oas-card-body         hidden by default, shown when expanded
+oas-card-desc         muted description inside body
+oas-card-note         smaller footnote inside body
+oas-card-children     inline chip list inside body
+oas-card-actions      action row inside body
+```
+
+**View & component shells**
+```
+oas-shell-view          root of a full-pane view (flex col, fills height)
+oas-shell-view-header   shrink-0 header
+oas-shell-view-body     flex-1 scrollable content area
+oas-shell-view-footer   shrink-0 pinned footer with top border
+oas-shell-panel         standalone component card (border, radius, padding)
+```
+
+**Loading state**
+```
+oas-loading-state       centered loading indicator row
 ```
 
 Common compositions:

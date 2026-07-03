@@ -14,20 +14,20 @@ function tokenRow(decl: TokenDecl) {
 		return resolveToken(decl.name) || decl.value;
 	};
 	return html`
-		<div class="oas-token-row">
-			<code class="oas-token-name">${decl.name}</code>
-			<span class="oas-token-value">${() => resolved()}</span>
+		<div class="oasbox-token-row">
+			<code class="oasbox-token-name">${decl.name}</code>
+			<span class="oasbox-token-value">${() => resolved()}</span>
 			${() => {
 				const kind = classifyValue(resolved());
 				if (kind === "color") {
-					return html`<span class="oas-swatch" style="${() => `background: ${resolved()};`}"></span>`;
+					return html`<span class="oasbox-swatch" style="${() => `background: ${resolved()};`}"></span>`;
 				}
 				if (kind === "length") {
-					return html`<span class="oas-sizebar" style="${() => `width: ${resolved()};`}"></span>`;
+					return html`<span class="oasbox-sizebar" style="${() => `width: ${resolved()};`}"></span>`;
 				}
-				return html`<span class="oas-swatch-none"></span>`;
+				return html`<span class="oasbox-swatch-none"></span>`;
 			}}
-			<button class="oas-copy" @click="${() => copyText(`var(${decl.name})`)}">Copy</button>
+			<button class="oasbox-copy" @click="${() => copyText(`var(${decl.name})`)}">Copy</button>
 		</div>
 	`;
 }
@@ -35,7 +35,7 @@ function tokenRow(decl: TokenDecl) {
 export const TokensPage = component(() => {
 	const decls = collectTokenDecls();
 	return html`
-		<div class="oas-reference">
+		<div class="oasbox-reference">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">Obsidian tokens (${String(decls.length)})</div>
@@ -58,7 +58,7 @@ export const TokensPage = component(() => {
 					: ""
 			}
 			<input
-				class="oas-token-filter"
+				class="oasbox-token-filter"
 				type="search"
 				placeholder="Filter tokens…"
 				.value="${() => state.query}"
@@ -69,7 +69,7 @@ export const TokensPage = component(() => {
 			${() =>
 				groupTokens(filterTokens(decls, state.query)).map((group) =>
 					html`
-						<div class="oas-token-group">
+						<div class="oasbox-token-group">
 							<div class="vertical-tab-header-group-title">
 								${group.label} (${String(group.tokens.length)})
 							</div>

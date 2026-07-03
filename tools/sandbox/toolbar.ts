@@ -12,19 +12,19 @@ const onRangeInput = (event: Event): void => {
 };
 
 export const Toolbar = (): ArrowTemplate => html`
-	<div class="oas-toolbar">
-		<span class="oas-toolbar-label">Panel width</span>
+	<div class="oasbox-toolbar">
+		<span class="oasbox-toolbar-label">Panel width</span>
 		<input
-			class="oas-width-range"
+			class="oasbox-width-range"
 			type="range"
 			min="${MIN_WIDTH}"
 			max="${() => window.innerWidth}"
 			.value="${() => String(layoutState.width)}"
 			@input="${onRangeInput}"
 		/>
-		<span class="oas-width-readout">${() => `${layoutState.width}px`}</span>
+		<span class="oasbox-width-readout">${() => `${layoutState.width}px`}</span>
 		${WIDTH_PRESETS.map((width) =>
-			html`<button class="oas-preset" @click="${() => setWidth(width)}">${width}</button>`.key(
+			html`<button class="oasbox-preset" @click="${() => setWidth(width)}">${width}</button>`.key(
 				width
 			)
 		)}

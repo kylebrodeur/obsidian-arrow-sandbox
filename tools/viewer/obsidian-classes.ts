@@ -101,7 +101,7 @@ export const classGroups: ClassGroup[] = [
 				whenToUse:
 					"Dialog card (.modal-title + .modal-content). Preview is contained by a transformed wrapper.",
 				preview: () => html`
-					<div class="modal oas-modal-preview">
+					<div class="modal oasbox-modal-preview">
 						<div class="modal-title">Modal title</div>
 						<div class="modal-content">Modal content goes here.</div>
 					</div>
