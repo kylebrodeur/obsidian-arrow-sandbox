@@ -130,6 +130,19 @@ body {
 	opacity: 0.5;
 }
 
+/* Component canvas — fills remaining stage width for kind: "component" stories */
+.oas-component-canvas {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-4-4);
+	overflow: auto;
+	background: var(--background-secondary);
+}
+
 /* Collapsible card — Getting Started accordion and other expandable sections. */
 .oas-card {
 	border-bottom: 1px solid var(--background-modifier-border);

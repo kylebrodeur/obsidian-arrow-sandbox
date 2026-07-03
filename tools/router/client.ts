@@ -1,4 +1,5 @@
 import { html } from "@arrow-js/core";
+import type { ArrowExpression } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
 import { Shell } from "../sandbox/shell";
 import type { Page } from "./routeToPage";
@@ -29,6 +30,10 @@ function getNavigation(): NavigationLike | undefined {
 	return (window as unknown as { navigation?: NavigationLike }).navigation;
 }
 
+function ComponentCanvas(content: ArrowExpression): ArrowExpression {
+	return html`<div class="oas-component-canvas">${content}</div>`;
+}
+
 export function startRouter(root: HTMLElement): void {
 	const render = (url: string): void => {
 		let resolved = routeToPage(url);
@@ -42,9 +47,15 @@ export function startRouter(root: HTMLElement): void {
 		const page: Page = resolved;
 		document.title = page.title;
 		root.replaceChildren();
-		const content = page.sidebar
-			? html`${page.sidebar}${Frame(page.title, page.view)}`
-			: Frame(page.title, page.view);
+
+		let content: ArrowExpression;
+		if (page.sidebar && page.canvas) {
+			content = html`${page.sidebar}${Frame(page.title, page.view)}${ComponentCanvas(page.canvas)}`;
+		} else if (page.sidebar) {
+			content = html`${page.sidebar}${Frame(page.title, page.view)}`;
+		} else {
+			content = Frame(page.title, page.view);
+		}
 		Shell(content)(root);
 	};
 
