@@ -99,3 +99,23 @@ Type-time (caught by `tsc`):
 
 CI guards all three: `test/template-footguns.test.mjs` scans for `<!--` and for
 inline handlers typed with a narrowed Event subtype; `tsc` covers the rest.
+
+Type-time (silently passes `tsc`, fails at render — CI cannot catch):
+
+4. **`as unknown as ArrowTemplate` / `as unknown as ArrowExpression` double-cast.**
+   Casting through `unknown` to the Arrow template type silences `tsc` while
+   producing a value that renders as escaped text or `[object Object]` at runtime.
+   This exact pattern is the standard "fix the types later" shortcut, but for a
+   template library it converts a correctness bug into a passing build:
+
+   ```ts
+   // ❌ passes tsc, renders as "[object Object]" at runtime
+   return ({ strings: [...] }) as unknown as ArrowTemplate;
+
+   // ✓ use a real template expression or a type-guard conversion
+   return html`${realExpression}`;
+   ```
+
+   If a genuine narrowing is needed, prefer a helper function with an explicit
+   type guard over a double-cast through `unknown`. Treat any `as unknown as`
+   targeting the Arrow template types as a red flag in code review.
