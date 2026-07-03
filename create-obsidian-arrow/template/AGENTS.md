@@ -94,7 +94,10 @@ in `boundary()`.
 - `src/components/<ComponentName>/` — reusable primitives. Folder when multiple files needed; flat `.ts` when single file.
 - **View-specific components** (only used by one view) live inside that view's folder.
 - **Promotion rule:** if a file inside `src/views/<View>/` is imported by 2+ views, move it to `src/components/`.
-- **Import boundary:** nothing inside `src/views/<View>/` is imported from outside that folder. Enforced by `pnpm check:imports`.
+- **Import boundary:** nothing inside `src/views/<View>/` is imported from outside that folder. Enforced by lint scripts:
+  - `pnpm check:imports` — catches cross-view boundary violations
+  - `pnpm check:css` — catches .css files with no importer (dead CSS)
+  - `pnpm check:scope` — catches CSS ancestor selectors never applied in templates
 - **Shared icons:** import from `src/components/icons.ts` — do not declare local ICON_MAP copies.
 
 ### Stories
@@ -102,6 +105,8 @@ in `boundary()`.
 - `stories/views/` — stories for views (`kind: "view"`)
 - `stories/components/` — stories for primitives (`kind: "component"`)
 - Mirror the `src/` structure. `kind` auto-detected from path; set explicitly to override.
+- `kind` — specifies story type (`"view"` or `"component"`).
+- `decorator?: (content: ArrowExpression) => ArrowExpression` — wraps the rendered variant in ancestor context when a component requires a parent class to render correctly.
 - Scaffold: `pnpm create:view <Name>` / `pnpm create:component <Name>`
 
 ### Composition analysis (extracting shared primitives)
