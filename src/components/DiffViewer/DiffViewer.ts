@@ -1,4 +1,5 @@
-import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
+import type { ArrowTemplate } from "@arrow-js/core";
 import { markdown } from "@codemirror/lang-markdown";
 import { MergeView } from "@codemirror/merge";
 import { EditorState } from "@codemirror/state";
@@ -16,27 +17,33 @@ export interface DiffViewerOptions {
  * Obsidian's editor. Obsidian's app.css styles .cm-* classes automatically,
  * so this looks native without additional theming.
  *
- * Arrow's ArrowExpression type doesn't include Node but accepts it at runtime.
- * The cast is intentional — CM6 manages its own DOM and Arrow inserts it as-is.
+ * Arrow.js 1.x only handles ArrowTemplate/component/array in expressions —
+ * raw Node insertion isn't supported. We render a placeholder via html`` and
+ * mount the CM6 MergeView into it after Arrow commits the DOM (queueMicrotask).
  */
-export function DiffViewer(options: DiffViewerOptions): ArrowExpression {
-	const el = document.createElement("div");
-	el.className = "oas-diff-viewer";
+export function DiffViewer(options: DiffViewerOptions): ArrowTemplate {
+	// Unique attribute so we can locate the container after Arrow mounts it.
+	const key = Math.random().toString(36).slice(2, 10);
 
-	new MergeView({
-		a: {
-			doc: options.original,
-			extensions: [markdown(), EditorState.readOnly.of(true)],
-		},
-		b: {
-			doc: options.modified,
-			extensions: [markdown(), EditorState.readOnly.of(true)],
-		},
-		parent: el,
-		orientation: options.orientation ?? "a-b",
-		highlightChanges: true,
-		collapseUnchanged: { margin: 3, minSize: 4 },
+	queueMicrotask(() => {
+		const container = document.querySelector(`[data-diff="${key}"]`);
+		if (!container) return;
+		container.removeAttribute("data-diff");
+		new MergeView({
+			a: {
+				doc: options.original,
+				extensions: [markdown(), EditorState.readOnly.of(true)],
+			},
+			b: {
+				doc: options.modified,
+				extensions: [markdown(), EditorState.readOnly.of(true)],
+			},
+			parent: container,
+			orientation: options.orientation ?? "a-b",
+			highlightChanges: true,
+			collapseUnchanged: { margin: 3, minSize: 4 },
+		});
 	});
 
-	return el as unknown as ArrowExpression;
+	return html`<div class="oas-diff-viewer" data-diff="${key}"></div>`;
 }
