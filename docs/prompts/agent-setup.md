@@ -44,6 +44,8 @@ READ FIRST
 - AGENTS.md (root) — operating guide + docs map (links everything below).
 - docs/workflow.md — fresh-machine → running workflow.
 - skills/*/SKILL.md — seven installable skills:
+    obsidian-arrow-composition  design component hierarchy: surveys codebase, shows file trees,
+                              asks questions, checks DRY/primitives, produces locked plan
     obsidian-arrow-sandbox    running the sandbox, CSS scoping, porting basics
     obsidian-arrow-stories    component + story authoring: defineStories API,
                               variants, children, status, DRY patterns, utilities
