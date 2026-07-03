@@ -22,7 +22,17 @@ if (!fs.existsSync(configPath)) {
 }
 
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
-const { cssPrefix = "my-plugin-", outDir = "port-output/css", include = [] } = config;
+const {
+	cssPrefix = "my-plugin-",
+	outDir = "port-output/css",
+	include = [],
+	viewSubScope = false,
+} = config;
+
+// Kebab-case a PascalCase view name for the ancestor selector.
+function toKebab(name) {
+	return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
 
 // Collect CSS files matching include patterns (simple glob expansion)
 function matchesGlob(file, pattern) {
@@ -54,11 +64,19 @@ if (cssFiles.length === 0) {
 	process.exit(0);
 }
 
-// PostCSS plugin: prefix all class selectors
-const prefixPlugin = (prefix) => ({
+// PostCSS plugin: prefix all class selectors; optionally prepend an ancestor.
+// When ancestorClass is provided (viewSubScope for view-folder CSS), every rule
+// selector gains the ancestor: ".composer" → ".vault-mind-chat-view .vault-mind-composer"
+const prefixPlugin = (prefix, ancestorClass) => ({
 	postcssPlugin: "postcss-prefix-classes",
 	Rule(rule) {
 		rule.selector = rule.selector.replace(/\.([a-zA-Z][\w-]*)/g, `.${prefix}$1`);
+		if (ancestorClass) {
+			rule.selector = rule.selector
+				.split(",")
+				.map((s) => `${ancestorClass} ${s.trim()}`)
+				.join(", ");
+		}
 	},
 });
 prefixPlugin.postcss = true;
@@ -73,8 +91,18 @@ for (const cssFile of cssFiles) {
 	const outFile = path.join(outDirAbs, rel);
 	fs.mkdirSync(path.dirname(outFile), { recursive: true });
 
+	// Determine view ancestor class when viewSubScope is enabled.
+	// src/views/ChatView/X.css → ancestor ".vault-mind-chat-view"
+	let ancestorClass = null;
+	if (viewSubScope) {
+		const viewMatch = rel.match(/^views\/([^/]+)\//);
+		if (viewMatch) {
+			ancestorClass = `.${cssPrefix}${toKebab(viewMatch[1])}`;
+		}
+	}
+
 	const source = fs.readFileSync(cssFile, "utf8");
-	const result = await postcss([prefixPlugin(cssPrefix)]).process(source, {
+	const result = await postcss([prefixPlugin(cssPrefix, ancestorClass)]).process(source, {
 		from: cssFile,
 		to: outFile,
 	});

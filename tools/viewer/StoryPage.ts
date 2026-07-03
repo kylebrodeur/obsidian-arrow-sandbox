@@ -81,14 +81,12 @@ export function StoryPageCanvas(story: DiscoveredStory, variantName: string): Ar
 }
 
 /** Full story page: details + canvas together.
- *  Used for kind: "view" — preserves current behavior. */
+ *  Used for kind: "view" — StoryPageDetails provides the .oas-story wrapper. */
 export function StoryPageView(story: DiscoveredStory, variantName: string): ArrowExpression {
 	return html`
-		<div class="oas-story">
-			${StoryPageDetails(story, variantName)}
-			<div class="oas-story-canvas">
-				${StoryPageCanvas(story, variantName)}
-			</div>
+		${StoryPageDetails(story, variantName)}
+		<div class="oas-story-canvas">
+			${StoryPageCanvas(story, variantName)}
 		</div>
 	`;
 }

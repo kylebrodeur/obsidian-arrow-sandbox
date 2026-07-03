@@ -41,9 +41,7 @@ if (parentView) {
 	storyPath = path.join(root, "stories", "components", `${componentName}.stories.ts`);
 }
 
-const tsFile = isFolder
-	? path.join(srcDir, `${componentName}.ts`)
-	: path.join(srcDir, `${componentName}.ts`);
+const tsFile = path.join(srcDir, `${componentName}.ts`);
 const cssFile = isFolder ? path.join(srcDir, `${componentName}.css`) : null;
 
 // Component .ts stub
