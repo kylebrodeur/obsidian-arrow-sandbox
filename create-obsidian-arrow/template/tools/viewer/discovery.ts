@@ -1,3 +1,4 @@
+import type { ArrowExpression } from "@arrow-js/core";
 import { buildStoryTree, storyMetaFromGlobKey, titleFromSlug } from "./derive";
 import type { StoryDef, StoryVariant } from "./stories";
 import { normalizeVariants, validateStoryDef } from "./stories";
@@ -19,6 +20,8 @@ export interface DiscoveredStory {
 	variants: Record<string, StoryVariant>;
 	children: string[];
 	status: "live" | "draft";
+	kind: "view" | "component";
+	decorator?: (content: ArrowExpression) => ArrowExpression;
 }
 
 export interface InvalidStory {
@@ -43,6 +46,7 @@ for (const [globKey, mod] of Object.entries(modules)) {
 		continue;
 	}
 	const def = mod.default as StoryDef;
+	const autoKind = meta.storiesPath.startsWith("stories/views/") ? "view" : "component";
 	stories.push({
 		slug: meta.slug,
 		title: def.title ?? titleFromSlug(meta.slug),
@@ -52,6 +56,8 @@ for (const [globKey, mod] of Object.entries(modules)) {
 		variants: normalizeVariants(def.variants),
 		children: def.children ?? [],
 		status: def.status ?? "draft",
+		kind: def.kind ?? autoKind,
+		decorator: def.decorator,
 	});
 }
 

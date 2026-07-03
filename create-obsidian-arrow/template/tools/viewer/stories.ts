@@ -21,6 +21,12 @@ export interface StoryDef {
 	/** Repo-relative override for where the component lives (e.g. a subcomponent
 	 * defined inside its parent's file). Defaults to the stories path minus `.stories`. */
 	componentPath?: string;
+	/** "view" = full pane frame. "component" = centered canvas with separate details panel.
+	 *  Auto-detected from stories/ path if omitted. */
+	kind?: "view" | "component";
+	/** Wraps the rendered variant — use for ancestor class context.
+	 *  Example: (content) => html`<div class="my-shell">${content}</div>` */
+	decorator?: (content: ArrowExpression) => ArrowExpression;
 	/** Named variants; keys are human strings ("default", "dev mode off"). */
 	variants: Record<string, VariantInput>;
 	/** Slugs of subcomponent stories for drill-in nesting. */
@@ -67,6 +73,16 @@ export function validateStoryDef(def: unknown): ValidationResult {
 	if ("status" in def) {
 		if (def.status !== "live" && def.status !== "draft") {
 			return { ok: false, reason: '"status" must be "live" or "draft"' };
+		}
+	}
+	if ("kind" in def) {
+		if (def.kind !== "view" && def.kind !== "component") {
+			return { ok: false, reason: '"kind" must be "view" or "component"' };
+		}
+	}
+	if ("decorator" in def) {
+		if (typeof def.decorator !== "function") {
+			return { ok: false, reason: '"decorator" must be a function' };
 		}
 	}
 	return { ok: true };

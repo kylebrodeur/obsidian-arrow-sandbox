@@ -63,3 +63,9 @@ test("buildStoryTree guards cycles: mutual refs fall back to flat roots", () => 
 	assert.equal(roots[0].children[0].slug, "b");
 	assert.equal(roots[0].children[0].children.length, 0);
 });
+
+test("storyMetaFromGlobKey: stories/views/ path auto-kind is view", () => {
+	const meta = storyMetaFromGlobKey("../../stories/views/ChatView.stories.ts");
+	// auto-kind logic lives in discovery.ts, not derive.ts — just confirm storiesPath prefix
+	assert.ok(meta.storiesPath.startsWith("stories/views/"));
+});

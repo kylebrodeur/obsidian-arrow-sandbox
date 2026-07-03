@@ -42,3 +42,29 @@ test("normalizeVariants wraps bare functions and passes objects through", () => 
 	assert.equal(out.full.render, fn);
 	assert.equal(out.full.notes, "n");
 });
+
+test("validateStoryDef accepts kind: view and kind: component", () => {
+	const base = { variants: { default: () => {} } };
+	assert.deepEqual(validateStoryDef({ ...base, kind: "view" }), { ok: true });
+	assert.deepEqual(validateStoryDef({ ...base, kind: "component" }), { ok: true });
+});
+
+test("validateStoryDef rejects invalid kind", () => {
+	const r = validateStoryDef({ variants: { default: () => {} }, kind: "panel" });
+	assert.equal(r.ok, false);
+	assert.match(r.reason, /kind/);
+});
+
+test("validateStoryDef accepts decorator function", () => {
+	const r = validateStoryDef({
+		variants: { default: () => {} },
+		decorator: (c) => c,
+	});
+	assert.deepEqual(r, { ok: true });
+});
+
+test("validateStoryDef rejects non-function decorator", () => {
+	const r = validateStoryDef({ variants: { default: () => {} }, decorator: "bad" });
+	assert.equal(r.ok, false);
+	assert.match(r.reason, /decorator/);
+});
