@@ -6,7 +6,7 @@ description: Use when creating, updating, testing, or viewing components and sto
 # Component & Story Authoring
 
 The sandbox has a built-in Storybook-style viewer. Each component gets a
-`*.stories.ts` file in the top-level `stories/` directory — no registration,
+`*.stories.ts` file in `stories/views/` or `stories/components/` — no registration,
 no imports to update — and it appears at `/components/<slug>` automatically
 via `import.meta.glob`.
 
