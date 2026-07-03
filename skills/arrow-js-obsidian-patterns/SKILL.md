@@ -81,6 +81,25 @@ Rules: prefer Obsidian's own classes (`.setting-item`, `.clickable-icon`,
 add custom CSS where there's no Obsidian class; always scope custom rules under a
 container class + element type.
 
+## Component composition analysis
+
+Before extracting any primitive, survey all existing implementations. The `CaretPopover`
+failure pattern — designing from conceptual similarity without studying shared template
+structure — produces primitives that don't fit real consumers and must be deleted.
+
+**The correct sequence:**
+
+1. Read every hand-rolled implementation in the area. All of them.
+2. Find repeated DOM structures and CSS class patterns — not conceptual similarities.
+3. Design the primitive from those actual shared fragments. If you can't point to two
+   identical code fragments, there is no primitive yet.
+4. Extract from one consumer, migrate the second immediately in the same session.
+5. The primitive + consumers must be shorter than the originals. If not, the abstraction
+   is wrong — return to the survey.
+
+**What this replaces:** "only extract when 2+ consumers are ready." That's a symptom
+fix. The real fix is doing the survey before designing anything.
+
 ## Common Obsidian layout classes
 
 - `.workspace-leaf` > `.workspace-leaf-content` — a view pane.

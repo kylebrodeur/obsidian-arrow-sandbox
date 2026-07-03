@@ -72,9 +72,11 @@ pnpm dev
 pnpm run ci       # biome + typecheck + tests + build before trusting it
 ```
 
-Always confirm the actual render in the browser — Arrow's footguns surface only
-at render, so a passing `tsc` is not proof a component works. See the footguns in
-[`AGENTS.md`](../AGENTS.md) and the `arrow-js-obsidian-templates` skill.
+Always confirm the actual render in the browser — Arrow's footguns and CSS scoping bugs
+surface only at render time. **Close and reopen the tab** before each verification step
+(do not rely on Vite's hot-module cache, which keeps CSS registered across SPA
+navigation). Assert at least one computed CSS property per component, not just "console
+clean." See [`AGENTS.md`](../AGENTS.md) for the full verification checklist.
 
 For the complete story authoring workflow (`defineStories` API, variants, children,
 status flag, DRY patterns) see the `obsidian-arrow-stories` skill.

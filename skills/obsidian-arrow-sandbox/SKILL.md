@@ -82,12 +82,29 @@ skill **arrow-js-obsidian-templates**.
 ## Verify before claiming done
 
 ```sh
-pnpm typecheck && pnpm test && pnpm lint   # or: pnpm check
+pnpm typecheck    # tsc --noEmit
+pnpm test         # node:test
+pnpm lint         # biome
+pnpm check        # all of the above + CSS orphan + import boundary + scope checks
 ```
 
-Then open the `pnpm dev` URL and confirm the console is clean and the component
-looks like a real Obsidian pane. Arrow's footguns only surface at render, so
-typecheck passing is **not** proof a component works.
+Then confirm the actual render:
+
+1. **Cold-load required.** Close and reopen the browser tab — do not just navigate
+   within the SPA. Vite's dev server keeps CSS module state across in-tab navigation,
+   which masks orphaned CSS and missing ancestor classes until a genuine cold load.
+
+2. **Check a computed style.** For each CSS change, assert at least one computed property
+   (`display`, `flexDirection`, `padding`) in the browser console — element count and
+   console-clean alone do not prove styles are applied:
+   ```js
+   getComputedStyle(document.querySelector('.my-class')).display // → "flex"
+   ```
+
+3. **Console clean.** No `[viewer]` warnings, no Arrow errors, no unhandled rejections.
+
+Do not claim a component works on typecheck alone. Arrow's footguns and CSS adoption bugs
+only surface at render time.
 
 ## Port into the plugin
 

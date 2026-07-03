@@ -134,12 +134,26 @@ When multiple views share a pattern, extract a primitive — but do it in this o
 pnpm typecheck    # tsc --noEmit
 pnpm test         # node:test
 pnpm lint         # biome
-pnpm check        # all of the above (format + typecheck + test)
+pnpm check        # all of the above + CSS orphan + import boundary + scope checks
 ```
 
-Then confirm the actual render in the browser at the `pnpm dev` URL — check the
-console is clean and the component looks like a real Obsidian pane. Do not claim
-a component works on typecheck alone; Arrow's footguns only surface at render.
+Then confirm the actual render:
+
+1. **Cold-load required.** Close and reopen the browser tab — do not just navigate
+   within the SPA. Vite's dev server keeps CSS module state across in-tab navigation,
+   which masks orphaned CSS and missing ancestor classes until a genuine cold load.
+
+2. **Check a computed style.** For each CSS change, assert at least one computed property
+   (`display`, `flexDirection`, `padding`) in the browser console — element count and
+   console-clean alone do not prove styles are applied:
+   ```js
+   getComputedStyle(document.querySelector('.my-class')).display // → "flex"
+   ```
+
+3. **Console clean.** No `[viewer]` warnings, no Arrow errors, no unhandled rejections.
+
+Do not claim a component works on typecheck alone. Arrow's footguns and CSS adoption bugs
+only surface at render time.
 
 ## Porting a component into the plugin
 

@@ -27,12 +27,14 @@ Managed = `scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`, `AGENTS.md`,
 `CLAUDE.md`, `tools/viewer/`, `tools/router/`, `tools/sandbox/`, `src/main.ts`,
 `src/utilities.css`, `test/`.
 
-**Never touches** `src/components/` (your components), `stories/` (your stories),
-`public/`, `index.html`, `vite.config.ts`, `tsconfig.json`, or `.gitignore`.
+**Never touches** `src/components/` (your reusable primitives), `src/views/`
+(your full-pane views), `stories/` (your story files), `public/`, `index.html`,
+`vite.config.ts`, `tsconfig.json`, or `.gitignore`.
 
 `stories/` is created automatically on first update if it doesn't exist (empty
-placeholder — the update command never puts content in it). After it runs:
-`pnpm install && pnpm check`.
+placeholder — the update command never puts content in it). The sub-directories
+`stories/views/` and `stories/components/` are user-created as needed; the update
+command does not create them. After it runs: `pnpm install && pnpm check`.
 
 **Removing old `src/` infrastructure** — if updating from a pre-0.4.0 project
 that had `src/viewer/`, `src/router/`, `src/sandbox/`, those dirs are now

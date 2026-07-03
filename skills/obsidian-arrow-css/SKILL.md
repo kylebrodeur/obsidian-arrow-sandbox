@@ -167,6 +167,22 @@ Rules:
   or scoped rules in `sandbox.css`
 - Never add rules that target unscoped element types — they will leak
 
+### Verify ancestor classes are applied in templates
+
+When CSS uses a class as an ancestor selector (`.my-shell .descendant { … }`), verify
+that `.my-shell` is actually applied to a component root in at least one Arrow template.
+
+A CSS file can be syntactically valid, imported with no errors, and still have zero effect
+if the ancestor class is never mounted. This is **not caught by the orphaned-CSS lint**
+(which only checks if the *file* has importers) — it requires either `pnpm check:scope`
+(automated) or a manual grep:
+
+```sh
+grep -r "my-shell" src/ --include="*.ts"
+```
+
+If the grep returns nothing, the CSS layer is silently inert.
+
 ## 5. Overrides and variables
 
 If a group of components shares a visual parameter that might change (e.g. a panel

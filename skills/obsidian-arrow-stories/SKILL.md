@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-stories
-description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/ (not src/), the complete defineStories API (variants, children, status, notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
+description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, notes, kind, decorator), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
 ---
 
 # Component & Story Authoring
@@ -88,13 +88,20 @@ html`<div class="oas-flex oas-items-center oas-gap-2">…</div>`
 
 ## 3. The stories file
 
-Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
-directory. `src/` contains only component code; `stories/` is user-owned and
-never touched by the update command.
+Stories live in the top-level `stories/` directory — never in `src/`. `src/` is
+component code only; `stories/` is user-owned and never touched by the update command.
+
+- **Views** (full-pane): `stories/views/MyView.stories.ts`
+- **Components** (primitives): `stories/components/MyThing.stories.ts`
+
+The `kind` field (`"view"` | `"component"`) is auto-detected from the path —
+`stories/views/` → `"view"`, `stories/components/` → `"component"`. Set it
+explicitly when the auto-detection doesn't match the intent.
 
 ```ts
 import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
+// For a view: import { MyView } from "../src/views/MyView/MyView";
 
 export default defineStories({
     description: "One-line description shown in the viewer and on the Components index.",
@@ -123,6 +130,17 @@ defineStories({
      *  Bare function shorthand:  variantName: () => MyThing(props)
      *  With notes:              variantName: { render: () => MyThing(props), notes: "…" } */
     variants: Record<string, (() => ArrowExpression) | { render: () => ArrowExpression; notes?: string }>;
+
+    /** "view" | "component" — auto-detected from the stories/ subdirectory
+     *  (stories/views/ → "view", stories/components/ → "component").
+     *  Set explicitly to override auto-detection. */
+    kind?: "view" | "component";
+
+    /** Wraps each rendered variant in ancestor context — use when the component
+     *  requires a parent class to render correctly (e.g. a shell class that
+     *  activates its scoped CSS). Signature:
+     *  (content: ArrowExpression) => ArrowExpression */
+    decorator?: (content: ArrowExpression) => ArrowExpression;
 
     /** Slugs of sub-component stories to drill into. Creates linked navigation
      *  in the viewer and the Components index. */
@@ -159,6 +177,47 @@ different or expose a real edge case. Notes explain nuance:
     notes: "Click does nothing — demonstrates static on state for display-only use.",
 },
 ```
+
+### When NOT to use a variant — use `notes` instead
+
+Some states cannot be reliably captured as a static story variant:
+
+- **Clipboard / external API dependent state** — `navigator.clipboard.writeText()` succeeds
+  only in a secure, focused browser context. A `"copied"` variant will fail or hang in
+  headless/automated contexts. Document the behavior in `notes` on the `default` variant.
+- **Self-reverting state** — if a state automatically reverts after N ms (a toast, a
+  "copied" checkmark, an animation), a static variant can never durably represent it.
+  Use `notes` to document the timing behavior.
+- **Permission-gated state** — camera, microphone, geolocation require runtime grants
+  that story rendering cannot reliably trigger.
+
+For all of the above: the `notes` field on another variant is the right surface.
+
+### Before extracting a primitive — composition analysis
+
+Before writing any primitive or deciding something belongs in `src/components/`, do a
+survey of all existing implementations. Do not design from conceptual similarity.
+
+**Required workflow:**
+
+1. **Survey first.** Read every hand-rolled component in scope — all of them, not just
+   the obvious candidates.
+
+2. **Map shared shapes at the template level.** "These do similar things" is not enough.
+   "These produce identical DOM structure and CSS class patterns" is the signal. List the
+   actual repeated template fragments.
+
+3. **Let the primitive emerge from the survey.** The shared code IS the interface.
+   Design from what actually recurs in the code, not from a concept of what should recur.
+   If you cannot point to two concrete identical fragments, there is no primitive yet.
+
+4. **Extract and migrate simultaneously.** Extract from one consumer, migrate the second
+   in the same session — before the session ends. A primitive without live consumers is
+   dead code waiting to be deleted.
+
+5. **Verify the result is smaller.** The primitive + consumers must be simpler than the
+   hand-rolled originals combined. If the primitive has more parameters than the originals
+   had lines of duplication, the abstraction is wrong — go back to the survey.
 
 ### Children — linking sub-components
 
