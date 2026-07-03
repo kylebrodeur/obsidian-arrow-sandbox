@@ -142,25 +142,22 @@ swatches, size bars, a filter input, theme-aware resolved values, and a copy
 button. `/reference/classes` is a curated catalog of Obsidian pattern classes
 with live previews.
 
-### Add a story
+### Add a view
 
-Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
-directory, keeping `src/` purely for component code:
-
-```ts
-import { defineStories } from "../tools/viewer/stories";
-import { MyThing } from "../src/components/MyThing";
-
-export default defineStories({
-	description: "What it demonstrates.",
-	status: "draft",
-	variants: { default: () => MyThing() },
-});
+```sh
+pnpm create:view ChatView
 ```
 
-It appears in the sidebar and at `/components` automatically; the component path
-shown in the viewer is derived from the filename. Stories are sandbox-only —
-they never port to the plugin.
+Creates `src/views/ChatView/` (ts + css + state.ts) and `stories/views/ChatView.stories.ts`.
+
+### Add a component
+
+```sh
+pnpm create:component Composer         # primitive → src/components/Composer/
+pnpm create:component ChatView/Widget  # view-specific → src/views/ChatView/Widget.ts
+```
+
+View stories use `kind: "view"` — full pane frame. Component stories use `kind: "component"` — centered canvas. Both auto-detected from the `stories/views/` vs `stories/components/` path.
 
 ## Porting a component into the plugin
 

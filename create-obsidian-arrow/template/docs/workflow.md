@@ -58,11 +58,15 @@ in `src/` — never `src/components/` or `stories/`):
 ```sh
 # 1. Check /reference/classes in the running sandbox — does Obsidian have a class
 #    for your pattern? Use it before writing custom CSS.
-# 2. Add src/components/MyThing.ts (Arrow component)
-# 3. Add stories/MyThing.stories.ts (story file — lives in stories/, not src/)
-pnpm dev          # iterate with HMR
+# 2. Scaffold (or add manually):
+pnpm create:view ChatView              # full-pane view → src/views/ChatView/ + stories/views/
+pnpm create:component Composer         # reusable primitive → src/components/Composer/ + stories/components/
+pnpm create:component ChatView/Widget  # view-specific sub-component (not promoted yet)
+# 3. Iterate with HMR
+pnpm dev
 #    /components          → index of all discovered stories
-#    /components/my-thing → story for MyThing
+#    /components/my-thing → story for MyThing (kind: "component" → centered canvas)
+#    /components/chat-view → story for ChatView (kind: "view" → full pane)
 #    /reference           → live Obsidian token reference
 #    /reference/classes   → curated class catalog with live previews
 pnpm run ci       # biome + typecheck + tests + build before trusting it

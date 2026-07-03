@@ -84,19 +84,34 @@ in `boundary()`.
 
 ## Conventions
 
-- **Check `/reference/classes` first** — Obsidian has semantic classes for most
-  common patterns. Use them before writing any custom CSS.
-- **Use `oas-*` utilities second** (`src/utilities.css`) — flex, gap, padding,
-  margin, typography, border, overflow helpers built on Obsidian's token scale.
-  Prefer `class="oas-flex oas-gap-2"` over `style="display:flex;gap:8px"`.
-- **Custom CSS last** — only when Obsidian has no class and utilities don't cover
-  it. Scope under container + element type, use `var(--…)` tokens for values.
-- Add a story by creating `stories/MyThing.stories.ts` — stories live in the
-  top-level `stories/` directory (not in `src/`). Import via
-  `"../tools/viewer/stories"` and `"../src/components/MyThing"`. See the
-  `obsidian-arrow-stories` skill for the full `defineStories` API (variants,
-  children, status, notes). Browse live tokens at `/reference`, curated classes
-  at `/reference/classes`.
+- **Check `/reference/classes` first** — Obsidian has semantic classes for most patterns.
+- **Use `oas-*` utilities second** (`src/utilities.css`) — flex, gap, padding, etc.
+- **Custom CSS last** — co-locate as `ComponentName.css`, import it from `ComponentName.ts`.
+
+### Directory structure
+
+- `src/views/<ViewName>/` — full-pane components mounted from `ItemView.onOpen()`. Named `*View.ts` or `*Panel.ts`. May have CSS, state.ts, and view-specific sub-components.
+- `src/components/<ComponentName>/` — reusable primitives. Folder when multiple files needed; flat `.ts` when single file.
+- **View-specific components** (only used by one view) live inside that view's folder.
+- **Promotion rule:** if a file inside `src/views/<View>/` is imported by 2+ views, move it to `src/components/`.
+- **Import boundary:** nothing inside `src/views/<View>/` is imported from outside that folder. Enforced by `pnpm check:imports`.
+- **Shared icons:** import from `src/components/icons.ts` — do not declare local ICON_MAP copies.
+
+### Stories
+
+- `stories/views/` — stories for views (`kind: "view"`)
+- `stories/components/` — stories for primitives (`kind: "component"`)
+- Mirror the `src/` structure. `kind` auto-detected from path; set explicitly to override.
+- Scaffold: `pnpm create:view <Name>` / `pnpm create:component <Name>`
+
+### Composition analysis (extracting shared primitives)
+
+When multiple views share a pattern, extract a primitive — but do it in this order:
+
+1. **Survey all implementations first** — read every view before designing the primitive.
+2. **Map shared shapes at the template level** — find the repeated HTML structure, not just the props.
+3. **Let the primitive emerge from actual shared code** — don't design a generic API upfront.
+4. **Extract and migrate simultaneously** — the primitive + its consumers must be shorter than the originals. If they aren't, the abstraction hasn't paid for itself.
 
 ## CSS scoping
 
