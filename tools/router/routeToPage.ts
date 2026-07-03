@@ -3,7 +3,7 @@ import type { ArrowExpression } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
-import { StoryPage } from "../viewer/StoryPage";
+import { StoryPageCanvas, StoryPageDetails, StoryPageView } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
 import { findStory } from "../viewer/discovery";
 import { ViewerSidebar } from "../viewer/sidebar";
@@ -19,6 +19,7 @@ export interface Page {
 	title: string;
 	view: ArrowExpression;
 	sidebar?: ArrowExpression;
+	canvas?: ArrowExpression;
 }
 
 export interface Redirect {
@@ -74,11 +75,22 @@ export function routeToPage(url: string): Page | Redirect {
 		}
 		const requested = searchParams.get("variant");
 		const variantName = requested ?? Object.keys(story.variants)[0];
+		// kind: "view" → full page in the frame
+		if (story.kind === "view") {
+			return {
+				status: story.variants[variantName] ? 200 : 404,
+				title: `${story.title} · ${APP_NAME}`,
+				view: StoryPageView(story, variantName),
+				sidebar: ViewerSidebar(`/components/${story.slug}`),
+			};
+		}
+		// kind: "component" → details in frame, canvas separate
 		return {
 			status: story.variants[variantName] ? 200 : 404,
 			title: `${story.title} · ${APP_NAME}`,
-			view: StoryPage(story, variantName),
+			view: StoryPageDetails(story, variantName),
 			sidebar: ViewerSidebar(`/components/${story.slug}`),
+			canvas: StoryPageCanvas(story, variantName),
 		};
 	}
 
