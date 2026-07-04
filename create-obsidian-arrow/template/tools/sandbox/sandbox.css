@@ -44,10 +44,21 @@ body {
 	font-size: var(--font-ui-medium);
 	line-height: 1;
 	color: var(--text-faint);
-	margin-right: var(--size-4-1);
 }
 .oasbox-toolbar a.oasbox-home:hover {
 	color: var(--text-normal);
+}
+.oasbox-toolbar .oasbox-breadcrumb {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-medium);
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 240px;
+}
+.oasbox-toolbar .oasbox-toolbar-divider {
+	flex: 1;
 }
 
 .oasbox-toolbar .oasbox-toolbar-label {
@@ -90,7 +101,8 @@ body {
 }
 
 /* Frame: fixed-width story details panel. Panel width slider controls the canvas, not this. */
-.oasbox-frame.workspace-leaf {
+/* Story details frame — fixed-width metadata panel, no view-header chrome. */
+.oasbox-frame {
 	position: relative;
 	flex: 0 0 280px;
 	height: 100%;
@@ -105,10 +117,7 @@ body {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	padding: var(--size-4-3);
 }
-
-/* view-header: just the story title, mirrors a real Obsidian leaf header. */
 
 .oasbox-frame a.oasbox-open-link {
 	text-decoration: none;

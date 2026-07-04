@@ -1,12 +1,11 @@
 import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
-import { MIN_WIDTH, WIDTH_PRESETS, layoutState, setWidth } from "./layout";
+import { MIN_WIDTH, WIDTH_PRESETS, layoutState, pageState, setWidth } from "./layout";
 import { themeState, toggleTheme } from "./theme";
 
 /**
- * Sandbox toolbar: home, panel-width controls, and theme toggle.
- * Home and theme toggle are global sandbox chrome — they live here, not inside
- * the story frame, so the frame's view-header can simulate a real Obsidian leaf.
+ * Sandbox toolbar: home, breadcrumb, panel-width controls, and theme toggle.
+ * All sandbox-global chrome lives here so the story panels stay content-only.
  */
 const onRangeInput = (event: Event): void => {
 	setWidth(Number((event.target as HTMLInputElement).value));
@@ -15,6 +14,11 @@ const onRangeInput = (event: Event): void => {
 export const Toolbar = (): ArrowTemplate => html`
 	<div class="oasbox-toolbar">
 		<a class="clickable-icon oasbox-home" href="/" aria-label="Home">⌂</a>
+		${() =>
+			pageState.breadcrumb
+				? html`<span class="oasbox-breadcrumb">${() => pageState.breadcrumb}</span>`
+				: ""}
+		<div class="oasbox-toolbar-divider"></div>
 		<span class="oasbox-toolbar-label">Panel width</span>
 		<input
 			class="oasbox-width-range"
