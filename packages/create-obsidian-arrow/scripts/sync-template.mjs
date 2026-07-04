@@ -1,30 +1,29 @@
 #!/usr/bin/env node
 /**
- * Regenerate create-obsidian-arrow/template/ from the sandbox repo itself, so
+ * Regenerate create-obsidian-arrow/template/ from the sandbox package itself, so
  * the vendored template never drifts from the real, verified project. Run after
- * changing the sandbox: `pnpm create:sync` (from the repo root).
+ * changing the sandbox: `pnpm create:sync` (from the workspace root).
  *
- * Copies the repo root into template/, excluding build/VCS artifacts and the
- * initializer package itself, and renames .gitignore -> _gitignore (npm omits
- * .gitignore from published tarballs; the initializer restores it on scaffold).
+ * Copies packages/sandbox into template/, excluding build/VCS artifacts, and
+ * renames .gitignore -> _gitignore (npm omits .gitignore from published
+ * tarballs; the initializer restores it on scaffold).
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const pkgRoot = path.resolve(here, ".."); // create-obsidian-arrow/
-const repoRoot = path.resolve(pkgRoot, ".."); // sandbox root
+const here = path.dirname(fileURLToPath(import.meta.url)); // packages/create-obsidian-arrow/scripts
+const pkgRoot = path.resolve(here, ".."); // packages/create-obsidian-arrow
+const sandboxRoot = path.resolve(pkgRoot, "..", "sandbox"); // packages/sandbox
 const templateDir = path.join(pkgRoot, "template");
 
-// Top-level entries never copied into the template. `public` holds the
-// extracted (proprietary) app.css — scaffolded projects regenerate it with
-// `pnpm pull-css`, so we never vendor or redistribute it.
+// Top-level entries (of the sandbox package) never copied into the template.
+// `public` holds the extracted (proprietary) app.css — scaffolded projects
+// regenerate it with `pnpm pull-css`, so we never vendor or redistribute it.
 const EXCLUDE_TOP = new Set([
 	"node_modules",
 	"dist",
 	".git",
-	"create-obsidian-arrow",
 	".DS_Store",
 	"public",
 	// Skills aren't vendored into scaffolds — they're pulled from the published
@@ -32,7 +31,7 @@ const EXCLUDE_TOP = new Set([
 	"skills",
 ]);
 
-// Nested paths (relative to the repo root) never copied into the template.
+// Nested paths (relative to the sandbox root) never copied into the template.
 // The design spec is dev-history for this repo — end users don't need it.
 const EXCLUDE_REL = new Set(["docs/superpowers"]);
 
@@ -50,7 +49,7 @@ function copyDir(src, dest, isRoot) {
 			continue;
 		}
 		const srcPath = path.join(src, entry.name);
-		if (EXCLUDE_REL.has(path.relative(repoRoot, srcPath))) {
+		if (EXCLUDE_REL.has(path.relative(sandboxRoot, srcPath))) {
 			continue;
 		}
 		const destName = isRoot && entry.name === ".gitignore" ? "_gitignore" : entry.name;
@@ -64,5 +63,5 @@ function copyDir(src, dest, isRoot) {
 }
 
 fs.rmSync(templateDir, { recursive: true, force: true });
-copyDir(repoRoot, templateDir, true);
-console.log(`Synced template/ from ${path.relative(process.cwd(), repoRoot) || "."}`);
+copyDir(sandboxRoot, templateDir, true);
+console.log(`Synced template/ from ${path.relative(process.cwd(), sandboxRoot) || "."}`);
