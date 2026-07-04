@@ -48,13 +48,14 @@ program
 
 // Bare-arg shorthand: `create-obsidian-arrow my-app` → `create my-app`, so
 // `npx create-obsidian-arrow my-app` still works. If the first non-option token
-// isn't a known subcommand, rewrite argv to prepend `create`.
+// isn't a known subcommand, prepend `create` at the FRONT so any leading global
+// flags (e.g. `--json my-app`) attach to the `create` subcommand rather than the
+// (option-less) root program.
 const argv = process.argv.slice(2);
 const firstToken = argv.find((a) => !a.startsWith("-"));
 const knownCommands = new Set(["create", "refresh", "help"]);
 if (firstToken && !knownCommands.has(firstToken)) {
-	const idx = argv.indexOf(firstToken);
-	argv.splice(idx, 0, "create");
+	argv.unshift("create");
 }
 if (argv.length === 0) {
 	program.help();

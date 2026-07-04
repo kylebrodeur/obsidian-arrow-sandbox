@@ -5,10 +5,10 @@ const CHECK_SCRIPTS = ["check:css", "check:scope", "check:imports", "typecheck"]
 
 /**
  * Run all project check scripts and return a structured result.
- * @param {{ json?: boolean, runner?: function }} options
+ * @param {{ runner?: function }} options
  * @returns {{ ok: boolean, checks: { name: string, ok: boolean }[] }}
  */
-export function validate({ json = false, runner = run } = {}) {
+export function validate({ runner = run } = {}) {
 	const checks = CHECK_SCRIPTS.map((name) => {
 		const status = runner(name);
 		return { name, ok: status === 0 };
@@ -23,7 +23,7 @@ export function registerValidate(program) {
 		.description("run type-check, lint, and structural checks")
 		.action((_, cmd) => {
 			const { json } = cmd.optsWithGlobals();
-			const result = validate({ json, runner: run });
+			const result = validate({ runner: run });
 			emit(result, { json });
 			if (!result.ok) process.exit(1);
 		});

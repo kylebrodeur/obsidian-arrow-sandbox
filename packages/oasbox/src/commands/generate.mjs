@@ -63,7 +63,7 @@ export function generateComponent(root, name, opts = {}) {
 	if (fs.existsSync(tsAbs)) {
 		throw new Error(`already exists: ${tsAbs}`);
 	}
-	if (storyAbs && fs.existsSync(storyAbs)) {
+	if (fs.existsSync(storyAbs)) {
 		throw new Error(`already exists: ${storyAbs}`);
 	}
 

@@ -83,7 +83,7 @@ test("generate view Bar creates three view files and story with kind:view surfac
 	assert.ok(result.created.includes("stories/views/Bar.stories.ts"));
 
 	const ts = fs.readFileSync(path.join(root, "src/views/Bar/Bar.ts"), "utf8");
-	assert.match(ts, /oas-shell-view|oas-settings/);
+	assert.match(ts, /oas-settings/);
 
 	const story = fs.readFileSync(path.join(root, "stories/views/Bar.stories.ts"), "utf8");
 	assert.match(story, /kind: "view"/);
