@@ -68,15 +68,16 @@ body {
 	background: var(--background-secondary);
 }
 
+/* Frame: fixed-width story details panel. Panel width slider controls the canvas, not this. */
 .oasbox-frame.workspace-leaf {
 	position: relative;
-	flex: 0 0 auto;
+	flex: 0 0 280px;
 	height: 100%;
-	min-width: 240px;
 	display: flex;
 	flex-direction: column;
 	background: var(--background-primary);
 	border-right: 1px solid var(--background-modifier-border);
+	overflow: hidden;
 }
 
 .oasbox-frame .oasbox-view-content {
@@ -117,7 +118,9 @@ body {
 }
 
 /* Drag-to-resize handle on the pane's right edge (Obsidian-like). */
-.oasbox-frame .oasbox-resize-handle {
+/* Resize handle on the right edge of the component/view canvas. */
+.oasbox-component-canvas .oasbox-resize-handle,
+.oasbox-view-canvas .oasbox-resize-handle {
 	position: absolute;
 	top: 0;
 	right: 0;
@@ -126,15 +129,16 @@ body {
 	cursor: ew-resize;
 }
 
-.oasbox-frame .oasbox-resize-handle:hover {
+.oasbox-component-canvas .oasbox-resize-handle:hover,
+.oasbox-view-canvas .oasbox-resize-handle:hover {
 	background: var(--interactive-accent);
 	opacity: 0.5;
 }
 
-/* Component canvas — fills remaining stage width for kind: "component" stories */
+/* Component canvas — width controlled by panel slider (story details frame is fixed). */
 .oasbox-component-canvas {
-	flex: 1;
-	min-width: 0;
+	position: relative;
+	flex: 0 0 auto;
 	min-height: 0;
 	display: flex;
 	align-items: center;
@@ -279,8 +283,10 @@ body {
 }
 
 /* kind: "view" canvas — fills remaining stage width at full height. */
+/* View canvas — width controlled by panel slider, full height. */
 .oasbox-view-canvas {
-	flex: 1;
+	position: relative;
+	flex: 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	min-height: 0;

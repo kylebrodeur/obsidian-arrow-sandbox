@@ -1,0 +1,39 @@
+/* DiffViewer as a full-pane editor view. */
+
+/* Label row above each editor pane. */
+.oas-diff-view-labels {
+	display: flex;
+	border-bottom: 1px solid var(--background-modifier-border);
+	flex-shrink: 0;
+}
+
+.oas-diff-view-label {
+	flex: 1;
+	padding: var(--size-2-1) var(--size-4-3);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+.oas-diff-view-label:last-child {
+	border-right: none;
+}
+
+/* Body: the CM6 MergeView fills this area. No external scroll — CM6 handles it. */
+.oas-diff-view-body {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+/* When DiffViewer is mounted inside a view body, it fills the height. */
+.oas-diff-view-body .oas-diff-viewer {
+	height: 100%;
+	border: none;
+	border-radius: 0;
+}

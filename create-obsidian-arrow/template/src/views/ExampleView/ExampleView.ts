@@ -1,15 +1,14 @@
 /**
- * ExampleView — reference shell for a new Obsidian plugin view.
+ * ExampleView — a fuller reference for a new Obsidian plugin view.
  *
- * Duplicate this folder, rename ExampleView → YourView everywhere,
- * and replace the stub content. The oas-shell-* classes in utilities.css
- * handle all flex/overflow layout so you never write that CSS yourself.
+ * Shows header + scrollable list body + pinned footer input, matching the
+ * ChatView shell pattern from pi-vault-mind. Duplicate this folder, rename
+ * ExampleView → YourView everywhere, and replace the stub content.
  *
- * Shell anatomy (mirrors the ChatView pattern):
- *   oas-shell-view         root — flex column, height 100%, overflow hidden
- *   oas-shell-view-header  pinned top bar (breadcrumbs, actions, title)
- *   oas-shell-view-body    scrollable content area (flex-1, min-height 0)
- *   oas-shell-view-footer  pinned bottom bar (composer, status, actions)
+ * Shell anatomy (oas-shell-* classes handle all layout — no flex CSS to write):
+ *   oas-shell-view-header  pinned top bar: title + actions
+ *   oas-shell-view-body    scrollable content area
+ *   oas-shell-view-footer  pinned bottom bar: input + action button
  */
 
 import { html } from "@arrow-js/core";
@@ -51,6 +50,7 @@ function ItemRow(item: ExampleItem): ArrowTemplate {
 export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression {
 	return html`
 		<div class="oas-shell-view">
+
 			<div class="oas-shell-view-header">
 				<div class="oas-flex oas-items-center oas-justify-between oas-px-3 oas-py-2-1">
 					<span class="oas-font-semibold oas-text-sm">Example View</span>
@@ -76,10 +76,17 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 			</div>
 
 			<div class="oas-shell-view-footer">
-				<div class="oas-flex oas-items-center oas-px-3 oas-py-2">
-					<span class="oas-text-xs oas-text-muted">${items.length} item${items.length === 1 ? "" : "s"}</span>
+				<div class="oas-flex oas-items-center oas-gap-2 oas-px-3 oas-py-2">
+					<input
+						type="text"
+						class="search-input"
+						placeholder="Quick add…"
+						style="flex: 1;"
+					/>
+					<button class="mod-cta" aria-label="Add">+</button>
 				</div>
 			</div>
+
 		</div>
 	`;
 }

@@ -1,6 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
+import { layoutState, startResize } from "../sandbox/layout";
 import { Shell } from "../sandbox/shell";
 import type { Page } from "./routeToPage";
 import { routeToPage } from "./routeToPage";
@@ -30,12 +31,24 @@ function getNavigation(): NavigationLike | undefined {
 	return (window as unknown as { navigation?: NavigationLike }).navigation;
 }
 
+/** Component canvas: width controlled by panel slider, content centered. */
 function ComponentCanvas(content: ArrowExpression): ArrowExpression {
-	return html`<div class="oasbox-component-canvas">${content}</div>`;
+	return html`
+		<div class="oasbox-component-canvas" style="${() => `width:${layoutState.width}px`}">
+			${content}
+			<div class="oasbox-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
+		</div>
+	`;
 }
 
+/** View canvas: width controlled by panel slider, content fills full height. */
 function ViewCanvas(content: ArrowExpression): ArrowExpression {
-	return html`<div class="oasbox-view-canvas">${content}</div>`;
+	return html`
+		<div class="oasbox-view-canvas" style="${() => `width:${layoutState.width}px`}">
+			${content}
+			<div class="oasbox-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
+		</div>
+	`;
 }
 
 export function startRouter(root: HTMLElement): void {
