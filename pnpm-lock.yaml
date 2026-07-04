@@ -63,6 +63,9 @@ importers:
       '@types/node':
         specifier: ^22.16.5
         version: 22.20.0
+      oasbox:
+        specifier: workspace:*
+        version: link:../oasbox
       postcss:
         specifier: ^8.5.16
         version: 8.5.16
