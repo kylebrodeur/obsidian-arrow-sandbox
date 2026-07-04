@@ -34,5 +34,28 @@ export default defineStories({
 				</div>
 			</div>
 		`,
+		expanding_footer: {
+			render: () => html`
+				<div class="oas-shell-view" style="height: 320px; border: 1px dashed var(--background-modifier-border);">
+					<div class="oas-shell-view-header oas-flex oas-items-center" style="padding: 0 var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
+						Header — pinned top at min-height (${"40px"})
+					</div>
+					<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
+						<p>Body fills the space between and scrolls. The footer below holds a
+						contained component and expands past its min-height to fit it, staying
+						pinned to the bottom.</p>
+					</div>
+					<div class="oas-shell-view-footer oas-flex oas-flex-col" style="gap: var(--size-4-2); padding: var(--size-4-3); background: var(--background-secondary);">
+						<textarea class="oas-w-full" rows="3" placeholder="A composer that grows the footer…"></textarea>
+						<div class="oas-flex oas-items-center oas-justify-between">
+							<span class="setting-item-description">Footer expands for its contents</span>
+							<button class="mod-cta">Send</button>
+						</div>
+					</div>
+				</div>
+			`,
+			notes:
+				"Footer holds a multi-row component and expands past its 40px min-height while staying pinned to the bottom; the body shrinks and scrolls to give it room.",
+		},
 	},
 });

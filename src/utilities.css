@@ -418,16 +418,23 @@
 	height: 100%;
 	min-height: 0;
 }
+/* Header: pinned to the top, never shrinks, has a min-height floor but grows
+ * to fit taller content (e.g. a wrapping toolbar). */
 .oas-shell-view-header {
-	flex-shrink: 0;
+	flex: 0 0 auto;
+	min-height: var(--header-height);
 }
+/* Body: fills all space between header and footer; scrolls its own overflow. */
 .oas-shell-view-body {
-	flex: 1;
+	flex: 1 1 auto;
 	min-height: 0;
 	overflow-y: auto;
 }
+/* Footer: pinned to the bottom, never shrinks, has a min-height floor but
+ * expands to fit contained components (e.g. a composer that grows with input). */
 .oas-shell-view-footer {
-	flex-shrink: 0;
+	flex: 0 0 auto;
+	min-height: var(--header-height);
 	border-top: 1px solid var(--background-modifier-border);
 }
 .oas-shell-panel {
