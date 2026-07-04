@@ -63,8 +63,8 @@ const componentImport = parentView
 	: `../../src/components/${isFolder ? `${componentName}/` : ""}${componentName}`;
 const kindLine = parentView ? `\tkind: "component",\n` : "";
 
-const storyContent = `import { defineStories } from "${importPath}";
-import { ${componentName} } from "${componentImport}";
+const storyContent = `import { ${componentName} } from "${componentImport}";
+import { defineStories } from "${importPath}";
 
 export default defineStories({
 ${kindLine}\tdescription: "TODO: describe ${componentName}.",

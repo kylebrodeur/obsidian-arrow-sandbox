@@ -7,8 +7,8 @@
  *   oasbox dev
  *   oasbox check
  *   oasbox check:css | check:scope | check:imports
- *   oasbox create component <name>
- *   oasbox create view <name>
+ *   oasbox create component <name> [--css]
+ *   oasbox create view <name> [--editor]
  *   oasbox port:css
  *   oasbox skills:update
  *
@@ -65,12 +65,13 @@ switch (cmd) {
 		break;
 
 	case "create": {
-		const [kind, name] = rest;
-		if (!kind || !name) fail("usage: oasbox create component|view <name>");
+		const [kind, name, ...flags] = rest;
+		if (!kind || !name) fail("usage: oasbox create component|view <name> [flags]");
 		if (kind !== "component" && kind !== "view") {
 			fail(`unknown kind "${kind}" — expected "component" or "view"`);
 		}
-		pnpm(`create:${kind}`, [name]);
+		// `--` so pnpm forwards flags (e.g. --editor, --css) to the script.
+		pnpm(`create:${kind}`, ["--", name, ...flags]);
 		break;
 	}
 
@@ -92,8 +93,8 @@ Usage:
   oasbox check:css                 Find CSS files with no importers
   oasbox check:scope               Find ancestor classes never applied in templates
   oasbox check:imports             Find cross-view import boundary violations
-  oasbox create component <name>   Scaffold a new component
-  oasbox create view <name>        Scaffold a new view
+  oasbox create component <name> [--css]     Scaffold a new component
+  oasbox create view <name> [--editor]       Scaffold a new view (readable-width)
   oasbox port:css                  Export prefixed CSS for the plugin
   oasbox skills:update             Update installed agent skills in place
 

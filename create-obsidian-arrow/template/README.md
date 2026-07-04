@@ -78,8 +78,8 @@ Obsidian install.
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm test` | Node built-in test runner (`test/*.test.mjs`) |
 | `pnpm lint` / `pnpm format` | Biome check / check-and-write |
-| `pnpm check` | format + typecheck + test (local pre-flight) |
-| `pnpm ci` | Biome CI + typecheck + test + build (what CI runs) |
+| `pnpm check` | Biome + typecheck + test + CSS-orphan/scope/import checks (local pre-flight) |
+| `pnpm ci` | Biome CI + typecheck + test + CSS-orphan/scope/import checks + build (what CI runs) |
 | `pnpm pull-css` | refresh `public/app.css` from the local Obsidian install |
 
 A husky `pre-commit` hook runs `lint-staged` (Biome on staged files) + a full
@@ -87,7 +87,7 @@ typecheck. CI (`.github/workflows/ci.yml`) runs the `ci` script on push/PR.
 
 ## Agent skills
 
-This repo is the source of truth for seven [`skills`](https://github.com/vercel-labs/skills)-compatible
+This repo is the source of truth for eight [`skills`](https://github.com/vercel-labs/skills)-compatible
 skills under [`skills/`](skills/) — it's a skill marketplace. Scaffolds **don't
 vendor copies**; they pull from this published repo, so installs are always
 current.

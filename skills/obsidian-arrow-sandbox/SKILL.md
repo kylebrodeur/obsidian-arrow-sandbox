@@ -124,13 +124,16 @@ classes + `var(--…)` tokens first; reach for `oas-*` utility classes
 (`src/utilities.css`) for layout and spacing; add scoped custom CSS only when
 neither covers it. Sandbox-only chrome lives in `tools/sandbox/sandbox.css`.
 
-Create `stories/MyThing.stories.ts` — stories live in the top-level `stories/`
-directory, keeping `src/` purely for components. It appears at
-`/components/<slug>` automatically. Minimal example:
+Create `stories/components/MyThing.stories.ts` (or `stories/views/` for a view)
+— stories live in the top-level `stories/` directory, keeping `src/` purely for
+components. It appears at `/components/<slug>` automatically. Import depth
+follows nesting: a story in `stories/components/` uses `../../`; a story nested
+one deeper (e.g. `stories/views/MyView/MyView.stories.ts`) uses `../../../`.
+Minimal example:
 
 ```ts
-import { defineStories } from "../tools/viewer/stories";
-import { MyThing } from "../src/components/MyThing";
+import { defineStories } from "../../tools/viewer/stories";
+import { MyThing } from "../../src/components/MyThing";
 
 export default defineStories({
 	description: "What it demonstrates.",

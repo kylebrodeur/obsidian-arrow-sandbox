@@ -18,8 +18,10 @@ export interface StoryDef {
 	title?: string;
 	/** One-line description shown in the tree and header. */
 	description?: string;
-	/** Repo-relative override for where the component lives (e.g. a subcomponent
-	 * defined inside its parent's file). Defaults to the stories path minus `.stories`. */
+	/** Repo-relative override for where the component lives. Defaults to mirroring
+	 * the stories/ subtree into src/components/ (stories/Foo.stories.ts →
+	 * src/components/Foo.ts), so set this for views (src/views/…) and for a
+	 * subcomponent defined inside its parent's file. */
 	componentPath?: string;
 	/** "view" = full pane frame. "component" = centered canvas with separate details panel.
 	 *  Auto-detected from stories/ path if omitted. */

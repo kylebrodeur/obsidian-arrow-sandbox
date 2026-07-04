@@ -77,9 +77,10 @@ CONVENTIONS
   only when Obsidian has no class, scoped under a container class + element type
   (e.g. `.my-panel button.my-action`) so it beats Obsidian's global button rule.
 - Sandbox-only chrome lives in tools/sandbox/* — it does NOT port to a plugin.
-- Add a story by creating `stories/MyThing.stories.ts` (top-level `stories/`
-  dir, NOT in `src/`). Import: `"../tools/viewer/stories"` and
-  `"../src/components/MyThing"`. It appears at `/components/<slug>` automatically.
+- Add a story by creating `stories/components/MyThing.stories.ts` (or
+  `stories/views/MyView/MyView.stories.ts` for a view) — under `stories/`, NOT in
+  `src/`. Import (depth follows nesting): `"../../tools/viewer/stories"` and
+  `"../../src/components/MyThing"`. It appears at `/components/<slug>` automatically.
   Browse tokens at `/reference`, curated classes at `/reference/classes`.
 
 VERIFY BEFORE CLAIMING DONE

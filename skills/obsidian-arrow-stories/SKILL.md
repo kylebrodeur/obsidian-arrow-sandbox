@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-stories
-description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, notes, kind, decorator), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
+description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, kind, chrome, decorator, per-variant notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
 ---
 
 # Component & Story Authoring
@@ -120,9 +120,9 @@ own. To make an existing view editor-style, wrap its content in
 `<div class="oas-readable-width">…</div>` and add `chrome: "editor"`.
 
 ```ts
-import { defineStories } from "../tools/viewer/stories";
-import { MyThing } from "../src/components/MyThing";
-// For a view: import { MyView } from "../src/views/MyView/MyView";
+import { defineStories } from "../../tools/viewer/stories";
+import { MyThing } from "../../src/components/MyThing";
+// For a view: import { MyView } from "../../src/views/MyView/MyView";
 
 export default defineStories({
     description: "One-line description shown in the viewer and on the Components index.",
@@ -132,6 +132,10 @@ export default defineStories({
     },
 });
 ```
+
+Import depth follows the story's nesting: a story directly in
+`stories/components/` or `stories/views/` uses `../../`; a story nested one level
+deeper (e.g. `stories/views/MyView/MyView.stories.ts`) uses `../../../`.
 
 ### Full `defineStories` interface
 
@@ -254,17 +258,17 @@ If `MyThing` internally renders `ToggleRow` and `StatusBadge`, register those
 as separate stories and link them:
 
 ```ts
-// stories/MyThing.stories.ts
-import { defineStories } from "../tools/viewer/stories";
-import { MyThing } from "../src/components/MyThing";
+// stories/components/MyThing.stories.ts
+import { defineStories } from "../../tools/viewer/stories";
+import { MyThing } from "../../src/components/MyThing";
 export default defineStories({
     variants: { default: () => MyThing() },
     children: ["toggle-row", "status-badge"],  // slugs of the sub-component stories
 });
 
-// stories/ToggleRow.stories.ts
-import { defineStories } from "../tools/viewer/stories";
-import { ToggleRow } from "../src/components/MyThing";
+// stories/components/ToggleRow.stories.ts
+import { defineStories } from "../../tools/viewer/stories";
+import { ToggleRow } from "../../src/components/MyThing";
 export default defineStories({
     componentPath: "src/components/MyThing.ts",  // lives in the same file as MyThing
     variants: { default: () => ToggleRow(…) },
@@ -356,8 +360,8 @@ browser in both themes, and you're satisfied with the variant coverage.
 ## Quick reference
 
 ```ts
-import { defineStories } from "../tools/viewer/stories";
-import { MyThing, MySubThing } from "../src/components/MyThing";
+import { defineStories } from "../../tools/viewer/stories";
+import { MyThing, MySubThing } from "../../src/components/MyThing";
 
 export default defineStories({
     description: "Settings row with expandable detail.",
