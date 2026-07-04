@@ -201,46 +201,103 @@ body {
 	font-size: var(--font-ui-smaller);
 }
 
-.oasbox-frame .oasbox-story-meta {
+/* ── Story details panel ─────────────────────────────────────── */
+
+.oasbox-frame .oasbox-story {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Story header: title + description */
+.oasbox-frame .oasbox-story-header {
+	padding: var(--size-4-3) var(--size-4-3) var(--size-4-2);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.oasbox-frame .oasbox-story-title {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+	overflow-wrap: break-word;
+	word-break: break-word;
+	line-height: 1.4;
+}
+
+.oasbox-frame .oasbox-story-desc {
+	margin-top: var(--size-4-1);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	overflow-wrap: break-word;
+	line-height: 1.5;
+}
+
+/* Labeled section: references, variants, etc. */
+.oasbox-frame .oasbox-story-section {
+	padding: var(--size-4-2) var(--size-4-3);
+	border-bottom: 1px solid var(--background-modifier-border);
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-1);
-	margin: var(--size-4-2) 0;
 }
 
+.oasbox-frame .oasbox-section-label {
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	color: var(--text-faint);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-bottom: var(--size-2-1);
+}
+
+/* Path rows — label | truncated path | Copy button */
 .oasbox-frame .oasbox-story-path {
 	display: flex;
 	align-items: center;
-	gap: var(--size-4-2);
-	font-size: var(--font-ui-smaller);
-	color: var(--text-muted);
+	gap: var(--size-4-1);
+	min-width: 0;
 }
 
-.oasbox-frame .oasbox-story-path code {
+.oasbox-frame .oasbox-path-label {
+	flex-shrink: 0;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	min-width: 52px;
+}
+
+/* Path code truncates with ellipsis; full path shown in title tooltip. */
+.oasbox-frame .oasbox-path-code {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
 	color: var(--text-normal);
 }
 
 .oasbox-frame button.oasbox-copy {
-	height: var(--size-4-5);
-	padding: 0 var(--size-4-2);
+	flex-shrink: 0;
+	height: var(--size-4-4);
+	padding: 0 var(--size-4-1);
 	font-size: var(--font-ui-smaller);
 }
 
+/* Variant tabs */
 .oasbox-frame .oasbox-variants {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-1);
-	margin: var(--size-4-2) 0;
 }
 
 .oasbox-frame a.oasbox-variant {
-	padding: var(--size-4-1) var(--size-4-2);
+	padding: var(--size-2-1) var(--size-4-2);
 	border-radius: var(--radius-s);
 	background: var(--background-modifier-hover);
 	color: var(--text-normal);
 	font-size: var(--font-ui-smaller);
 	text-decoration: none;
+	overflow-wrap: anywhere;
 }
 
 .oasbox-frame a.oasbox-variant.is-active {
@@ -248,17 +305,20 @@ body {
 	color: var(--text-on-accent);
 }
 
+/* Notes and children */
 .oasbox-frame .oasbox-story-notes {
-	margin: var(--size-4-2) 0;
+	padding: var(--size-4-2) var(--size-4-3);
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
+	overflow-wrap: break-word;
+	border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .oasbox-frame .oasbox-story-children {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-2);
-	margin: var(--size-4-2) 0;
+	padding: var(--size-4-2) var(--size-4-3);
 }
 
 .oasbox-frame a.oasbox-child {
@@ -270,12 +330,6 @@ body {
 .oasbox-frame .oasbox-child-missing {
 	color: var(--text-error);
 	font-size: var(--font-ui-small);
-}
-
-.oasbox-frame .oasbox-story-canvas {
-	margin-top: var(--size-4-3);
-	padding-top: var(--size-4-3);
-	border-top: 1px solid var(--background-modifier-border);
 }
 
 .oasbox-frame .oasbox-story-missing {

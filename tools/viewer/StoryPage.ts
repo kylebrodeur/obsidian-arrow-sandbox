@@ -11,47 +11,49 @@ function pathRow(label: string, path: string): ArrowExpression {
 	return html`
 		<div class="oasbox-story-path">
 			<span class="oasbox-path-label">${label}</span>
-			<code>${path}</code>
+			<code class="oasbox-path-code" title="${path}">${path}</code>
 			<button class="oasbox-copy" @click="${() => copyText(path)}">Copy</button>
 		</div>
 	`;
 }
 
-/** Metadata panel: title, status, variant tabs, notes, paths, children.
- *  No rendered component — used for kind: "component" left panel. */
+/** Metadata panel: story info, references, variants, notes, children.
+ *  Sections are visually separated with labels. Used as the left panel for
+ *  both component and view stories. */
 export function StoryPageDetails(story: DiscoveredStory, variantName: string): ArrowExpression {
 	const variantNames = Object.keys(story.variants);
 	const variant = story.variants[variantName];
+	const badge =
+		story.status === "live"
+			? html`<span class="oas-badge is-live">live</span>`
+			: html`<span class="oas-badge is-draft">draft</span>`;
+
 	return html`
 		<div class="oasbox-story">
-			<div class="setting-item setting-item-heading">
-				<div class="setting-item-info">
-					<div class="setting-item-name">
-						${story.title}
-						${
-							story.status === "live"
-								? html`<span class="oas-badge is-live">live</span>`
-								: html`<span class="oas-badge is-draft">draft</span>`
-						}
-					</div>
-					${
-						story.description
-							? html`<div class="setting-item-description">${story.description}</div>`
-							: ""
-					}
-				</div>
+			<div class="oasbox-story-header">
+				<div class="oasbox-story-title">${story.title} ${badge}</div>
+				${story.description ? html`<div class="oasbox-story-desc">${story.description}</div>` : ""}
 			</div>
-			<div class="oasbox-story-meta">
+			<div class="oasbox-story-section">
+				<div class="oasbox-section-label">References</div>
 				${pathRow("component", story.componentPath)}
 				${pathRow("stories", story.storiesPath)}
 			</div>
-			<div class="oasbox-variants">
-				${variantNames.map((name) => {
-					const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
-					const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
-					return html`<a class="${cls}" href="${href}">${name}</a>`;
-				})}
-			</div>
+			${
+				variantNames.length > 1
+					? html`<div class="oasbox-story-section">
+						<div class="oasbox-section-label">Variants</div>
+						<div class="oasbox-variants">
+							${variantNames.map((name) => {
+								const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
+								const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
+								return html`<a class="${cls}" href="${href}">${name}</a>`;
+							})}
+						</div>
+					</div>`
+					: ""
+			}
+
 			${variant?.notes ? html`<div class="oasbox-story-notes">${variant.notes}</div>` : ""}
 			${
 				story.children.length > 0

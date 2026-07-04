@@ -12,9 +12,13 @@ import { fileURLToPath } from "node:url";
  * HTML comment should appear in any of them. (Use JS // comments instead.)
  */
 
-const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "src");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const srcDir = path.join(root, "src");
+// tools/ also contains Arrow html`` templates (viewer, router, sandbox chrome)
+const toolsDir = path.join(root, "tools");
 
 function tsFiles(dir) {
+	if (!fs.existsSync(dir)) return [];
 	const out = [];
 	for (const name of fs.readdirSync(dir)) {
 		const full = path.join(dir, name);
@@ -25,14 +29,16 @@ function tsFiles(dir) {
 	return out;
 }
 
+const allTemplateDirs = [srcDir, toolsDir];
+
 test("no literal HTML comments in Arrow template modules", () => {
-	const offenders = tsFiles(srcDir).filter((file) =>
-		fs.readFileSync(file, "utf8").includes("<!--")
-	);
+	const offenders = allTemplateDirs
+		.flatMap(tsFiles)
+		.filter((file) => fs.readFileSync(file, "utf8").includes("<!--"));
 	assert.deepEqual(
-		offenders.map((f) => path.relative(srcDir, f)),
+		offenders.map((f) => path.relative(root, f)),
 		[],
-		"HTML comments break Arrow templates — move them to JS // comments"
+		"HTML comments break Arrow templates — use JS // comments instead (<!-- --> inflates expression slot count)"
 	);
 });
 
