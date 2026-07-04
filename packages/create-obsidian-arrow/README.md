@@ -42,9 +42,9 @@ scaffold folder (the CLI is cwd-relative); use `--project-dir=<outer-repo>` (or
 `--global`) to install where an agent at the outer repo looks. The scaffolder
 prints this hint when it detects nesting.
 
-## Update an existing project
+## Refresh an existing project
 
-The scaffolder is create-only, but `update` refreshes an existing project's
+The scaffolder is create-first, but `refresh` refreshes an existing project's
 **managed** files (`scripts/`, `docs/`, `.github/`, `.husky/`, `biome.json`,
 agent guides, `tools/viewer/`, `tools/router/`, `tools/sandbox/`, `src/main.ts`,
 `src/utilities.css`, `test/`) and merges new `package.json` scripts/deps —
@@ -52,19 +52,19 @@ it never touches `src/components/`, `stories/`, `public/`, `index.html`, or
 build configs:
 
 ```sh
-npx create-obsidian-arrow update            # in the project (or: update <dir>)
-npx create-obsidian-arrow update --dry-run  # preview
+npx create-obsidian-arrow refresh            # in the project (or: refresh <dir>)
+npx create-obsidian-arrow refresh --dry-run  # preview
 ```
 
-Then `pnpm install && pnpm check`.
+Then install with your package manager and run the `check` script.
 
 ## Local dev of the initializer
 
 From the sandbox repo, before publishing:
 
 ```sh
-node create-obsidian-arrow/index.mjs ../my-app          # scaffold
-node create-obsidian-arrow/index.mjs update ../my-app   # update
+node create-obsidian-arrow/index.mjs create ../my-app    # scaffold
+node create-obsidian-arrow/index.mjs refresh ../my-app   # refresh
 ```
 
 ## What you get
