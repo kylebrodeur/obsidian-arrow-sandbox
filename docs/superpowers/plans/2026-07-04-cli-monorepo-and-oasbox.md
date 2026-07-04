@@ -18,6 +18,7 @@
 - **Naming** — "refresh" = pull fresh template files; "update" = genuine version updates. No `shell` verb/flag.
 - **Verify green** — `pnpm -r check` and `pnpm -r build` pass; sandbox browser sweep clean (all routes render, surfaces correct, console clean).
 - **Commits** end with `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+- **CodeGraph** — after Phase 0 initializes it (`codegraph index`), keep it fresh: run **`codegraph sync`** at the end of every code-mutating phase (0,1,2,3,4) so the next phase's subagents query a current graph. Subagents should **open a task by orienting with CodeGraph, not grep**: `codegraph explore "<symbols or question>"` for call paths/related symbols, `codegraph node <symbol-or-file>` for one symbol's source + callers (or the MCP tools `codegraph_explore` / `codegraph_node` when available). If the CLI isn't installed, fall back to grep/read and skip sync.
 
 ---
 
@@ -52,6 +53,8 @@ flowchart TB
 | **6 · Verification** | 6.1–6.3 | ❌ serial final | **opus** + main-loop drives browser | Judgment + live verification |
 
 **Orchestration:** run phases in graph order. Within a phase, dispatch the ✅-parallel tasks as concurrent subagents (one message, multiple `Agent` calls), each in a git worktree if they mutate overlapping trees. Review between tasks (subagent-driven-development). Phase 0 and Phase 6 are single-agent/serial.
+
+**CodeGraph cadence:** Phase 0 runs `codegraph index` once (Task 0.5). At the **end of each phase** (after its commits land) run `codegraph sync` before dispatching the next phase, so subagents orient against a current graph. Each subagent's first move is `codegraph explore "<area>"` / `codegraph node <symbol>` rather than grep. Skip all of this if the `codegraph` CLI isn't installed.
 
 ---
 
@@ -164,7 +167,7 @@ const templateDir = path.join(pkgRoot, "template");
 - [ ] **Step 3:** Run `pnpm -F obsidian-arrow-sandbox build`. Expected: PASS.
 - [ ] **Step 4:** Run `pnpm create:sync`; confirm `packages/create-obsidian-arrow/template/` regenerates from `packages/sandbox`.
 - [ ] **Step 5:** Commit: `chore: green workspace baseline`.
-- [ ] **Step 6:** CodeGraph: this repo is **not currently indexed** (no `.codegraph/`). If we opt in before implementation, run `codegraph index` at the root here (after the wholesale path move) so later phases and parallel subagents query a fresh graph, and `codegraph sync` after each phase. Skip entirely if not indexing. No commit (index is local/gitignored).
+- [ ] **Step 6:** Initialize CodeGraph at the repo root (paths just moved wholesale, so index from scratch): run `codegraph index` and verify `.codegraph/` is created. If the `codegraph` CLI is not installed, note it and skip — do not block the phase. No commit (`.codegraph/` is local; add it to root `.gitignore` if not already ignored).
 
 ---
 
