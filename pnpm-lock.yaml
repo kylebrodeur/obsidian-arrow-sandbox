@@ -7,6 +7,20 @@ settings:
 importers:
 
   .:
+    devDependencies:
+      '@biomejs/biome':
+        specifier: ^1.9.4
+        version: 1.9.4
+      husky:
+        specifier: ^9.1.6
+        version: 9.1.7
+      lint-staged:
+        specifier: ^15.2.10
+        version: 15.5.2
+
+  packages/create-obsidian-arrow: {}
+
+  packages/sandbox:
     dependencies:
       '@arrow-js/core':
         specifier: ^1.0.6
@@ -33,12 +47,6 @@ importers:
       '@types/node':
         specifier: ^22.16.5
         version: 22.20.0
-      husky:
-        specifier: ^9.1.6
-        version: 9.1.7
-      lint-staged:
-        specifier: ^15.2.10
-        version: 15.5.2
       postcss:
         specifier: ^8.5.16
         version: 8.5.16

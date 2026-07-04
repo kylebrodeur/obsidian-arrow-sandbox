@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const oasbox = path.resolve(
 	path.dirname(fileURLToPath(import.meta.url)),
-	"../create-obsidian-arrow/oasbox.mjs"
+	"../../create-obsidian-arrow/oasbox.mjs"
 );
 const sandboxRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 

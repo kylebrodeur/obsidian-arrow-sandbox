@@ -2,9 +2,9 @@
 	"name": "obsidian-arrow-sandbox",
 	"private": true,
 	"type": "module",
+	"version": "0.1.0",
 	"description": "Client-only sandbox for prototyping Obsidian plugin UI with Arrow.js against Obsidian's real styling.",
 	"license": "MIT",
-	"packageManager": "pnpm@10.14.0",
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
@@ -12,7 +12,6 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"pull-css": "node scripts/pull-app-css.mjs",
 		"port:css": "node scripts/port-css.mjs",
-		"create:sync": "node create-obsidian-arrow/scripts/sync-template.mjs",
 		"create:component": "node scripts/create-component.mjs",
 		"create:view": "node scripts/create-view.mjs",
 		"lint": "biome check .",
@@ -22,14 +21,7 @@
 		"check:scope": "node scripts/check-scope-classes.mjs",
 		"check:imports": "node scripts/check-view-imports.mjs",
 		"check": "biome check . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports",
-		"ci": "biome ci . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports && pnpm build",
-		"skills:install": "node scripts/install-skills.mjs --force",
-		"skills:update": "node scripts/install-skills.mjs --update",
-		"postinstall": "node scripts/install-skills.mjs",
-		"prepare": "husky"
-	},
-	"lint-staged": {
-		"*.{ts,mjs,js,json,jsonc}": "biome check --write --no-errors-on-unmatched"
+		"ci": "biome ci . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports && pnpm build"
 	},
 	"dependencies": {
 		"@arrow-js/core": "^1.0.6",
@@ -42,14 +34,8 @@
 	"devDependencies": {
 		"@biomejs/biome": "^1.9.4",
 		"@types/node": "^22.16.5",
-		"husky": "^9.1.6",
-		"lint-staged": "^15.2.10",
 		"postcss": "^8.5.16",
 		"typescript": "^5.9.3",
 		"vite": "^8.0.0"
-	},
-	"pnpm": {
-		"onlyBuiltDependencies": ["@biomejs/biome"]
-	},
-	"version": "0.1.0"
+	}
 }
