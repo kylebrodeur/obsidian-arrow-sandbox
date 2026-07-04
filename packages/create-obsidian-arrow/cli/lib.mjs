@@ -75,7 +75,10 @@ export function copyTree(src, dest, base, written, dryRun) {
 
 /** Merge template package.json scripts + missing deps into the target's,
  * preserving name/version/identity and existing dep versions. Returns the
- * list of change descriptions. */
+ * list of change descriptions.
+ *
+ * Also propagates top-level `lint-staged` and `pnpm` fields when absent in
+ * the target so refreshed old projects get husky/lint-staged fully wired. */
 export function mergePackageJson(targetPkgPath, dryRun) {
 	const tpl = JSON.parse(fs.readFileSync(path.join(templateDir, "package.json"), "utf8"));
 	const pkg = JSON.parse(fs.readFileSync(targetPkgPath, "utf8"));
@@ -95,6 +98,15 @@ export function mergePackageJson(targetPkgPath, dryRun) {
 				changes.push(`${field}: ${name}`);
 				pkg[field][name] = version;
 			}
+		}
+	}
+
+	// Propagate top-level lint-staged and pnpm fields when absent (so refreshed
+	// old projects get husky/lint-staged fully configured, not just the devDeps).
+	for (const field of ["lint-staged", "pnpm"]) {
+		if (tpl[field] !== undefined && pkg[field] === undefined) {
+			changes.push(field);
+			pkg[field] = tpl[field];
 		}
 	}
 

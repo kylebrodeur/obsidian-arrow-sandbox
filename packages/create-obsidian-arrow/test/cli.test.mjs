@@ -107,6 +107,35 @@ test("refresh --dry-run lists managed files and writes nothing", () => {
 	assert.equal(fs.readFileSync(biomePath, "utf8"), "{}\n", "nothing written");
 });
 
+test("refresh merges lint-staged and pnpm fields when absent from target", () => {
+	// Scaffold a project, remove lint-staged and pnpm from its package.json,
+	// then refresh and verify they are restored.
+	const parent = mktemp("coa-refresh-merge-");
+	const target = path.join(parent, "app");
+	assert.equal(run(["create", target]).status, 0);
+
+	const pkgPath = path.join(target, "package.json");
+	const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+
+	// Simulate an old project that doesn't have these fields.
+	// Build a new object without those keys.
+	const { "lint-staged": _ls, pnpm: _pnpm, ...pkgWithout } = pkg;
+	fs.writeFileSync(pkgPath, `${JSON.stringify(pkgWithout, null, "\t")}\n`);
+
+	const before = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+	assert.equal(before["lint-staged"], undefined, "lint-staged absent before refresh");
+	assert.equal(before.pnpm, undefined, "pnpm absent before refresh");
+
+	// Refresh (not dry-run) should merge the fields back.
+	const res = run(["refresh", target]);
+	assert.equal(res.status, 0, res.stderr);
+
+	const after = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+	assert.ok(after["lint-staged"] !== undefined, "lint-staged added by refresh");
+	assert.ok(after.pnpm !== undefined, "pnpm added by refresh");
+	assert.match(res.stdout, /lint-staged|pnpm/, "refresh output mentions the added fields");
+});
+
 test("command is `refresh`, not `update`", () => {
 	const help = run(["--help"]);
 	assert.match(help.stdout, /refresh/, "help documents refresh");

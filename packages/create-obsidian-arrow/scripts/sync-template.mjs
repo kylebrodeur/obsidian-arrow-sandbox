@@ -136,6 +136,18 @@ copyDir(sandboxRoot, templateDir, true, sandboxRoot, null);
 overlay("biome.json");
 overlay(".gitignore", { renameGitignore: true });
 overlay(".husky");
+// Overwrite the copied root hook with a standalone PM-neutral version.
+// The root hook uses `pnpm exec`/`pnpm -r typecheck` — meaningless in a
+// standalone scaffold that has no workspace. The standalone version calls
+// binaries directly so it works under pnpm, npm, yarn, or bun.
+const standaloneHook = `#!/usr/bin/env sh
+./node_modules/.bin/lint-staged
+./node_modules/.bin/tsc -p tsconfig.json --noEmit
+`;
+const huskyHookDest = path.join(templateDir, ".husky", "pre-commit");
+fs.mkdirSync(path.dirname(huskyHookDest), { recursive: true });
+fs.writeFileSync(huskyHookDest, standaloneHook);
+fs.chmodSync(huskyHookDest, 0o755);
 overlay("README.md");
 overlay("AGENTS.md");
 overlay("CLAUDE.md");
