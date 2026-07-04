@@ -23,14 +23,5 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Lint + format check (Biome)
-        run: pnpm biome ci .
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
-
-      - name: Build
-        run: pnpm build
+      - name: CI (lint + typecheck + test + build, all packages)
+        run: pnpm -r ci

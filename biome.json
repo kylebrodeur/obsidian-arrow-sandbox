@@ -25,6 +25,12 @@
 		}
 	},
 	"files": {
-		"ignore": ["dist", "node_modules", "public", "pnpm-lock.yaml", "create-obsidian-arrow/template"]
+		"ignore": [
+			"dist",
+			"node_modules",
+			"public",
+			"pnpm-lock.yaml",
+			"packages/create-obsidian-arrow/template"
+		]
 	}
 }
