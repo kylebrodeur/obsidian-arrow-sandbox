@@ -1,12 +1,21 @@
 #!/usr/bin/env node
 /**
- * Regenerate create-obsidian-arrow/template/ from the sandbox package itself, so
- * the vendored template never drifts from the real, verified project. Run after
- * changing the sandbox: `pnpm create:sync` (from the workspace root).
+ * Regenerate create-obsidian-arrow/template/ as a COMPLETE, self-contained,
+ * single-package standalone project — not a monorepo package.
  *
- * Copies packages/sandbox into template/, excluding build/VCS artifacts, and
- * renames .gitignore -> _gitignore (npm omits .gitignore from published
- * tarballs; the initializer restores it on scaffold).
+ * Phase 0 split the project's identity between the workspace root and
+ * packages/sandbox. A scaffolded project is standalone, so this script:
+ *
+ *   1. Copies the sandbox app (packages/sandbox/*) into template/.
+ *   2. Overlays root-level project files (biome.json, .gitignore, .husky,
+ *      README/AGENTS/CLAUDE/LICENSE, docs/ minus superpowers).
+ *   3. Synthesizes template/package.json = sandbox package.json + the root
+ *      scripts/deps a standalone project needs (husky, lint-staged, oasbox,
+ *      skills:* + prepare/postinstall wiring).
+ *
+ * Run after changing the sandbox or root: `pnpm create:sync`.
+ * .gitignore is vendored as _gitignore (npm omits .gitignore from tarballs;
+ * the initializer restores it on scaffold).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -15,9 +24,11 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)); // packages/create-obsidian-arrow/scripts
 const pkgRoot = path.resolve(here, ".."); // packages/create-obsidian-arrow
 const sandboxRoot = path.resolve(pkgRoot, "..", "sandbox"); // packages/sandbox
+const workspaceRoot = path.resolve(sandboxRoot, "..", ".."); // repo root
+const oasboxRoot = path.resolve(pkgRoot, "..", "oasbox"); // packages/oasbox
 const templateDir = path.join(pkgRoot, "template");
 
-// Top-level entries (of the sandbox package) never copied into the template.
+// Top-level entries of the sandbox package never copied into the template.
 // `public` holds the extracted (proprietary) app.css — scaffolded projects
 // regenerate it with `pnpm pull-css`, so we never vendor or redistribute it.
 const EXCLUDE_TOP = new Set([
@@ -26,22 +37,25 @@ const EXCLUDE_TOP = new Set([
 	".git",
 	".DS_Store",
 	"public",
-	// Skills aren't vendored into scaffolds — they're pulled from the published
-	// repo by `pnpm skills:install` (source of truth, always current).
+	// Skills aren't vendored into scaffolds — pulled from the published repo.
 	"skills",
+	// package.json is synthesized below, not copied verbatim.
+	"package.json",
 ]);
 
-// Nested paths (relative to the sandbox root) never copied into the template.
-// The design spec is dev-history for this repo — end users don't need it.
-const EXCLUDE_REL = new Set(["docs/superpowers"]);
+function skip(name) {
+	return name === "node_modules" || name === ".git" || name === ".DS_Store";
+}
 
-function copyDir(src, dest, isRoot) {
+/** Copy a directory tree; renames root-level .gitignore → _gitignore.
+ * `relBase` anchors EXCLUDE_REL checks to the source root. */
+function copyDir(src, dest, isRoot, relBase, excludeRel) {
 	fs.mkdirSync(dest, { recursive: true });
 	for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-		if (isRoot && EXCLUDE_TOP.has(entry.name)) {
+		if (skip(entry.name)) {
 			continue;
 		}
-		if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".DS_Store") {
+		if (isRoot && EXCLUDE_TOP.has(entry.name)) {
 			continue;
 		}
 		// Skip husky internals; only the hook scripts are vendored.
@@ -49,19 +63,86 @@ function copyDir(src, dest, isRoot) {
 			continue;
 		}
 		const srcPath = path.join(src, entry.name);
-		if (EXCLUDE_REL.has(path.relative(sandboxRoot, srcPath))) {
+		if (excludeRel?.has(path.relative(relBase, srcPath))) {
 			continue;
 		}
 		const destName = isRoot && entry.name === ".gitignore" ? "_gitignore" : entry.name;
 		const destPath = path.join(dest, destName);
 		if (entry.isDirectory()) {
-			copyDir(srcPath, destPath, false);
+			copyDir(srcPath, destPath, false, relBase, excludeRel);
 		} else {
 			fs.copyFileSync(srcPath, destPath);
 		}
 	}
 }
 
+/** Copy a single root-level file/dir into the template. */
+function overlay(name, { renameGitignore = false, excludeRel } = {}) {
+	const src = path.join(workspaceRoot, name);
+	if (!fs.existsSync(src)) {
+		throw new Error(`sync-template: expected root file/dir missing: ${name}`);
+	}
+	const destName = renameGitignore && name === ".gitignore" ? "_gitignore" : name;
+	const dest = path.join(templateDir, destName);
+	if (fs.statSync(src).isDirectory()) {
+		copyDir(src, dest, false, src, excludeRel);
+	} else {
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		fs.copyFileSync(src, dest);
+	}
+}
+
+/** Synthesize the standalone template package.json. */
+function synthesizePackageJson() {
+	const sandboxPkg = JSON.parse(fs.readFileSync(path.join(sandboxRoot, "package.json"), "utf8"));
+	const oasboxPkg = JSON.parse(fs.readFileSync(path.join(oasboxRoot, "package.json"), "utf8"));
+
+	const pkg = {
+		name: sandboxPkg.name,
+		private: sandboxPkg.private,
+		type: sandboxPkg.type,
+		version: sandboxPkg.version,
+		description: sandboxPkg.description,
+		license: sandboxPkg.license,
+		scripts: {
+			...sandboxPkg.scripts,
+			prepare: "husky",
+			"skills:install": "node scripts/install-skills.mjs --force",
+			"skills:update": "node scripts/install-skills.mjs --update",
+			postinstall: "node scripts/install-skills.mjs",
+		},
+		"lint-staged": {
+			"*.{ts,mjs,js,json,jsonc}": "biome check --write --no-errors-on-unmatched",
+		},
+		dependencies: { ...sandboxPkg.dependencies },
+		devDependencies: {
+			...sandboxPkg.devDependencies,
+			husky: "^9.1.6",
+			"lint-staged": "^15.2.10",
+			oasbox: `^${oasboxPkg.version}`,
+		},
+		pnpm: { onlyBuiltDependencies: ["@biomejs/biome"] },
+	};
+
+	fs.writeFileSync(path.join(templateDir, "package.json"), `${JSON.stringify(pkg, null, "\t")}\n`);
+}
+
 fs.rmSync(templateDir, { recursive: true, force: true });
-copyDir(sandboxRoot, templateDir, true);
-console.log(`Synced template/ from ${path.relative(process.cwd(), sandboxRoot) || "."}`);
+
+// 1. App files from the sandbox package.
+copyDir(sandboxRoot, templateDir, true, sandboxRoot, null);
+
+// 2. Root-level project files (they live at the workspace root now).
+overlay("biome.json");
+overlay(".gitignore", { renameGitignore: true });
+overlay(".husky");
+overlay("README.md");
+overlay("AGENTS.md");
+overlay("CLAUDE.md");
+overlay("LICENSE");
+overlay("docs", { excludeRel: new Set(["superpowers"]) });
+
+// 3. Standalone package.json.
+synthesizePackageJson();
+
+console.log(`Synced standalone template/ from ${path.relative(process.cwd(), sandboxRoot) || "."}`);
