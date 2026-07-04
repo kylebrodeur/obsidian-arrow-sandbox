@@ -85,13 +85,6 @@ body {
 	overflow-y: auto;
 	padding: var(--size-4-3);
 }
-/* When a view story fills the frame, strip padding/scroll — the view manages its own layout. */
-.oasbox-frame .oasbox-view-content:has(.oasbox-story-view) {
-	padding: 0;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-}
 
 .oasbox-frame .view-header {
 	display: flex;
@@ -159,10 +152,39 @@ body {
 /* Component viewer: sidebar (first child of the stage) + story page chrome. */
 .oasbox-shell nav.oasbox-sidebar {
 	flex: 0 0 220px;
-	overflow-y: auto;
-	padding: var(--size-4-3) 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 	background: var(--background-secondary);
 	border-right: 1px solid var(--background-modifier-border);
+	transition: flex-basis 180ms ease;
+	position: relative;
+}
+.oasbox-shell nav.oasbox-sidebar.is-collapsed {
+	flex-basis: 28px;
+}
+.oasbox-sidebar-toggle {
+	position: absolute;
+	top: var(--size-4-1);
+	right: var(--size-4-1);
+	z-index: 1;
+	font-size: var(--font-ui-medium);
+	color: var(--text-faint);
+	padding: var(--size-2-1);
+}
+.oasbox-sidebar-toggle:hover {
+	color: var(--text-normal);
+}
+.oasbox-sidebar-content {
+	flex: 1;
+	overflow-y: auto;
+	padding: var(--size-4-3) 0;
+	opacity: 1;
+	transition: opacity 120ms ease;
+}
+.oasbox-sidebar.is-collapsed .oasbox-sidebar-content {
+	opacity: 0;
+	pointer-events: none;
 }
 
 .oasbox-shell nav.oasbox-sidebar a.oasbox-nav-item {
@@ -256,21 +278,14 @@ body {
 	color: var(--text-error);
 }
 
-/* kind: "view" full-pane layout — view-content fills the frame, story fills it. */
-.oasbox-view-variant-bar {
-	display: flex;
-	gap: var(--size-4-1);
-	padding: var(--size-2-1) var(--size-4-2);
-	border-bottom: 1px solid var(--background-modifier-border);
-	background: var(--background-secondary);
-	flex-shrink: 0;
-}
-.oasbox-story-view {
+/* kind: "view" canvas — fills remaining stage width at full height. */
+.oasbox-view-canvas {
+	flex: 1;
 	display: flex;
 	flex-direction: column;
-	flex: 1;
 	min-height: 0;
 	overflow: hidden;
+	background: var(--background-primary);
 }
 
 /* Reference index: token rows and class previews. */

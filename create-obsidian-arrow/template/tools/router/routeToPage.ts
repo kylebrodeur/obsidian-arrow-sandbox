@@ -3,7 +3,7 @@ import type { ArrowExpression } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
-import { StoryPageCanvas, StoryPageDetails, StoryPageView } from "../viewer/StoryPage";
+import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
 import { ViewsIndex } from "../viewer/ViewsIndex";
 import { findStory } from "../viewer/discovery";
@@ -21,6 +21,8 @@ export interface Page {
 	view: ArrowExpression;
 	sidebar?: ArrowExpression;
 	canvas?: ArrowExpression;
+	/** When true the canvas renders full-height (view story), not centered (component story). */
+	viewCanvas?: boolean;
 }
 
 export interface Redirect {
@@ -85,22 +87,16 @@ export function routeToPage(url: string): Page | Redirect {
 		}
 		const requested = searchParams.get("variant");
 		const variantName = requested ?? Object.keys(story.variants)[0];
-		// kind: "view" → full page in the frame
-		if (story.kind === "view") {
-			return {
-				status: story.variants[variantName] ? 200 : 404,
-				title: `${story.title} · ${APP_NAME}`,
-				view: StoryPageView(story, variantName),
-				sidebar: ViewerSidebar(`/components/${story.slug}`),
-			};
-		}
-		// kind: "component" → details in frame, canvas separate
+		// Both kinds: details in the left frame, canvas in the right panel.
+		// kind: "view" → canvas is full-height (fills viewer pane)
+		// kind: "component" → canvas is centered with chrome
 		return {
 			status: story.variants[variantName] ? 200 : 404,
 			title: `${story.title} · ${APP_NAME}`,
 			view: StoryPageDetails(story, variantName),
 			sidebar: ViewerSidebar(`/components/${story.slug}`),
 			canvas: StoryPageCanvas(story, variantName),
+			viewCanvas: story.kind === "view",
 		};
 	}
 

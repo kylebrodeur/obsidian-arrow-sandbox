@@ -80,8 +80,7 @@ export function StoryPageCanvas(story: DiscoveredStory, variantName: string): Ar
 	return story.decorator ? story.decorator(rendered) : rendered;
 }
 
-/** Full-pane view story — canvas fills view-content, no inline metadata panel.
- *  Variant bar appears only when the story has more than one variant. */
+/** @deprecated Use StoryPageDetails + StoryPageCanvas via the router's viewCanvas flag instead. */
 export function StoryPageView(story: DiscoveredStory, variantName: string): ArrowExpression {
 	const variantNames = Object.keys(story.variants);
 	const hasMultiple = variantNames.length > 1;

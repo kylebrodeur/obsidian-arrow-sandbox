@@ -34,6 +34,10 @@ function ComponentCanvas(content: ArrowExpression): ArrowExpression {
 	return html`<div class="oasbox-component-canvas">${content}</div>`;
 }
 
+function ViewCanvas(content: ArrowExpression): ArrowExpression {
+	return html`<div class="oasbox-view-canvas">${content}</div>`;
+}
+
 export function startRouter(root: HTMLElement): void {
 	const render = (url: string): void => {
 		let resolved = routeToPage(url);
@@ -50,7 +54,8 @@ export function startRouter(root: HTMLElement): void {
 
 		let content: ArrowExpression;
 		if (page.sidebar && page.canvas) {
-			content = html`${page.sidebar}${Frame(page.title, page.view)}${ComponentCanvas(page.canvas)}`;
+			const canvasEl = page.viewCanvas ? ViewCanvas(page.canvas) : ComponentCanvas(page.canvas);
+			content = html`${page.sidebar}${Frame(page.title, page.view)}${canvasEl}`;
 		} else if (page.sidebar) {
 			content = html`${page.sidebar}${Frame(page.title, page.view)}`;
 		} else {
