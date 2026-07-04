@@ -8,8 +8,8 @@ import { Toolbar } from "./toolbar";
  * chrome — only the pane contents port into a plugin.
  */
 export const Shell = (content: ArrowExpression): ArrowTemplate => html`
-	<div class="oas-shell">
+	<div class="oasbox-shell">
 		${Toolbar()}
-		<div class="oas-stage">${content}</div>
+		<div class="oasbox-stage">${content}</div>
 	</div>
 `;

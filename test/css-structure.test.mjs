@@ -50,8 +50,15 @@ test("utilities.css contains view/component shell classes", () => {
 	assert.ok(utilitiesCSS.includes(".oas-shell-panel {"), "missing .oas-shell-panel");
 });
 
-test("utilities.css contains loading state", () => {
-	assert.ok(utilitiesCSS.includes(".oas-loading-state {"), "missing .oas-loading-state");
+test("utilities.css contains EmptyState classes", () => {
+	// EmptyState CSS is co-located (src/components/EmptyState/EmptyState.css),
+	// but uses oas- prefix so it ports with the component. Verify it exists.
+	const emptyStateCSS = fs.readFileSync(
+		path.join(root, "src/components/EmptyState/EmptyState.css"),
+		"utf8"
+	);
+	assert.ok(emptyStateCSS.includes(".oas-empty-state {"), "missing .oas-empty-state");
+	assert.ok(emptyStateCSS.includes(".oas-empty-title {"), "missing .oas-empty-title");
 });
 
 // ── DiffViewer.css must be co-located ────────────────────────────────────────

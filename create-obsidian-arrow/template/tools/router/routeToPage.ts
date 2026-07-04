@@ -5,6 +5,7 @@ import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
 import { StoryPageCanvas, StoryPageDetails, StoryPageView } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
+import { ViewsIndex } from "../viewer/ViewsIndex";
 import { findStory } from "../viewer/discovery";
 import { ViewerSidebar } from "../viewer/sidebar";
 
@@ -33,7 +34,7 @@ function notFound(pathname: string): Page {
 		status: 404,
 		title: `Not found · ${APP_NAME}`,
 		view: html`
-			<div class="oas-settings">
+			<div class="oasbox-settings">
 				<div class="setting-item setting-item-heading">
 					<div class="setting-item-info">
 						<div class="setting-item-name">Not found</div>
@@ -63,6 +64,15 @@ export function routeToPage(url: string): Page | Redirect {
 			status: 200,
 			title: `Components · ${APP_NAME}`,
 			view: ComponentsIndex(),
+			sidebar: ViewerSidebar(pathname),
+		};
+	}
+
+	if (pathname === "/views" || pathname === "/views/") {
+		return {
+			status: 200,
+			title: `Views · ${APP_NAME}`,
+			view: ViewsIndex(),
 			sidebar: ViewerSidebar(pathname),
 		};
 	}

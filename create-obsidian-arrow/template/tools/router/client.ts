@@ -31,7 +31,7 @@ function getNavigation(): NavigationLike | undefined {
 }
 
 function ComponentCanvas(content: ArrowExpression): ArrowExpression {
-	return html`<div class="oas-component-canvas">${content}</div>`;
+	return html`<div class="oasbox-component-canvas">${content}</div>`;
 }
 
 export function startRouter(root: HTMLElement): void {

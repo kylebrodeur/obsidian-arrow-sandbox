@@ -5,7 +5,7 @@ import { stories } from "./discovery";
 export function ComponentsIndex(): ArrowExpression {
 	if (stories.length === 0) {
 		return html`
-			<div class="oas-settings">
+			<div class="oasbox-settings">
 				<div class="setting-item setting-item-heading">
 					<div class="setting-item-info">
 						<div class="setting-item-name">Components</div>
@@ -18,7 +18,7 @@ export function ComponentsIndex(): ArrowExpression {
 		`;
 	}
 	return html`
-		<div class="oas-settings">
+		<div class="oasbox-settings">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">Components</div>
@@ -46,7 +46,7 @@ export function ComponentsIndex(): ArrowExpression {
 							}
 						</div>
 						<div class="setting-item-control">
-							<a class="mod-cta oas-open-link" href="${path}">Open →</a>
+							<a class="mod-cta oasbox-open-link" href="${path}">Open →</a>
 						</div>
 					</div>
 				`.key(story.slug);

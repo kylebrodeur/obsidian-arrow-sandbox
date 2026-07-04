@@ -9,10 +9,10 @@ export function copyText(text: string): void {
 
 function pathRow(label: string, path: string): ArrowExpression {
 	return html`
-		<div class="oas-story-path">
-			<span class="oas-path-label">${label}</span>
+		<div class="oasbox-story-path">
+			<span class="oasbox-path-label">${label}</span>
 			<code>${path}</code>
-			<button class="oas-copy" @click="${() => copyText(path)}">Copy</button>
+			<button class="oasbox-copy" @click="${() => copyText(path)}">Copy</button>
 		</div>
 	`;
 }
@@ -23,7 +23,7 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 	const variantNames = Object.keys(story.variants);
 	const variant = story.variants[variantName];
 	return html`
-		<div class="oas-story">
+		<div class="oasbox-story">
 			<div class="setting-item setting-item-heading">
 				<div class="setting-item-info">
 					<div class="setting-item-name">
@@ -41,27 +41,27 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 					}
 				</div>
 			</div>
-			<div class="oas-story-meta">
+			<div class="oasbox-story-meta">
 				${pathRow("component", story.componentPath)}
 				${pathRow("stories", story.storiesPath)}
 			</div>
-			<div class="oas-variants">
+			<div class="oasbox-variants">
 				${variantNames.map((name) => {
-					const cls = name === variantName ? "oas-variant is-active" : "oas-variant";
+					const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
 					const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
 					return html`<a class="${cls}" href="${href}">${name}</a>`;
 				})}
 			</div>
-			${variant?.notes ? html`<div class="oas-story-notes">${variant.notes}</div>` : ""}
+			${variant?.notes ? html`<div class="oasbox-story-notes">${variant.notes}</div>` : ""}
 			${
 				story.children.length > 0
-					? html`<div class="oas-story-children">
+					? html`<div class="oasbox-story-children">
 						${story.children.map((slug) => {
 							const child = findStory(slug);
 							const childHref = `/components/${slug}`;
 							return child
-								? html`<a class="oas-child" href="${childHref}">${child.title} →</a>`
-								: html`<span class="oas-child-missing">${slug} (missing story)</span>`;
+								? html`<a class="oasbox-child" href="${childHref}">${child.title} →</a>`
+								: html`<span class="oasbox-child-missing">${slug} (missing story)</span>`;
 						})}
 					</div>`
 					: ""
@@ -76,16 +76,16 @@ export function StoryPageCanvas(story: DiscoveredStory, variantName: string): Ar
 	const variant = story.variants[variantName];
 	const rendered = variant
 		? variant.render()
-		: html`<div class="oas-story-missing">No variant "${variantName}" — pick one above.</div>`;
+		: html`<div class="oasbox-story-missing">No variant "${variantName}" — pick one above.</div>`;
 	return story.decorator ? story.decorator(rendered) : rendered;
 }
 
 /** Full story page: details + canvas together.
- *  Used for kind: "view" — StoryPageDetails provides the .oas-story wrapper. */
+ *  Used for kind: "view" — StoryPageDetails provides the .oasbox-story wrapper. */
 export function StoryPageView(story: DiscoveredStory, variantName: string): ArrowExpression {
 	return html`
 		${StoryPageDetails(story, variantName)}
-		<div class="oas-story-canvas">
+		<div class="oasbox-story-canvas">
 			${StoryPageCanvas(story, variantName)}
 		</div>
 	`;

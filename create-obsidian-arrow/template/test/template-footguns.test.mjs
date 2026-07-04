@@ -56,3 +56,76 @@ test("inline @event handlers type the param as Event, not a narrowed subtype", (
 		"Arrow @event handlers must use (e: Event), not a narrowed subtype (e.g. MouseEvent); narrow inside the handler instead"
 	);
 });
+
+/**
+ * Footgun #4 (type-level): `as unknown as ArrowTemplate` or
+ * `as unknown as ArrowExpression` double-cast. This silences TypeScript but
+ * Arrow.js 1.x does NOT support raw Node insertion in template expressions —
+ * it falls through to createTextNode(String(value)), rendering "[object HTMLDivElement]".
+ * Use queueMicrotask to mount imperative widgets (see DiffViewer.ts for the pattern).
+ */
+test("no `as unknown as Arrow*` double-cast outside DiffViewer", () => {
+	const offenders = tsFiles(srcDir).filter((file) =>
+		/as unknown as Arrow(?:Template|Expression)/.test(fs.readFileSync(file, "utf8"))
+	);
+	assert.deepEqual(
+		offenders.map((f) => path.relative(srcDir, f)),
+		[],
+		"`as unknown as ArrowTemplate/ArrowExpression` renders as [object Object] — use queueMicrotask to mount imperative widgets instead (see DiffViewer.ts)"
+	);
+});
+
+/**
+ * Footgun #5 (data): story variant render functions must not call Date.now().
+ * Story variants must be deterministic — static mock data only. Agents often
+ * inject Date.now() thinking it's fine for timestamps; it isn't: the viewer
+ * shows a different value on every render and differs from what was tested.
+ */
+const storiesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "stories");
+
+function storiesFiles(dir) {
+	if (!fs.existsSync(dir)) return [];
+	const out = [];
+	for (const name of fs.readdirSync(dir)) {
+		const full = path.join(dir, name);
+		const stat = fs.statSync(full);
+		if (stat.isDirectory()) out.push(...storiesFiles(full));
+		else if (name.endsWith(".stories.ts")) out.push(full);
+	}
+	return out;
+}
+
+test("story variants must not call Date.now()", () => {
+	const offenders = storiesFiles(storiesDir).filter((file) =>
+		fs.readFileSync(file, "utf8").includes("Date.now()")
+	);
+	assert.deepEqual(
+		offenders.map((f) => path.relative(storiesDir, f)),
+		[],
+		"Story variants must not call Date.now() — use static mock data from mock-data.ts instead"
+	);
+});
+
+/**
+ * Footgun #6 (story metadata): status must be "live" or "draft" if set.
+ * An unknown status silently causes the badge to be omitted, making the
+ * story appear as a draft without explanation.
+ */
+const VALID_STATUS = new Set(["live", "draft"]);
+
+test("story status field must be 'live', 'draft', or absent", () => {
+	const offenders = [];
+	for (const file of storiesFiles(storiesDir)) {
+		const src = fs.readFileSync(file, "utf8");
+		// Match status: "something" — catch values other than live/draft
+		const match = src.match(/\bstatus:\s*["']([^"']+)["']/);
+		if (match && !VALID_STATUS.has(match[1])) {
+			offenders.push(`${path.relative(storiesDir, file)}: status "${match[1]}"`);
+		}
+	}
+	assert.deepEqual(
+		offenders,
+		[],
+		`Story status must be "live" or "draft" (or omitted). Invalid:\n${offenders.join("\n")}`
+	);
+});
