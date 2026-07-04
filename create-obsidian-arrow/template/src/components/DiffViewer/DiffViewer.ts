@@ -19,13 +19,19 @@ export interface DiffViewerOptions {
  *
  * Arrow.js 1.x only handles ArrowTemplate/component/array in expressions —
  * raw Node insertion isn't supported. We render a placeholder via html`` and
- * mount the CM6 MergeView into it after Arrow commits the DOM (queueMicrotask).
+ * mount the CM6 MergeView into it after Arrow commits the DOM.
+ *
+ * requestAnimationFrame (not queueMicrotask) is required here: CSS flex layout
+ * is calculated by the rendering engine, not during microtask execution. CM6
+ * reads the container's offsetHeight at mount time — if flex hasn't painted yet
+ * it gets 0, and the editor renders at a fixed fallback height instead of
+ * filling its container.
  */
 export function DiffViewer(options: DiffViewerOptions): ArrowTemplate {
 	// Unique attribute so we can locate the container after Arrow mounts it.
 	const key = Math.random().toString(36).slice(2, 10);
 
-	queueMicrotask(() => {
+	requestAnimationFrame(() => {
 		const container = document.querySelector(`[data-diff="${key}"]`);
 		if (!container) return;
 		container.removeAttribute("data-diff");

@@ -22,18 +22,21 @@
 	border-right: none;
 }
 
-/* Body: the CM6 MergeView fills this area. No external scroll — CM6 handles it. */
+/* Body: fills remaining height. position: relative lets the diff viewer use inset: 0. */
 .oas-diff-view-body {
 	flex: 1;
 	min-height: 0;
 	overflow: hidden;
-	display: flex;
-	flex-direction: column;
+	position: relative;
 }
 
-/* When DiffViewer is mounted inside a view body, it fills the height. */
+/* Absolute positioning gives CM6 an explicit pixel height so height: 100% resolves
+   correctly on .cm-mergeView. Flex-resolved heights (flex: 1 + height: auto) don't
+   propagate to percentage-height grandchildren in all browsers. */
 .oas-diff-view-body .oas-diff-viewer {
-	height: 100%;
+	position: absolute;
+	inset: 0;
+	height: auto;
 	border: none;
 	border-radius: 0;
 }
