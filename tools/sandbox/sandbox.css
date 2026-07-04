@@ -39,6 +39,17 @@ body {
 	font-size: var(--font-ui-small);
 }
 
+.oasbox-toolbar a.oasbox-home {
+	text-decoration: none;
+	font-size: var(--font-ui-medium);
+	line-height: 1;
+	color: var(--text-faint);
+	margin-right: var(--size-4-1);
+}
+.oasbox-toolbar a.oasbox-home:hover {
+	color: var(--text-normal);
+}
+
 .oasbox-toolbar .oasbox-toolbar-label {
 	font-weight: var(--font-medium);
 }
@@ -57,6 +68,16 @@ body {
 	height: var(--size-4-5);
 	padding: 0 var(--size-4-2);
 	font-size: var(--font-ui-smaller);
+}
+
+.oasbox-toolbar button.oasbox-theme-toggle {
+	margin-left: var(--size-4-1);
+	font-size: var(--font-ui-medium);
+	line-height: 1;
+	color: var(--text-faint);
+}
+.oasbox-toolbar button.oasbox-theme-toggle:hover {
+	color: var(--text-normal);
 }
 
 /* Stage: left-aligned so the edge drag handle resizes width 1:1. */
@@ -87,24 +108,7 @@ body {
 	padding: var(--size-4-3);
 }
 
-.oasbox-frame .view-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.oasbox-frame .oasbox-view-header-left {
-	display: flex;
-	align-items: center;
-	gap: var(--size-4-2);
-}
-
-.oasbox-frame .view-header .oasbox-theme-toggle,
-.oasbox-frame .view-header .oasbox-home {
-	font-size: var(--font-ui-medium);
-	line-height: 1;
-	text-decoration: none;
-}
+/* view-header: just the story title, mirrors a real Obsidian leaf header. */
 
 .oasbox-frame a.oasbox-open-link {
 	text-decoration: none;
