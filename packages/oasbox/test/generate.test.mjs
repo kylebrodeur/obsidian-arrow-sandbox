@@ -1,0 +1,180 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const generateMjs = path.join(here, "..", "src", "commands", "generate.mjs");
+
+// Import pure generator functions directly
+const { generateComponent, generateView, generateStory } = await import(generateMjs);
+
+/**
+ * Create a throwaway project root in os.tmpdir().
+ */
+function makeTmpProject() {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oasbox-gen-"));
+	fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "test-project" }));
+	return dir;
+}
+
+// ---------------------------------------------------------------------------
+// generate component
+// ---------------------------------------------------------------------------
+
+test("generate component Foo creates Foo.ts and story", () => {
+	const root = makeTmpProject();
+	const result = generateComponent(root, "Foo", {});
+
+	const tsPath = "src/components/Foo/Foo.ts";
+	const storyPath = "stories/components/Foo.stories.ts";
+
+	assert.ok(result.created.includes(tsPath), `expected ${tsPath} in created`);
+	assert.ok(result.created.includes(storyPath), `expected ${storyPath} in created`);
+
+	const ts = fs.readFileSync(path.join(root, tsPath), "utf8");
+	assert.match(ts, /export function Foo/);
+	assert.match(ts, /html`/);
+	// No CSS import when --css not set
+	assert.doesNotMatch(ts, /import "\.\/Foo\.css"/);
+});
+
+test("generate component Foo --css creates Foo.ts, Foo.css and story", () => {
+	const root = makeTmpProject();
+	const result = generateComponent(root, "Foo", { css: true });
+
+	const tsPath = "src/components/Foo/Foo.ts";
+	const cssPath = "src/components/Foo/Foo.css";
+	const storyPath = "stories/components/Foo.stories.ts";
+
+	assert.ok(result.created.includes(tsPath));
+	assert.ok(result.created.includes(cssPath));
+	assert.ok(result.created.includes(storyPath));
+
+	const ts = fs.readFileSync(path.join(root, tsPath), "utf8");
+	assert.match(ts, /import "\.\/Foo\.css"/);
+});
+
+test("generate component story has component import before defineStories import (biome sort: src < tools)", () => {
+	const root = makeTmpProject();
+	generateComponent(root, "Foo", {});
+
+	const story = fs.readFileSync(path.join(root, "stories/components/Foo.stories.ts"), "utf8");
+	const compIdx = story.indexOf('from "../../src/components/');
+	const toolsIdx = story.indexOf('from "../../tools/viewer/stories"');
+	assert.ok(compIdx !== -1, "component import not found");
+	assert.ok(toolsIdx !== -1, "defineStories import not found");
+	assert.ok(compIdx < toolsIdx, "component import must come before tools import");
+});
+
+// ---------------------------------------------------------------------------
+// generate view
+// ---------------------------------------------------------------------------
+
+test("generate view Bar creates three view files and story with kind:view surface:panel", () => {
+	const root = makeTmpProject();
+	const result = generateView(root, "Bar", {});
+
+	assert.ok(result.created.includes("src/views/Bar/Bar.ts"));
+	assert.ok(result.created.includes("src/views/Bar/Bar.css"));
+	assert.ok(result.created.includes("src/views/Bar/state.ts"));
+	assert.ok(result.created.includes("stories/views/Bar.stories.ts"));
+
+	const ts = fs.readFileSync(path.join(root, "src/views/Bar/Bar.ts"), "utf8");
+	assert.match(ts, /oas-shell-view|oas-settings/);
+
+	const story = fs.readFileSync(path.join(root, "stories/views/Bar.stories.ts"), "utf8");
+	assert.match(story, /kind: "view"/);
+	assert.match(story, /surface: "panel"/);
+});
+
+test("generate view Baz --editor wraps body in oas-readable-width and sets surface:editor in story", () => {
+	const root = makeTmpProject();
+	const result = generateView(root, "Baz", { editor: true });
+
+	assert.ok(result.created.includes("src/views/Baz/Baz.ts"));
+
+	const ts = fs.readFileSync(path.join(root, "src/views/Baz/Baz.ts"), "utf8");
+	assert.match(ts, /oas-readable-width/);
+
+	const story = fs.readFileSync(path.join(root, "stories/views/Baz.stories.ts"), "utf8");
+	assert.match(story, /surface: "editor"/);
+});
+
+test("generate view story has src import before tools import", () => {
+	const root = makeTmpProject();
+	generateView(root, "Bar", {});
+
+	const story = fs.readFileSync(path.join(root, "stories/views/Bar.stories.ts"), "utf8");
+	const srcIdx = story.indexOf('from "../../src/views/');
+	const toolsIdx = story.indexOf('from "../../tools/viewer/stories"');
+	assert.ok(srcIdx !== -1, "src import not found");
+	assert.ok(toolsIdx !== -1, "tools import not found");
+	assert.ok(srcIdx < toolsIdx, "src import must come before tools import");
+});
+
+// ---------------------------------------------------------------------------
+// generate story
+// ---------------------------------------------------------------------------
+
+test("generate story Qux --kind view creates only the story file", () => {
+	const root = makeTmpProject();
+	const result = generateStory(root, "Qux", { kind: "view" });
+
+	assert.equal(result.created.length, 1);
+	assert.equal(result.created[0], "stories/views/Qux.stories.ts");
+
+	const story = fs.readFileSync(path.join(root, "stories/views/Qux.stories.ts"), "utf8");
+	assert.match(story, /from "..\/..\/src\/views\/Qux\/Qux"/);
+});
+
+test("generate story Qux --kind component creates only the component story", () => {
+	const root = makeTmpProject();
+	const result = generateStory(root, "Qux", { kind: "component" });
+
+	assert.equal(result.created.length, 1);
+	assert.equal(result.created[0], "stories/components/Qux.stories.ts");
+
+	const story = fs.readFileSync(path.join(root, "stories/components/Qux.stories.ts"), "utf8");
+	assert.match(story, /from "..\/..\/src\/components\/Qux\/Qux"/);
+});
+
+test("generate story defaults to component kind when --kind omitted", () => {
+	const root = makeTmpProject();
+	const result = generateStory(root, "Qux", {});
+
+	assert.equal(result.created[0], "stories/components/Qux.stories.ts");
+});
+
+// ---------------------------------------------------------------------------
+// overwrite protection
+// ---------------------------------------------------------------------------
+
+test("calling generateComponent twice for the same name throws", () => {
+	const root = makeTmpProject();
+	generateComponent(root, "Foo", {});
+	assert.throws(
+		() => generateComponent(root, "Foo", {}),
+		(err) => err instanceof Error && err.message.includes("Foo")
+	);
+});
+
+test("calling generateView twice for the same name throws", () => {
+	const root = makeTmpProject();
+	generateView(root, "Bar", {});
+	assert.throws(
+		() => generateView(root, "Bar", {}),
+		(err) => err instanceof Error && err.message.includes("Bar")
+	);
+});
+
+test("calling generateStory twice for the same name/kind throws", () => {
+	const root = makeTmpProject();
+	generateStory(root, "Qux", { kind: "view" });
+	assert.throws(
+		() => generateStory(root, "Qux", { kind: "view" }),
+		(err) => err instanceof Error && err.message.includes("Qux")
+	);
+});
