@@ -149,6 +149,81 @@ test("generate story defaults to component kind when --kind omitted", () => {
 });
 
 // ---------------------------------------------------------------------------
+// generate component — view-scoped Parent/Child
+// ---------------------------------------------------------------------------
+
+test("generate component ChatView/Composer creates view-scoped flat .ts and story", () => {
+	const root = makeTmpProject();
+	const result = generateComponent(root, "ChatView/Composer", {});
+
+	const tsPath = "src/views/ChatView/Composer.ts";
+	const storyPath = "stories/views/ChatView/Composer.stories.ts";
+
+	assert.ok(result.created.includes(tsPath), `expected ${tsPath} in created`);
+	assert.ok(result.created.includes(storyPath), `expected ${storyPath} in created`);
+
+	assert.ok(fs.existsSync(path.join(root, tsPath)), "ts file exists on disk");
+	assert.ok(fs.existsSync(path.join(root, storyPath)), "story file exists on disk");
+
+	// No CSS folder: flat file, not in a subdirectory of Composer/
+	const tsContent = fs.readFileSync(path.join(root, tsPath), "utf8");
+	assert.match(tsContent, /export function Composer/);
+	assert.doesNotMatch(tsContent, /import "\.\/Composer\.css"/);
+});
+
+test("generate component ChatView/Composer story has kind:component and correct ../../../ import depth", () => {
+	const root = makeTmpProject();
+	generateComponent(root, "ChatView/Composer", {});
+
+	const story = fs.readFileSync(
+		path.join(root, "stories/views/ChatView/Composer.stories.ts"),
+		"utf8"
+	);
+	assert.match(story, /kind: "component"/, "story must have kind: component");
+	assert.match(
+		story,
+		/from "\.\.\/\.\.\/\.\.\/src\/views\/ChatView\/Composer"/,
+		"import path must use ../../../ (3 levels up from stories/views/ChatView/)"
+	);
+	assert.match(
+		story,
+		/from "\.\.\/\.\.\/\.\.\/tools\/viewer\/stories"/,
+		"defineStories import must also use ../../../"
+	);
+});
+
+test("generate component ChatView/Widget --css creates folder with css in view dir", () => {
+	const root = makeTmpProject();
+	const result = generateComponent(root, "ChatView/Widget", { css: true });
+
+	const tsPath = "src/views/ChatView/Widget/Widget.ts";
+	const cssPath = "src/views/ChatView/Widget/Widget.css";
+	const storyPath = "stories/views/ChatView/Widget.stories.ts";
+
+	assert.ok(result.created.includes(tsPath), `expected ${tsPath}`);
+	assert.ok(result.created.includes(cssPath), `expected ${cssPath}`);
+	assert.ok(result.created.includes(storyPath), `expected ${storyPath}`);
+
+	const tsContent = fs.readFileSync(path.join(root, tsPath), "utf8");
+	assert.match(tsContent, /import "\.\/Widget\.css"/);
+});
+
+test("generate component Parent/Child story import order: src before tools", () => {
+	const root = makeTmpProject();
+	generateComponent(root, "ChatView/Composer", {});
+
+	const story = fs.readFileSync(
+		path.join(root, "stories/views/ChatView/Composer.stories.ts"),
+		"utf8"
+	);
+	const srcIdx = story.indexOf("../../../src/");
+	const toolsIdx = story.indexOf("../../../tools/");
+	assert.ok(srcIdx !== -1, "src import not found");
+	assert.ok(toolsIdx !== -1, "tools import not found");
+	assert.ok(srcIdx < toolsIdx, "src import must come before tools import (biome sort)");
+});
+
+// ---------------------------------------------------------------------------
 // overwrite protection
 // ---------------------------------------------------------------------------
 

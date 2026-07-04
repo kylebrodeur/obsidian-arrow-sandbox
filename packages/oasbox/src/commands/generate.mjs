@@ -35,13 +35,24 @@ function toKebab(name) {
 /**
  * Generate a component scaffold.
  *
+ * Supports view-scoped components via `Parent/Child` syntax:
+ *   "Foo"              → src/components/Foo/Foo.ts  (always a folder)
+ *   "ChatView/Composer" → src/views/ChatView/Composer.ts  (flat by default)
+ *   "ChatView/Widget --css" → src/views/ChatView/Widget/Widget.ts + .css
+ *
  * @param {string} root       - absolute project root
- * @param {string} name       - component name (PascalCase)
+ * @param {string} name       - component name, optionally "ParentView/Child"
  * @param {{ css?: boolean }} opts
  * @returns {{ created: string[] }}
  */
 export function generateComponent(root, name, opts = {}) {
 	const withCss = Boolean(opts.css);
+
+	// Detect view-scoped "Parent/Child" syntax
+	const slashIdx = name.indexOf("/");
+	if (slashIdx !== -1) {
+		return generateViewScopedComponent(root, name, withCss);
+	}
 
 	const srcDir = path.join(root, "src", "components", name);
 	const tsAbs = path.join(srcDir, `${name}.ts`);
@@ -90,6 +101,102 @@ export default defineStories({
 
 	writeNew(storyAbs, storyContent);
 	created.push(`stories/components/${name}.stories.ts`);
+
+	return { created };
+}
+
+/**
+ * Generate a view-scoped component scaffold.
+ * `fullName` is "ParentView/ComponentName".
+ *
+ * Flat by default (no folder); --css adds a folder with a CSS file.
+ * Story lands at stories/views/<Parent>/<Component>.stories.ts.
+ *
+ * @param {string} root
+ * @param {string} fullName  - e.g. "ChatView/Composer"
+ * @param {boolean} withCss
+ * @returns {{ created: string[] }}
+ */
+function generateViewScopedComponent(root, fullName, withCss) {
+	const parts = fullName.split("/");
+	const componentName = parts[parts.length - 1];
+	const parentView = parts.slice(0, -1).join("/");
+
+	const viewDir = path.join(root, "src", "views", parentView);
+
+	// Flat (no folder) by default; folder only when --css
+	let srcDir;
+	let tsAbs;
+	let cssAbs;
+
+	if (withCss) {
+		srcDir = path.join(viewDir, componentName);
+		tsAbs = path.join(srcDir, `${componentName}.ts`);
+		cssAbs = path.join(srcDir, `${componentName}.css`);
+	} else {
+		srcDir = viewDir;
+		tsAbs = path.join(viewDir, `${componentName}.ts`);
+		cssAbs = null;
+	}
+
+	// Story is at stories/views/<parentView>/<componentName>.stories.ts
+	// That's 3 levels deep (stories/views/Parent/), so prefix is ../../../
+	const storyAbs = path.join(root, "stories", "views", parentView, `${componentName}.stories.ts`);
+
+	if (fs.existsSync(tsAbs)) {
+		throw new Error(`already exists: ${tsAbs}`);
+	}
+	if (fs.existsSync(storyAbs)) {
+		throw new Error(`already exists: ${storyAbs}`);
+	}
+
+	const cssImport = withCss ? `import "./${componentName}.css";\n` : "";
+	const tsContent = `${cssImport}import { html } from "@arrow-js/core";
+import type { ArrowExpression } from "@arrow-js/core";
+
+export function ${componentName}(): ArrowExpression {
+\treturn html\`<div class="${toKebab(componentName)}">TODO</div>\`;
+}
+`;
+
+	// stories/views/Parent/ is 3 dirs deep → ../../../ to reach root
+	const componentImport = `../../../src/views/${parentView}/${componentName}`;
+	const storyContent = `import { ${componentName} } from "${componentImport}";
+import { defineStories } from "../../../tools/viewer/stories";
+
+export default defineStories({
+\tkind: "component",
+\tdescription: "TODO: describe ${componentName}.",
+\tstatus: "draft",
+\tvariants: {
+\t\tdefault: () => ${componentName}(),
+\t},
+});
+`;
+
+	const created = [];
+
+	if (withCss) {
+		fs.mkdirSync(srcDir, { recursive: true });
+	} else {
+		fs.mkdirSync(viewDir, { recursive: true });
+	}
+
+	writeNew(tsAbs, tsContent);
+	if (withCss) {
+		created.push(`src/views/${parentView}/${componentName}/${componentName}.ts`);
+	} else {
+		created.push(`src/views/${parentView}/${componentName}.ts`);
+	}
+
+	if (cssAbs) {
+		writeNew(cssAbs, `/* ${componentName} styles */\n`);
+		created.push(`src/views/${parentView}/${componentName}/${componentName}.css`);
+	}
+
+	fs.mkdirSync(path.dirname(storyAbs), { recursive: true });
+	writeNew(storyAbs, storyContent);
+	created.push(`stories/views/${parentView}/${componentName}.stories.ts`);
 
 	return { created };
 }
