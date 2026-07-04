@@ -164,7 +164,7 @@ const templateDir = path.join(pkgRoot, "template");
 - [ ] **Step 3:** Run `pnpm -F obsidian-arrow-sandbox build`. Expected: PASS.
 - [ ] **Step 4:** Run `pnpm create:sync`; confirm `packages/create-obsidian-arrow/template/` regenerates from `packages/sandbox`.
 - [ ] **Step 5:** Commit: `chore: green workspace baseline`.
-- [ ] **Step 6:** Re-index CodeGraph (paths moved wholesale): `codegraph index` (or `codegraph sync`) at the repo root so later phases and parallel subagents query a fresh graph. Verify `.codegraph/` updated. No commit (index is gitignored/local).
+- [ ] **Step 6:** CodeGraph: this repo is **not currently indexed** (no `.codegraph/`). If we opt in before implementation, run `codegraph index` at the root here (after the wholesale path move) so later phases and parallel subagents query a fresh graph, and `codegraph sync` after each phase. Skip entirely if not indexing. No commit (index is local/gitignored).
 
 ---
 
