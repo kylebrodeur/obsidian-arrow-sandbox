@@ -15,8 +15,11 @@ export function ViewsIndex(): ArrowExpression {
 					<div class="setting-item-info">
 						<div class="setting-item-name">Views</div>
 						<div class="setting-item-description">
-							No view stories found. Create a <code>*.stories.ts</code> file under
-							<code>stories/views/</code> to register a view.
+							No view stories found. Create a
+							<code>*.stories.ts</code>
+							file under
+							<code>stories/views/</code>
+							to register a view.
 						</div>
 					</div>
 				</div>
@@ -30,21 +33,21 @@ export function ViewsIndex(): ArrowExpression {
 				<div class="setting-item-info">
 					<div class="setting-item-name">Views</div>
 					<div class="setting-item-description">
-						Full-pane view stories — each represents a complete Obsidian plugin view.
+						${views.length} ${views.length === 1 ? "view" : "views"} — click to open.
 					</div>
 				</div>
 			</div>
-			${views.map((story) =>
-				html`
+			${views.map((story) => {
+				const path = `/components/${story.slug}`;
+				const badge =
+					story.status === "live"
+						? html`<span class="oas-badge is-live">live</span>`
+						: html`<span class="oas-badge is-draft">draft</span>`;
+				return html`
 					<div class="setting-item">
 						<div class="setting-item-info">
 							<div class="setting-item-name">
-								<a href="/components/${story.slug}">${story.title}</a>
-								${
-									story.status === "live"
-										? html`<span class="oas-badge is-live">live</span>`
-										: html`<span class="oas-badge is-draft">draft</span>`
-								}
+								<a href="${path}">${story.title}</a> ${badge}
 							</div>
 							${
 								story.description
@@ -53,11 +56,11 @@ export function ViewsIndex(): ArrowExpression {
 							}
 						</div>
 						<div class="setting-item-control">
-							<a class="mod-cta oasbox-open-link" href="/components/${story.slug}">Open</a>
+							<a class="mod-cta oasbox-open-link" href="${path}">Open →</a>
 						</div>
 					</div>
-				`.key(story.slug)
-			)}
+				`.key(story.slug);
+			})}
 		</div>
 	`;
 }

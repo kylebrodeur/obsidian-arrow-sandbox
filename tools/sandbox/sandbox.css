@@ -85,6 +85,13 @@ body {
 	overflow-y: auto;
 	padding: var(--size-4-3);
 }
+/* When a view story fills the frame, strip padding/scroll — the view manages its own layout. */
+.oasbox-frame .oasbox-view-content:has(.oasbox-story-view) {
+	padding: 0;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
 
 .oasbox-frame .view-header {
 	display: flex;
@@ -247,6 +254,23 @@ body {
 
 .oasbox-frame .oasbox-story-missing {
 	color: var(--text-error);
+}
+
+/* kind: "view" full-pane layout — view-content fills the frame, story fills it. */
+.oasbox-view-variant-bar {
+	display: flex;
+	gap: var(--size-4-1);
+	padding: var(--size-2-1) var(--size-4-2);
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	flex-shrink: 0;
+}
+.oasbox-story-view {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
 }
 
 /* Reference index: token rows and class previews. */

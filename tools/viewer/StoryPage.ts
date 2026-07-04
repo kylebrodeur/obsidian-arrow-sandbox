@@ -80,12 +80,24 @@ export function StoryPageCanvas(story: DiscoveredStory, variantName: string): Ar
 	return story.decorator ? story.decorator(rendered) : rendered;
 }
 
-/** Full story page: details + canvas together.
- *  Used for kind: "view" — StoryPageDetails provides the .oasbox-story wrapper. */
+/** Full-pane view story — canvas fills view-content, no inline metadata panel.
+ *  Variant bar appears only when the story has more than one variant. */
 export function StoryPageView(story: DiscoveredStory, variantName: string): ArrowExpression {
+	const variantNames = Object.keys(story.variants);
+	const hasMultiple = variantNames.length > 1;
 	return html`
-		${StoryPageDetails(story, variantName)}
-		<div class="oasbox-story-canvas">
+		${
+			hasMultiple
+				? html`<div class="oasbox-view-variant-bar">
+					${variantNames.map((name) => {
+						const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
+						const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
+						return html`<a class="${cls}" href="${href}">${name}</a>`;
+					})}
+				</div>`
+				: ""
+		}
+		<div class="oasbox-story-view">
 			${StoryPageCanvas(story, variantName)}
 		</div>
 	`;
