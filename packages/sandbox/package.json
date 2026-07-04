@@ -1,0 +1,41 @@
+{
+	"name": "obsidian-arrow-sandbox",
+	"private": true,
+	"type": "module",
+	"version": "0.1.0",
+	"description": "Client-only sandbox for prototyping Obsidian plugin UI with Arrow.js against Obsidian's real styling.",
+	"license": "MIT",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"pull-css": "node scripts/pull-app-css.mjs",
+		"port:css": "node scripts/port-css.mjs",
+		"create:component": "node scripts/create-component.mjs",
+		"create:view": "node scripts/create-view.mjs",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"test": "node --experimental-strip-types --test test/*.test.mjs",
+		"check:css": "node scripts/check-orphaned-css.mjs",
+		"check:scope": "node scripts/check-scope-classes.mjs",
+		"check:imports": "node scripts/check-view-imports.mjs",
+		"check": "biome check . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports",
+		"ci": "biome ci . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports && pnpm build"
+	},
+	"dependencies": {
+		"@arrow-js/core": "^1.0.6",
+		"@arrow-js/framework": "^1.0.6",
+		"@codemirror/lang-markdown": "^6.5.0",
+		"@codemirror/merge": "^6.12.2",
+		"@codemirror/state": "^6.7.0",
+		"@codemirror/view": "^6.43.4"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^1.9.4",
+		"@types/node": "^22.16.5",
+		"postcss": "^8.5.16",
+		"typescript": "^5.9.3",
+		"vite": "^8.0.0"
+	}
+}
