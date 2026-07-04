@@ -10,6 +10,9 @@ export const WIDTH_PRESETS = [280, 360, 480, 640];
 
 export const layoutState = reactive<{ width: number }>({ width: 420 });
 
+/** Current page breadcrumb shown in the toolbar. Updated by the client router. */
+export const pageState = reactive<{ breadcrumb: string }>({ breadcrumb: "" });
+
 function maxWidth(): number {
 	return Math.max(MIN_WIDTH, window.innerWidth);
 }

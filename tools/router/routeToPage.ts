@@ -18,6 +18,8 @@ import { ViewerSidebar } from "../viewer/sidebar";
 export interface Page {
 	status: number;
 	title: string;
+	/** Short breadcrumb shown in the toolbar (no app-name suffix). */
+	breadcrumb: string;
 	view: ArrowExpression;
 	sidebar?: ArrowExpression;
 	canvas?: ArrowExpression;
@@ -35,6 +37,7 @@ function notFound(pathname: string): Page {
 	return {
 		status: 404,
 		title: `Not found · ${APP_NAME}`,
+		breadcrumb: "Not found",
 		view: html`
 			<div class="oasbox-settings">
 				<div class="setting-item setting-item-heading">
@@ -54,7 +57,7 @@ export function routeToPage(url: string): Page | Redirect {
 	const { pathname, searchParams } = new URL(url, window.location.origin);
 
 	if (pathname === "/" || pathname === "") {
-		return { status: 200, title: APP_NAME, view: Home() };
+		return { status: 200, title: APP_NAME, breadcrumb: APP_NAME, view: Home() };
 	}
 
 	if (pathname === "/example") {
@@ -65,6 +68,7 @@ export function routeToPage(url: string): Page | Redirect {
 		return {
 			status: 200,
 			title: `Components · ${APP_NAME}`,
+			breadcrumb: "Components",
 			view: ComponentsIndex(),
 			sidebar: ViewerSidebar(pathname),
 		};
@@ -74,6 +78,7 @@ export function routeToPage(url: string): Page | Redirect {
 		return {
 			status: 200,
 			title: `Views · ${APP_NAME}`,
+			breadcrumb: "Views",
 			view: ViewsIndex(),
 			sidebar: ViewerSidebar(pathname),
 		};
@@ -87,12 +92,10 @@ export function routeToPage(url: string): Page | Redirect {
 		}
 		const requested = searchParams.get("variant");
 		const variantName = requested ?? Object.keys(story.variants)[0];
-		// Both kinds: details in the left frame, canvas in the right panel.
-		// kind: "view" → canvas is full-height (fills viewer pane)
-		// kind: "component" → canvas is centered with chrome
 		return {
 			status: story.variants[variantName] ? 200 : 404,
 			title: `${story.title} · ${APP_NAME}`,
+			breadcrumb: story.title,
 			view: StoryPageDetails(story, variantName),
 			sidebar: ViewerSidebar(`/components/${story.slug}`),
 			canvas: StoryPageCanvas(story, variantName),
@@ -104,6 +107,7 @@ export function routeToPage(url: string): Page | Redirect {
 		return {
 			status: 200,
 			title: `Tokens · ${APP_NAME}`,
+			breadcrumb: "Tokens",
 			view: TokensPage(),
 			sidebar: ViewerSidebar(pathname),
 		};
@@ -113,6 +117,7 @@ export function routeToPage(url: string): Page | Redirect {
 		return {
 			status: 200,
 			title: `Classes · ${APP_NAME}`,
+			breadcrumb: "Classes",
 			view: ClassesPage(),
 			sidebar: ViewerSidebar(pathname),
 		};

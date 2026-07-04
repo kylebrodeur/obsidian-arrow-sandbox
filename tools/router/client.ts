@@ -1,7 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
-import { layoutState, startResize } from "../sandbox/layout";
+import { layoutState, pageState, startResize } from "../sandbox/layout";
 import { Shell } from "../sandbox/shell";
 import type { Page } from "./routeToPage";
 import { routeToPage } from "./routeToPage";
@@ -63,16 +63,17 @@ export function startRouter(root: HTMLElement): void {
 		}
 		const page: Page = resolved;
 		document.title = page.title;
+		pageState.breadcrumb = page.breadcrumb;
 		root.replaceChildren();
 
 		let content: ArrowExpression;
 		if (page.sidebar && page.canvas) {
 			const canvasEl = page.viewCanvas ? ViewCanvas(page.canvas) : ComponentCanvas(page.canvas);
-			content = html`${page.sidebar}${Frame(page.title, page.view)}${canvasEl}`;
+			content = html`${page.sidebar}${Frame(page.view)}${canvasEl}`;
 		} else if (page.sidebar) {
-			content = html`${page.sidebar}${Frame(page.title, page.view)}`;
+			content = html`${page.sidebar}${Frame(page.view)}`;
 		} else {
-			content = Frame(page.title, page.view);
+			content = Frame(page.view);
 		}
 		Shell(content)(root);
 	};
