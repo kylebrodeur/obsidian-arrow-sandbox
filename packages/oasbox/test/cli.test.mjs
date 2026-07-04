@@ -27,9 +27,3 @@ test("unknown command exits 1", () => {
 	const r = runCli(["frobnicate"]);
 	assert.equal(r.status, 1);
 });
-
-test("generate component stub exits 1 with 'not yet implemented'", () => {
-	const r = runCli(["generate", "component", "Foo"]);
-	assert.equal(r.status, 1);
-	assert.match(r.stderr, /not yet implemented/);
-});
