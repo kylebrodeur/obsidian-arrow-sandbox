@@ -6,6 +6,7 @@ export default defineStories({
 	description:
 		"Standard view structure: header, scrollable body, pinned footer. Copy this pattern for any new view — duplicate the view folder and change names and imports.",
 	status: "live",
+	kind: "view",
 	componentPath: "src/utilities.css",
 	variants: {
 		default: () => html`
