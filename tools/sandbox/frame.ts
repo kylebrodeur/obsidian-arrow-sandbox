@@ -1,6 +1,5 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
-import { layoutState, startResize } from "./layout";
 import { themeState, toggleTheme } from "./theme";
 
 /**
@@ -13,7 +12,7 @@ import { themeState, toggleTheme } from "./theme";
  * Sandbox chrome only — the route view mounted inside is what ports to a plugin.
  */
 export const Frame = (title: string, content: ArrowExpression): ArrowTemplate => html`
-	<div class="workspace-leaf oasbox-frame" style="${() => `width:${layoutState.width}px`}">
+	<div class="workspace-leaf oasbox-frame">
 		<div class="workspace-leaf-content" data-type="arrow-sandbox">
 			<div class="view-header">
 				<div class="oasbox-view-header-left">
@@ -30,6 +29,5 @@ export const Frame = (title: string, content: ArrowExpression): ArrowTemplate =>
 			</div>
 			<div class="view-content oasbox-view-content">${content}</div>
 		</div>
-		<div class="oasbox-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
 	</div>
 `;
