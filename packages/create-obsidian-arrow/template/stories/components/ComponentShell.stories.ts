@@ -2,7 +2,7 @@ import { html } from "@arrow-js/core";
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
-	title: "Shells / Component Shell",
+	title: "Structural / Card",
 	description:
 		"Standard panel container for standalone components. Use oas-shell-panel as the root wrapper when a component needs its own card frame.",
 	status: "live",

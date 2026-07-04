@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-stories
-description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, kind, chrome, decorator, per-variant notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
+description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, kind, surface, decorator, per-variant notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
 ---
 
 # Component & Story Authoring
@@ -98,26 +98,26 @@ The `kind` field (`"view"` | `"component"`) is auto-detected from the path —
 `stories/views/` → `"view"`, `stories/components/` → `"component"`. Set it
 explicitly when the auto-detection doesn't match the intent.
 
-### Panel vs. editor views — the `chrome` field
+### Panel vs. editor views — the `surface` field
 
-`kind` decides the viewer *layout*; `chrome` decides a view's *content width* —
-they're independent axes. A view is one of:
+`kind` decides the viewer *layout*; `surface` decides which Obsidian surface a
+view replicates — they're independent axes. A view is one of:
 
-- **`chrome: "panel"`** (default) — full-bleed. Chat panels, sidebars, dashboards,
+- **`surface: "panel"`** (default) — full-bleed. Chat panels, sidebars, dashboards,
   settings. Content spans the whole pane.
-- **`chrome: "editor"`** — readable line width, like Obsidian's markdown editor.
+- **`surface: "editor"`** — readable line width, like Obsidian's markdown editor.
   Note/document/reader views where long-form text should cap at
   `--file-line-width` (700px) and center.
 
 You do **not** hand-write the width chrome. Scaffold an editor view with
 `pnpm create:view NoteView --editor` — it wraps the view body in the portable
 `oas-readable-width` utility (from `src/utilities.css`) and sets
-`chrome: "editor"` in the story. Because the wrapper lives in the component and
+`surface: "editor"` in the story. Because the wrapper lives in the component and
 `utilities.css` ports with it, the sandbox and the plugin render the same width —
-no parity gap. The `chrome: "editor"` flag only tells the sandbox to open the
+no parity gap. The `surface: "editor"` flag only tells the sandbox to open the
 pane wider (~820px) so the centering is visible; it applies no styling of its
 own. To make an existing view editor-style, wrap its content in
-`<div class="oas-readable-width">…</div>` and add `chrome: "editor"`.
+`<div class="oas-readable-width">…</div>` and add `surface: "editor"`.
 
 ```ts
 import { defineStories } from "../../tools/viewer/stories";
@@ -161,13 +161,13 @@ defineStories({
      *  Set explicitly to override auto-detection. */
     kind?: "view" | "component";
 
-    /** Content-width chrome for a view (orthogonal to `kind`):
-     *  "panel" (default) = full-bleed custom view;
+    /** Which Obsidian surface a view replicates (orthogonal to `kind`):
+     *  "panel" (default) = full-bleed custom view (workspace leaf);
      *  "editor" = readable line width (note/document style).
      *  The sandbox widens the pane so the centering is visible; the width
      *  itself comes from the component's `oas-readable-width` wrapper, so it
      *  ports 1:1. Scaffold with `pnpm create:view <Name> --editor`. */
-    chrome?: "panel" | "editor";
+    surface?: "panel" | "editor";
 
     /** Wraps each rendered variant in ancestor context — use when the component
      *  requires a parent class to render correctly (e.g. a shell class that

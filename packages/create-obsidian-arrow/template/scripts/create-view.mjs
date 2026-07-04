@@ -6,7 +6,7 @@
  *
  * Creates src/views/<ViewName>/ + stories/views/<ViewName>.stories.ts.
  * `--editor` wraps the view body in the portable `oas-readable-width` utility
- * and sets `chrome: "editor"` in the story — you never hand-write the width
+ * and sets `surface: "editor"` in the story — you never hand-write the width
  * chrome, and it ports 1:1 because the wrapper lives in the component.
  */
 import fs from "node:fs";
@@ -80,7 +80,7 @@ import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
 	kind: "view",
-${editor ? '\tchrome: "editor",\n' : ""}	description: "TODO: describe ${viewName}.",
+${editor ? '\tsurface: "editor",\n' : ""}	description: "TODO: describe ${viewName}.",
 	status: "draft",
 	variants: {
 		default: () => ${viewName}(),

@@ -2,7 +2,7 @@ import { html } from "@arrow-js/core";
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
-	title: "Shells / View Shell",
+	title: "Views / Panel View",
 	description:
 		"Standard view structure: header, scrollable body, pinned footer. Copy this pattern for any new view — duplicate the view folder and change names and imports.",
 	status: "live",

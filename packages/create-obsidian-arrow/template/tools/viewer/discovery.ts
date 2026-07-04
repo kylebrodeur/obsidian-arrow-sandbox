@@ -21,7 +21,7 @@ export interface DiscoveredStory {
 	children: string[];
 	status: "live" | "draft";
 	kind: "view" | "component";
-	chrome: "panel" | "editor";
+	surface: "panel" | "editor";
 	decorator?: (content: ArrowExpression) => ArrowExpression;
 }
 
@@ -58,7 +58,7 @@ for (const [globKey, mod] of Object.entries(modules)) {
 		children: def.children ?? [],
 		status: def.status ?? "draft",
 		kind: def.kind ?? autoKind,
-		chrome: def.chrome ?? "panel",
+		surface: def.surface ?? "panel",
 		decorator: def.decorator,
 	});
 }

@@ -104,7 +104,7 @@ export function routeToPage(url: string): Page | Redirect {
 			sidebar: ViewerSidebar(`/components/${story.slug}`),
 			canvas: StoryPageCanvas(story, variantName),
 			viewCanvas: story.kind === "view",
-			defaultWidth: story.chrome === "editor" ? EDITOR_DEFAULT_WIDTH : PANEL_DEFAULT_WIDTH,
+			defaultWidth: story.surface === "editor" ? EDITOR_DEFAULT_WIDTH : PANEL_DEFAULT_WIDTH,
 		};
 	}
 

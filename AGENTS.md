@@ -107,7 +107,7 @@ in `boundary()`.
 - `stories/components/` — stories for primitives (`kind: "component"`)
 - Mirror the `src/` structure. `kind` auto-detected from path; set explicitly to override.
 - `kind` — specifies story type (`"view"` or `"component"`).
-- `chrome?: "panel" | "editor"` — a view's content width (orthogonal to `kind`). `"panel"` (default) is full-bleed; `"editor"` is readable line width for note/document views. Scaffold with `pnpm create:view <Name> --editor` — it wraps the body in the portable `oas-readable-width` utility (ports 1:1) and sets the flag; the flag only widens the sandbox pane so the centering shows. Use that utility — don't write your own `max-width: var(--file-line-width)` container.
+- `surface?: "panel" | "editor"` — which Obsidian surface a view replicates (orthogonal to `kind`). `"panel"` (default) is full-bleed (workspace leaf); `"editor"` is readable line width for note/document views. Scaffold with `pnpm create:view <Name> --editor` — it wraps the body in the portable `oas-readable-width` utility (ports 1:1) and sets the flag; the flag only widens the sandbox pane so the centering shows. Use that utility — don't write your own `max-width: var(--file-line-width)` container.
 - `decorator?: (content: ArrowExpression) => ArrowExpression` — wraps the rendered variant in ancestor context when a component requires a parent class to render correctly.
 - Scaffold: `pnpm create:view <Name>` (add `--editor` for readable-width) / `pnpm create:component <Name>`
 
