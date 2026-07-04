@@ -34,6 +34,7 @@ program
 	.argument("<dir>", "directory to scaffold into")
 	.description("scaffold a new project into <dir>")
 	.option("--json", "emit a single JSON line describing the result")
+	.allowExcessArguments(false)
 	.action((dir, opts) => create(dir, opts));
 
 program
@@ -42,6 +43,7 @@ program
 	.description("refresh an existing project's managed tooling")
 	.option("--dry-run", "list what would change without writing")
 	.option("--json", "emit a single JSON line describing the result")
+	.allowExcessArguments(false)
 	.action((dir, opts) => refresh(dir, opts));
 
 // Bare-arg shorthand: `create-obsidian-arrow my-app` → `create my-app`, so
