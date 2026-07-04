@@ -119,7 +119,7 @@ Create `porting.config.json` at the project root (copy from `porting.config.exam
 }
 ```
 
-This file is **user-owned** — it is never touched by `create-obsidian-arrow update`.
+This file is **user-owned** — it is never touched by `create-obsidian-arrow refresh`.
 
 ### Running it
 

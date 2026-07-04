@@ -7,31 +7,33 @@ styled entirely by Obsidian's real `app.css`, so what you see here is what you
 get inside a plugin view.
 
 New machine? See [`docs/workflow.md`](docs/workflow.md) for the full
-fresh-checkout-to-running workflow.
+fresh-checkout-to-running workflow. **Working on the tooling itself?** See
+[`CONTRIBUTING.md`](CONTRIBUTING.md) for the monorepo dev workflow.
 
 ## Scaffold a new project
 
-Scaffold a fresh sandbox with the published initializer
-([`create-obsidian-arrow`](create-obsidian-arrow/)):
+Scaffold a fresh sandbox with the published initializer:
 
 ```sh
 npm create obsidian-arrow@latest my-app
-# or:  pnpm create obsidian-arrow my-app
-# or:  npx create-obsidian-arrow my-app
+# or:  npx create-obsidian-arrow create my-app
+# or:  pnpm dlx create-obsidian-arrow create my-app
+# or:  bunx create-obsidian-arrow create my-app
 ```
 
-Then `cd my-app && pnpm install && pnpm pull-css && pnpm dev`. A freshly
-scaffolded project passes `pnpm run ci` out of the box. The initializer's
-template is generated from this repo (`pnpm create:sync`), so it never drifts.
+Then `cd my-app && <pm> install && <pm> run pull-css && <pm> run dev`. A freshly
+scaffolded project passes the full `check` suite out of the box.
 
-**Update an existing project's tooling** (refreshes managed files — scripts,
+**Refresh an existing project's tooling** (pulls fresh managed files — scripts,
 docs, CI, `biome.json`, agent guides, and the viewer/router/sandbox
 infrastructure in `src/` — merges new `package.json` scripts/deps; never
 touches `src/components/`, `stories/`, `public/`, `index.html`, or build configs):
 
 ```sh
-npx create-obsidian-arrow update            # in the project (or: update <dir>)
-npx create-obsidian-arrow update --dry-run  # preview first
+npx create-obsidian-arrow refresh            # in the project (or: refresh <dir>)
+npx create-obsidian-arrow refresh --dry-run  # preview first
+# also: pnpm dlx create-obsidian-arrow refresh
+# also: bunx create-obsidian-arrow refresh
 ```
 
 > **Nested in another repo?** If you scaffold inside an existing repo, skills
@@ -43,44 +45,72 @@ npx create-obsidian-arrow update --dry-run  # preview first
 > the session**. The scaffolder prints this hint when it detects nesting.
 
 > This repo (the full sandbox) is **not** published to npm — only the
-> `create-obsidian-arrow/` initializer is. Copy-paste agent prompts live in
+> `create-obsidian-arrow` initializer is. Copy-paste agent prompts live in
 > [`docs/prompts/`](docs/prompts/): `agent-setup.md` (scaffold + orient) and
-> `update-existing.md` (update tooling + skills, keeping `src/` intact).
+> `update-existing.md` (refresh tooling + skills, keeping `src/` intact).
 
 ## Quick start
 
 ```sh
-pnpm install
-pnpm pull-css     # extract Obsidian's app.css from your local install (required)
-pnpm dev          # Vite dev server with HMR
+<pm> install
+<pm> run pull-css   # extract Obsidian's app.css from your local install (required)
+<pm> run dev        # Vite dev server with HMR
 ```
+
+(`<pm>` = `npm`, `pnpm`, `bun`, or `yarn` — whichever you prefer.)
 
 `pull-css` reads `app.css` out of `Obsidian.app/.../obsidian.asar` (macOS) and
 writes `public/app.css`. Override the location with `--path <obsidian.asar|app.css>`
-or `OBSIDIAN_ASAR=<path>`. **Run it once before `pnpm dev`** — it needs a local
+or `OBSIDIAN_ASAR=<path>`. **Run it once before `dev`** — it needs a local
 Obsidian install.
 
 > **Why it isn't committed:** `public/app.css` is **git-ignored**. It's
 > Obsidian's proprietary stylesheet, so we don't redistribute it — each developer
-> extracts it from their own licensed Obsidian install via `pnpm pull-css`.
+> extracts it from their own licensed Obsidian install via `pull-css`.
 
 > **Platform note:** automatic Obsidian discovery is currently **macOS-only** —
 > `pull-css` knows where `Obsidian.app` lives on macOS. Windows and WSL paths are
 > not auto-detected yet (planned). On those platforms, point the script at the
 > file explicitly via `--path <obsidian.asar|app.css>` or `OBSIDIAN_ASAR=<path>`.
 
+## Daily driver: `oasbox`
+
+`oasbox` is the in-project CLI — installed as a local devDependency by the scaffold.
+Run it via your package manager or `npx`:
+
+```sh
+# Generate scaffolding
+oasbox generate view ChatView            # new view (full-pane)
+oasbox generate view ChatView --editor   # readable line-width (surface: "editor")
+oasbox generate component Composer      # primitive → src/components/Composer/
+oasbox generate component ChatView/Widget  # view-scoped → src/views/ChatView/Widget.ts
+oasbox generate story MyWidget --kind component
+
+# Validate (runs CSS orphan/scope/import checks + typecheck)
+oasbox validate
+oasbox validate --json   # machine-readable output
+
+# Pass-throughs
+oasbox test
+oasbox dev
+```
+
+Invoke via your PM if `oasbox` isn't on your PATH: `pnpm oasbox …` / `npx oasbox …` / `bunx oasbox …`.
+
+The `create:view` / `create:component` scripts delegate to `oasbox generate` — both forms work.
+
 ## Scripts
 
 | Script | What it does |
 |---|---|
-| `pnpm dev` | Vite dev server (client-only, HMR) |
-| `pnpm build` / `pnpm preview` | Production build / preview |
-| `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm test` | Node built-in test runner (`test/*.test.mjs`) |
-| `pnpm lint` / `pnpm format` | Biome check / check-and-write |
-| `pnpm check` | Biome + typecheck + test + CSS-orphan/scope/import checks (local pre-flight) |
-| `pnpm ci` | Biome CI + typecheck + test + CSS-orphan/scope/import checks + build (what CI runs) |
-| `pnpm pull-css` | refresh `public/app.css` from the local Obsidian install |
+| `dev` | Vite dev server (client-only, HMR) |
+| `build` / `preview` | Production build / preview |
+| `typecheck` | `tsc --noEmit` |
+| `test` | Node built-in test runner (`test/*.test.mjs`) |
+| `lint` / `format` | Biome check / check-and-write |
+| `check` | Biome + typecheck + test + CSS-orphan/scope/import checks (local pre-flight) |
+| `ci` | Biome CI + typecheck + test + CSS-orphan/scope/import checks + build (what CI runs) |
+| `pull-css` | refresh `public/app.css` from the local Obsidian install |
 
 A husky `pre-commit` hook runs `lint-staged` (Biome on staged files) + a full
 typecheck. CI (`.github/workflows/ci.yml`) runs the `ci` script on push/PR.
@@ -102,8 +132,8 @@ current.
 - `arrow-js-obsidian-porting` — content-addressed porting parity: the
   `component-hash` tool + a husky/CI check that the plugin copy hasn't drifted
   from the sandbox source.
-- `obsidian-arrow-maintenance` — updating an existing project: `create-obsidian-arrow
-  update`, `skills:update`, nesting/`--project-dir`, re-pull styling.
+- `obsidian-arrow-maintenance` — refreshing an existing project: `create-obsidian-arrow
+  refresh`, `skills:update`, nesting/`--project-dir`, re-pull styling.
 
 Install them into your agent (pulls from the published repo; the sandbox repo
 itself uses its local `skills/`):
@@ -119,7 +149,7 @@ pnpm skills:update                                  # update an existing setup t
 Anywhere, with no project at all:
 `npx skills add kylebrodeur/obsidian-arrow-sandbox --all --yes`.
 
-`postinstall` offers the picker automatically after `pnpm install`, but only in
+`postinstall` offers the picker automatically after `<pm> install`, but only in
 an interactive terminal — in CI / non-TTY it just prints how to install (never
 hangs). For agents/CI, use `--yes`.
 Scope flags: `--agent <name>` (one agent), `--project-dir=<path>` (install into a
@@ -147,6 +177,7 @@ with live previews.
 
 ```sh
 pnpm create:view ChatView
+# or: oasbox generate view ChatView
 ```
 
 Creates `src/views/ChatView/` (ts + css + state.ts) and `stories/views/ChatView.stories.ts`.
@@ -156,9 +187,13 @@ Creates `src/views/ChatView/` (ts + css + state.ts) and `stories/views/ChatView.
 ```sh
 pnpm create:component Composer         # primitive → src/components/Composer/
 pnpm create:component ChatView/Widget  # view-specific → src/views/ChatView/Widget.ts
+# or: oasbox generate component Composer
 ```
 
-View stories use `kind: "view"` — full pane frame. Component stories use `kind: "component"` — centered canvas. Both auto-detected from the `stories/views/` vs `stories/components/` path.
+View stories use `kind: "view"` — full pane frame with `surface: "panel"` (default) for
+full-bleed or `surface: "editor"` for readable line width. Component stories use
+`kind: "component"` — centered canvas. Both auto-detected from the `stories/views/` vs
+`stories/components/` path.
 
 ## Porting a component into the plugin
 

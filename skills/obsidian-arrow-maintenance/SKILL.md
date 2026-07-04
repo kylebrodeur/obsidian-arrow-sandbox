@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-maintenance
-description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh managed files with create-obsidian-arrow update (scripts, docs, CI, tools, src/main.ts, src/utilities.css, test — never src/components/), update agent skills with pnpm skills:update, fix skills scoping for nested repos, and re-pull Obsidian styling.
+description: Use when updating or maintaining an EXISTING scaffolded obsidian-arrow project — refresh managed files with create-obsidian-arrow refresh (scripts, docs, CI, tools, src/main.ts, src/utilities.css, test — never src/components/), update agent skills with pnpm skills:update, fix skills scoping for nested repos, and re-pull Obsidian styling.
 ---
 
 # Maintaining an existing Obsidian Arrow project
@@ -13,11 +13,20 @@ create-only (it refuses a non-empty dir), so updates split into three tracks:
 For a ready-to-run checklist you can hand to an agent, see
 `docs/prompts/update-existing.md`.
 
+**Two CLIs, different roles:**
+- **`create-obsidian-arrow`** — ephemeral lifecycle tool (`npx create-obsidian-arrow …`).
+  `create <dir>` scaffolds a new project; `refresh [dir]` pulls fresh managed files
+  from the current template.
+- **`oasbox`** — the in-project daily driver, installed as a local devDependency by
+  the scaffold. Run via `oasbox generate`, `oasbox validate`, `oasbox dev`, etc.
+  Use it for day-to-day authoring; use `create-obsidian-arrow refresh` only when you
+  need to pull template updates.
+
 ## 1. Refresh the tooling (scripts, skills files, docs, CI, config)
 
 ```sh
-npx create-obsidian-arrow update            # in the project root (or: update <dir>)
-npx create-obsidian-arrow update --dry-run  # preview what would change first
+npx create-obsidian-arrow refresh            # in the project root (or: refresh <dir>)
+npx create-obsidian-arrow refresh --dry-run  # preview what would change first
 ```
 
 Refreshes the **managed** files from the latest template and **merges**
@@ -46,7 +55,7 @@ rm -rf src/viewer src/router src/sandbox
 **DiffViewer** — the CM6 MergeView diff component ships in the scaffold
 at `src/components/DiffViewer/DiffViewer.ts` (with co-located `DiffViewer.css`).
 New projects get it automatically; existing projects can copy it manually from
-`kylebrodeur/obsidian-arrow-sandbox` or run `create-obsidian-arrow update`.
+`kylebrodeur/obsidian-arrow-sandbox` or run `create-obsidian-arrow refresh`.
 
 ## 2. Update the installed agent skills
 

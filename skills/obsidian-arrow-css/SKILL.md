@@ -19,7 +19,13 @@ Three prefix families, three locations — never mix them:
 | `oas-*` | `src/utilities.css` | Portable — copy with components into any plugin |
 | `oas-shell-*` | `src/utilities.css` (shell section) | Portable structural shells — view and component roots |
 
-If you see an `oasbox-` class in component code, it is a mistake — those classes exist only in the sandbox frame and won't be styled in a real plugin. Use `oas-*` utilities or scoped component CSS instead.
+If you see an `oasbox-*` class in component code, it is a mistake — those classes exist only in the sandbox frame (viewer chrome) and won't be styled in a real plugin. Use `oas-*` utilities or scoped component CSS instead.
+
+> **`oasbox-*` CSS classes vs the `oasbox` CLI — not the same thing.**
+> `oasbox-*` is the CSS prefix for sandbox chrome (frame, toolbar, sidebar) in
+> `tools/sandbox/sandbox.css`. The `oasbox` CLI is the separate in-project
+> daily-driver tool (`oasbox generate`, `oasbox validate`, etc.). The shared
+> project-name prefix is the only connection.
 
 ## The decision hierarchy
 

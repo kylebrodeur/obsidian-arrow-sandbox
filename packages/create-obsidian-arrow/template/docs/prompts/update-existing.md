@@ -32,8 +32,8 @@ STEPS (in order)
      so the session's skill:// registry (repo-root + global only) can find them.
 
 2. Refresh tooling — preserves src/components/ only
-   - Preview:  npx create-obsidian-arrow update --dry-run
-   - Apply:    npx create-obsidian-arrow update
+   - Preview:  npx create-obsidian-arrow refresh --dry-run
+   - Apply:    npx create-obsidian-arrow refresh
    - Then:     pnpm install
    Refreshes scripts/, docs/, .github/, .husky/, biome.json, AGENTS.md, CLAUDE.md,
    tools/, src/main.ts, src/utilities.css, test/,
@@ -77,6 +77,6 @@ REPORT
 - Skills are pulled from the published repo, so step 3 is location-independent for
   the *source* — only the *install location* matters (run it at the repo root the
   agent uses; reload after).
-- `npx create-obsidian-arrow update` refreshes managed files and merges
+- `npx create-obsidian-arrow refresh` refreshes managed files and merges
   `package.json`, but never overwrites `src/components/`, `stories/`, `public/`,
   `index.html`, or build configs. See the `obsidian-arrow-maintenance` skill.

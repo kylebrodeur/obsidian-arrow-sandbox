@@ -24,26 +24,27 @@ SCAFFOLD IT (use the published tool — pick one)
 
 Then:
   cd my-app
-  pnpm install
-  pnpm pull-css     # REQUIRED before dev — extracts Obsidian's app.css from your
-                    # LOCAL install into public/app.css (git-ignored, never
-                    # committed; it's Obsidian's proprietary CSS). Auto-detect is
-                    # macOS-only; on Windows/WSL pass --path <obsidian.asar|app.css>
-                    # or set OBSIDIAN_ASAR=<path>.
-  pnpm dev          # open the printed URL: / is home, /components the story viewer,
-                    # /reference the Obsidian token/class index.
-                    # The toolbar slider/presets + edge drag handle resize the panel.
-  pnpm skills:install --yes   # install all agent skills non-interactively, pulled
-                              # from the published repo (not vendored) — this loads
-                              # the domain knowledge. Drop --yes for an interactive picker.
-                              # NESTED inside another repo? Skills install cwd-relative,
-                              # so add --project-dir=<outer-repo> (or --global) to put them
-                              # where an agent at the outer repo will find them.
+  <pm> install                            # npm install, pnpm install, or bun install
+  <pm> run pull-css                       # REQUIRED before dev — extracts Obsidian's app.css from your
+                                          # LOCAL install into public/app.css (git-ignored, never
+                                          # committed; it's Obsidian's proprietary CSS). Auto-detect is
+                                          # macOS-only; on Windows/WSL pass --path <obsidian.asar|app.css>
+                                          # or set OBSIDIAN_ASAR=<path>.
+  <pm> run dev                            # open the printed URL: / is home, /components the story viewer,
+                                          # /reference the Obsidian token/class index.
+                                          # The toolbar slider/presets + edge drag handle resize the panel.
+  oasbox generate view MyView    # scaffold a new view (or component/story)
+  pnpm skills:install --yes               # install all agent skills non-interactively, pulled
+                                          # from the published repo (not vendored) — this loads
+                                          # the domain knowledge. Drop --yes for an interactive picker.
+                                          # NESTED inside another repo? Skills install cwd-relative,
+                                          # so add --project-dir=<outer-repo> (or --global) to put them
+                                          # where an agent at the outer repo will find them.
 
 READ FIRST
 - AGENTS.md (root) — operating guide + docs map (links everything below).
 - docs/workflow.md — fresh-machine → running workflow.
-- skills/*/SKILL.md — seven installable skills:
+- skills/*/SKILL.md — eight installable skills:
     obsidian-arrow-composition  design component hierarchy: surveys codebase, shows file trees,
                               asks questions, checks DRY/primitives, produces locked plan
     obsidian-arrow-sandbox    running the sandbox, CSS scoping, porting basics
@@ -100,7 +101,7 @@ Leave tools/sandbox/* behind. Guard against drift with the porting-parity check
 (see the arrow-js-obsidian-porting skill).
 
 MAINTENANCE (existing project)
-Refresh tooling with `npx create-obsidian-arrow update` (preserves src/components/
+Refresh tooling with `npx create-obsidian-arrow refresh` (preserves src/components/
 and stories/ — updates viewer, router, sandbox, utilities, and tooling files),
 update skills with `pnpm skills:update`. See the obsidian-arrow-maintenance skill.
 

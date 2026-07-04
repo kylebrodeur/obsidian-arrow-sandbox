@@ -20,6 +20,9 @@ This file is the hub — everything else is linked from here:
   - `obsidian-arrow-maintenance` — updating an existing project.
 - [`docs/prompts/`](docs/prompts/) — copy-paste agent prompts: `agent-setup.md`
   (scaffold + orient) and `update-existing.md` (update tooling + skills, keep src).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — source-repo and tool development (monorepo layout,
+  `oasbox`/`create-obsidian-arrow` package dev, `pnpm create:sync`). **Project-level work
+  does not require reading this.**
 
 Design rationale (why `core`+`framework`, no SSR, how `app.css` is sourced) is
 summarized in "What this is (and isn't)" below and in the README.
@@ -38,22 +41,63 @@ summarized in "What this is (and isn't)" below and in the README.
 ## Run it
 
 ```sh
-pnpm install
-pnpm pull-css     # macOS-only auto-detect; else --path <asar|css> / OBSIDIAN_ASAR=<path>
-pnpm dev          # Vite + HMR
+<pm> install
+<pm> run pull-css   # macOS-only auto-detect; else --path <asar|css> / OBSIDIAN_ASAR=<path>
+<pm> run dev        # Vite + HMR
 ```
 
+(`<pm>` = `pnpm` / `npm` / `bun` — any package manager works.)
+
 `public/app.css` is **git-ignored** (Obsidian's proprietary CSS — not
-redistributed); run `pnpm pull-css` once before `pnpm dev`.
+redistributed); run `pull-css` once before `dev`.
 
 Install the skills (pulled from the published repo, not vendored):
-`pnpm skills:install --yes` (non-interactive, all skills) or `pnpm skills:install`
-(TUI); update with `pnpm skills:update`. Scope
+`<pm> run skills:install --yes` (non-interactive, all skills) or `<pm> run skills:install`
+(TUI); update with `<pm> run skills:update`. Scope
 flags: `--agent <name>`, `--project-dir=<path>`, `--global`. **Nested inside
 another repo?** Skills install cwd-relative — use `--project-dir=<outer-repo>` so
 they land where an agent at the outer repo looks. To refresh an existing
-project's tooling, run `npx create-obsidian-arrow update` (see the
+project's tooling, run `npx create-obsidian-arrow refresh` (see the
 obsidian-arrow-maintenance skill).
+
+## oasbox — in-project CLI
+
+`oasbox` is installed as a local devDependency by the scaffold. Run it via
+`npx oasbox …`, `pnpm oasbox …`, or `bunx oasbox …` — works under any package manager.
+
+### generate
+
+```sh
+oasbox generate component <Name> [--css]       # flat or Parent/Child (view-scoped)
+oasbox generate view <Name> [--editor]         # --editor → surface:"editor", readable line width
+oasbox generate story <Name> [--kind view|component]
+```
+
+`pnpm create:view <Name>` and `pnpm create:component <Name>` are convenience aliases
+that delegate to `oasbox generate` — use whichever you prefer.
+
+### validate & test
+
+```sh
+oasbox validate          # check:css + check:scope + check:imports + typecheck
+oasbox validate --json   # machine-readable output
+oasbox test              # pass-through to project test runner
+oasbox dev               # pass-through to project dev server
+```
+
+## create-obsidian-arrow lifecycle
+
+`create-obsidian-arrow` is the **project lifecycle** CLI — run it ephemerally (no
+local install needed):
+
+```sh
+npx create-obsidian-arrow create <dir>    # scaffold a new project
+npx create-obsidian-arrow refresh [dir]   # refresh managed tooling files from the current template
+```
+
+`refresh` (formerly `update`) pulls fresh managed files; `--dry-run` shows what
+would change without writing. Genuine version bumps (skills, dependencies) are
+handled separately. Works with any PM: `npx` / `pnpm dlx` / `bunx`.
 
 ## Arrow v1.0.6 footguns — READ BEFORE WRITING TEMPLATES
 
@@ -133,10 +177,10 @@ When multiple views share a pattern, extract a primitive — but do it in this o
 ## Verify before claiming done
 
 ```sh
-pnpm typecheck    # tsc --noEmit
-pnpm test         # node:test
-pnpm lint         # biome
-pnpm check        # all of the above + CSS orphan + import boundary + scope checks
+<pm> run typecheck    # tsc --noEmit
+<pm> run test         # node:test
+<pm> run lint         # biome
+<pm> run check        # all of the above + CSS orphan + import boundary + scope checks
 ```
 
 Then confirm the actual render:

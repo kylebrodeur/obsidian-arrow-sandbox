@@ -110,7 +110,8 @@ view replicates — they're independent axes. A view is one of:
   `--file-line-width` (700px) and center.
 
 You do **not** hand-write the width chrome. Scaffold an editor view with
-`pnpm create:view NoteView --editor` — it wraps the view body in the portable
+`oasbox generate view NoteView --editor` (or `pnpm create:view NoteView --editor` —
+the script delegates to oasbox) — it wraps the view body in the portable
 `oas-readable-width` utility (from `src/utilities.css`) and sets
 `surface: "editor"` in the story. Because the wrapper lives in the component and
 `utilities.css` ports with it, the sandbox and the plugin render the same width —
@@ -166,7 +167,7 @@ defineStories({
      *  "editor" = readable line width (note/document style).
      *  The sandbox widens the pane so the centering is visible; the width
      *  itself comes from the component's `oas-readable-width` wrapper, so it
-     *  ports 1:1. Scaffold with `pnpm create:view <Name> --editor`. */
+     *  ports 1:1. Scaffold with `oasbox generate view <Name> --editor`. */
     surface?: "panel" | "editor";
 
     /** Wraps each rendered variant in ancestor context — use when the component

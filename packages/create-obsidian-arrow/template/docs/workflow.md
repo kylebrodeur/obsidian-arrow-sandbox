@@ -51,25 +51,29 @@ Then point the agent at [`AGENTS.md`](../AGENTS.md), or brief a fresh agent with
 
 **Refresh an existing project's tooling** (scripts, docs, CI, viewer/router/sandbox
 in `src/` — never `src/components/` or `stories/`):
-`npx create-obsidian-arrow update` (add `--dry-run` to preview).
+`npx create-obsidian-arrow refresh` (add `--dry-run` to preview).
 
 ## Build → verify → port loop
 
 ```sh
 # 1. Check /reference/classes in the running sandbox — does Obsidian have a class
 #    for your pattern? Use it before writing custom CSS.
-# 2. Scaffold (or add manually):
-pnpm create:view ChatView              # full-pane view → src/views/ChatView/ + stories/views/
-pnpm create:component Composer         # reusable primitive → src/components/Composer/ + stories/components/
-pnpm create:component ChatView/Widget  # view-specific sub-component (not promoted yet)
+# 2. Generate components, views, and stories (using oasbox or the npm scripts):
+oasbox generate view ChatView          # full-pane view → src/views/ChatView/ + stories/views/
+oasbox generate component Composer     # reusable primitive → src/components/Composer/ + stories/components/
+oasbox generate component ChatView/Widget  # view-specific sub-component (not promoted yet)
+# Alternatively, the npm scripts delegate to oasbox:
+<pm> run create:view ChatView
+<pm> run create:component Composer
 # 3. Iterate with HMR
-pnpm dev
+<pm> run dev
 #    /components          → index of all discovered stories
 #    /components/my-thing → story for MyThing (kind: "component" → centered canvas)
 #    /components/chat-view → story for ChatView (kind: "view" → full pane)
 #    /reference           → live Obsidian token reference
 #    /reference/classes   → curated class catalog with live previews
-pnpm run ci       # biome + typecheck + tests + build before trusting it
+oasbox validate  # CSS check + scope + imports + typecheck
+<pm> run ci               # biome + typecheck + tests + build before trusting it
 ```
 
 Always confirm the actual render in the browser — Arrow's footguns and CSS scoping bugs

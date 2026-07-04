@@ -47,7 +47,7 @@ pnpm skills:update          # update an already-installed setup
 Scope flags: `--agent <name>`, `--project-dir=<path>` (install into another repo
 root — use this when the project is **nested** inside a larger repo), `--global`.
 To update an existing project's tooling later, see the **obsidian-arrow-maintenance**
-skill (`npx create-obsidian-arrow update`).
+skill (`npx create-obsidian-arrow refresh`).
 
 ## CSS prefix conventions
 
@@ -57,17 +57,32 @@ skill (`npx create-obsidian-arrow update`).
 | `oas-shell-*` | `src/utilities.css` | Yes — portable view/component shells |
 | `oasbox-*` | `tools/sandbox/sandbox.css` | No — sandbox chrome only |
 
-**Never use `oasbox-` classes in component or view code.** They are sandbox chrome (frame, toolbar, sidebar) and do not exist in real plugin views.
+**Never use `oasbox-*` classes in component or view code.** They are sandbox chrome
+(frame, toolbar, sidebar) and do not exist in real plugin views. Note: `oasbox-*`
+is the CSS prefix for sandbox chrome — it is distinct from the `oasbox` CLI tool.
 
 ## Scaffolding new components and views
 
+Use **`oasbox generate`** (the in-project CLI, installed as a devDependency) or the
+`create:view` / `create:component` npm scripts (which delegate to `oasbox generate`):
+
 ```sh
 # Scaffold a new component (creates src/components/MyThing/ with .ts + .css)
-pnpm create:component MyThing
+oasbox generate component MyThing        # or: pnpm create:component MyThing
+oasbox generate component MyThing --css  # force a co-located .css file
+oasbox generate component Parent/Child   # view-scoped sub-component
 
 # Scaffold a new view (creates src/views/MyView/ with .ts + .css)
-pnpm create:view MyView
+oasbox generate view MyView              # or: pnpm create:view MyView
+oasbox generate view NoteView --editor   # editor surface (readable line width)
 ```
+
+> **`oasbox` (CLI) vs `oasbox-*` (CSS classes) — not the same thing.**
+> `oasbox` is the in-project command-line tool (`packages/oasbox`). `oasbox-*`
+> classes (e.g. `oasbox-frame`, `oasbox-toolbar`) are sandbox chrome — they
+> live in `tools/sandbox/sandbox.css` and style the viewer frame. Never use
+> `oasbox-*` classes in component or view code; they don't exist in real plugin
+> views. The CLI and the CSS prefix are unrelated beyond sharing the project name.
 
 Folder rule: a component gets a folder (`src/components/MyThing/`) when it has a co-located `.css` file. A component with no custom CSS stays as a flat `.ts` file (`src/components/MyThing.ts`).
 
