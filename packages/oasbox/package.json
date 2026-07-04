@@ -1,0 +1,22 @@
+{
+	"name": "oasbox",
+	"version": "0.1.0",
+	"description": "In-project CLI for obsidian-arrow projects — generate, validate, test.",
+	"type": "module",
+	"bin": {
+		"oasbox": "src/cli.mjs"
+	},
+	"files": ["src", "templates"],
+	"scripts": {
+		"test": "node --test test/**/*.test.mjs",
+		"check": "node --test test/**/*.test.mjs",
+		"ci": "node --test test/**/*.test.mjs"
+	},
+	"dependencies": {
+		"chalk": "^5.6.2",
+		"commander": "^12.1.0"
+	},
+	"engines": {
+		"node": ">=20"
+	}
+}
