@@ -20,8 +20,8 @@
 		"check:css": "node scripts/check-orphaned-css.mjs",
 		"check:scope": "node scripts/check-scope-classes.mjs",
 		"check:imports": "node scripts/check-view-imports.mjs",
-		"check": "biome check . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports",
-		"ci": "biome ci . && pnpm typecheck && pnpm test && pnpm check:css && pnpm check:scope && pnpm check:imports && pnpm build"
+		"check": "biome check . && tsc -p tsconfig.json --noEmit && node --experimental-strip-types --test test/*.test.mjs && node scripts/check-orphaned-css.mjs && node scripts/check-scope-classes.mjs && node scripts/check-view-imports.mjs",
+		"ci": "biome ci . && tsc -p tsconfig.json --noEmit && node --experimental-strip-types --test test/*.test.mjs && node scripts/check-orphaned-css.mjs && node scripts/check-scope-classes.mjs && node scripts/check-view-imports.mjs && vite build"
 	},
 	"dependencies": {
 		"@arrow-js/core": "^1.0.6",
