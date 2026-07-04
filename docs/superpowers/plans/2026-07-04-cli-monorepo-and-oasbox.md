@@ -17,7 +17,7 @@
 - **Vocabulary** — `surface` = `"panel"|"editor"` (view framing, ports); "sandbox chrome" = `oasbox-*` viewer frame (never ports/generated); `oas-shell-*`/`oas-readable-width` = portable structural utilities.
 - **Naming** — "refresh" = pull fresh template files; "update" = genuine version updates. No `shell` verb/flag.
 - **Verify green** — `pnpm -r check` and `pnpm -r build` pass; sandbox browser sweep clean (all routes render, surfaces correct, console clean).
-- **Commits** end with `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+- **Commits** use plain conventional messages — **NO `Co-Authored-By` / Claude / AI attribution byline, ever.**
 - **CodeGraph** — after Phase 0 initializes it (`codegraph index`), keep it fresh: run **`codegraph sync`** at the end of every code-mutating phase (0,1,2,3,4) so the next phase's subagents query a current graph. Subagents should **open a task by orienting with CodeGraph, not grep**: `codegraph explore "<symbols or question>"` for call paths/related symbols, `codegraph node <symbol-or-file>` for one symbol's source + callers (or the MCP tools `codegraph_explore` / `codegraph_node` when available). If the CLI isn't installed, fall back to grep/read and skip sync.
 
 ---
