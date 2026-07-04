@@ -439,3 +439,18 @@
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-m);
 }
+
+/* ── Readable width (editor-style views) ─────────────────────────
+ * Reproduces Obsidian's "readable line length" for a *custom* view: caps
+ * content at the same --file-line-width token the markdown editor uses and
+ * centers it, with the editor's horizontal --file-margins. A custom ItemView
+ * does not inherit Obsidian's markdown editor chrome, so an editor-style
+ * (note/document) view wraps its content in this class to match. Portable: the
+ * tokens resolve against the active theme in both the sandbox and the plugin.
+ */
+.oas-readable-width {
+	width: 100%;
+	max-width: var(--file-line-width);
+	margin-inline: auto;
+	padding-inline: var(--file-margins-x);
+}

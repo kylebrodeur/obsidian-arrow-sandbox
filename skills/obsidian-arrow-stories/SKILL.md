@@ -98,6 +98,27 @@ The `kind` field (`"view"` | `"component"`) is auto-detected from the path —
 `stories/views/` → `"view"`, `stories/components/` → `"component"`. Set it
 explicitly when the auto-detection doesn't match the intent.
 
+### Panel vs. editor views — the `chrome` field
+
+`kind` decides the viewer *layout*; `chrome` decides a view's *content width* —
+they're independent axes. A view is one of:
+
+- **`chrome: "panel"`** (default) — full-bleed. Chat panels, sidebars, dashboards,
+  settings. Content spans the whole pane.
+- **`chrome: "editor"`** — readable line width, like Obsidian's markdown editor.
+  Note/document/reader views where long-form text should cap at
+  `--file-line-width` (700px) and center.
+
+You do **not** hand-write the width chrome. Scaffold an editor view with
+`pnpm create:view NoteView --editor` — it wraps the view body in the portable
+`oas-readable-width` utility (from `src/utilities.css`) and sets
+`chrome: "editor"` in the story. Because the wrapper lives in the component and
+`utilities.css` ports with it, the sandbox and the plugin render the same width —
+no parity gap. The `chrome: "editor"` flag only tells the sandbox to open the
+pane wider (~820px) so the centering is visible; it applies no styling of its
+own. To make an existing view editor-style, wrap its content in
+`<div class="oas-readable-width">…</div>` and add `chrome: "editor"`.
+
 ```ts
 import { defineStories } from "../tools/viewer/stories";
 import { MyThing } from "../src/components/MyThing";
@@ -135,6 +156,14 @@ defineStories({
      *  (stories/views/ → "view", stories/components/ → "component").
      *  Set explicitly to override auto-detection. */
     kind?: "view" | "component";
+
+    /** Content-width chrome for a view (orthogonal to `kind`):
+     *  "panel" (default) = full-bleed custom view;
+     *  "editor" = readable line width (note/document style).
+     *  The sandbox widens the pane so the centering is visible; the width
+     *  itself comes from the component's `oas-readable-width` wrapper, so it
+     *  ports 1:1. Scaffold with `pnpm create:view <Name> --editor`. */
+    chrome?: "panel" | "editor";
 
     /** Wraps each rendered variant in ancestor context — use when the component
      *  requires a parent class to render correctly (e.g. a shell class that

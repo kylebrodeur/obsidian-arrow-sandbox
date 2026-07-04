@@ -1,7 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
-import { layoutState, pageState, startResize } from "../sandbox/layout";
+import { applyDefaultWidth, layoutState, pageState, startResize } from "../sandbox/layout";
 import { Shell } from "../sandbox/shell";
 import type { Page } from "./routeToPage";
 import { routeToPage } from "./routeToPage";
@@ -64,6 +64,9 @@ export function startRouter(root: HTMLElement): void {
 		const page: Page = resolved;
 		document.title = page.title;
 		pageState.breadcrumb = page.breadcrumb;
+		if (page.defaultWidth !== undefined) {
+			applyDefaultWidth(page.defaultWidth);
+		}
 		root.replaceChildren();
 
 		let content: ArrowExpression;

@@ -55,6 +55,18 @@ test("validateStoryDef rejects invalid kind", () => {
 	assert.match(r.reason, /kind/);
 });
 
+test("validateStoryDef accepts chrome: panel and chrome: editor", () => {
+	const base = { variants: { default: () => {} } };
+	assert.deepEqual(validateStoryDef({ ...base, chrome: "panel" }), { ok: true });
+	assert.deepEqual(validateStoryDef({ ...base, chrome: "editor" }), { ok: true });
+});
+
+test("validateStoryDef rejects invalid chrome", () => {
+	const r = validateStoryDef({ variants: { default: () => {} }, chrome: "wide" });
+	assert.equal(r.ok, false);
+	assert.match(r.reason, /chrome/);
+});
+
 test("validateStoryDef accepts decorator function", () => {
 	const r = validateStoryDef({
 		variants: { default: () => {} },
