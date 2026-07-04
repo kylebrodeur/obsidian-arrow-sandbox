@@ -364,5 +364,8 @@ Both classes are in `src/utilities.css` (portable — they go with the component
 - **Static mock data only.** Never call `Date.now()` inside a variant render
   function — the test suite checks for this. Put timestamps in a `mock-data.ts`
   file as constants.
-- **No `as unknown as ArrowTemplate/ArrowExpression` double-casts** outside of
-  `DiffViewer.ts` (CM6 DOM). The test suite checks `src/` for this pattern.
+- **No `as unknown as ArrowTemplate/ArrowExpression` double-casts.** Arrow.js 1.x
+  does not support raw Node insertion in template expressions — it falls through
+  to `createTextNode(String(value))`. Use `queueMicrotask` to mount imperative
+  widgets after Arrow commits the DOM (see `DiffViewer/DiffViewer.ts` for the
+  pattern). The test suite checks all of `src/` for this cast.

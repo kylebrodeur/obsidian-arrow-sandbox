@@ -43,10 +43,10 @@ orphaned (update added `tools/` but doesn't delete old files). Remove them:
 rm -rf src/viewer src/router src/sandbox
 ```
 
-**DiffViewer** — the CM6 MergeView diff component lives in the reference
-sandbox's `src/components/DiffViewer.ts`. It is NOT auto-installed by update
-(components are user-owned). Copy it manually from
-`kylebrodeur/obsidian-arrow-sandbox` if you want it.
+**DiffViewer** — the CM6 MergeView diff component ships in the scaffold
+at `src/components/DiffViewer/DiffViewer.ts` (with co-located `DiffViewer.css`).
+New projects get it automatically; existing projects can copy it manually from
+`kylebrodeur/obsidian-arrow-sandbox` or run `create-obsidian-arrow update`.
 
 ## 2. Update the installed agent skills
 

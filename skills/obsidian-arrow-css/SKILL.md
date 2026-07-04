@@ -151,10 +151,15 @@ oas-shell-view-footer   shrink-0 pinned footer with top border
 oas-shell-panel         standalone component card (border, radius, padding)
 ```
 
-**Loading state**
+**Empty state** (co-located in `src/components/EmptyState/EmptyState.css` — ships with the component, not in utilities.css)
 ```
-oas-loading-state       centered loading indicator row
+oas-empty-state         flex column, centered, muted text
+oas-empty-icon          large faint icon above the heading
+oas-empty-title         bold normal-color heading
+oas-empty-desc          small muted description (max 280px)
+oas-empty-action        action area below description (margin-top)
 ```
+Use the `EmptyState` component directly rather than applying these classes by hand.
 
 Common compositions:
 
