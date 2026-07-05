@@ -17,8 +17,13 @@ body {
 	font-family: var(--font-interface);
 }
 
+/* Fill the viewport exactly. Obsidian's app.css adds a top padding to <body>
+   for the macOS frameless titlebar (is-frameless/mod-macos) — the sandbox has
+   no titlebar, so position:fixed + inset:0 ignores that padding and keeps the
+   100vh shell from overflowing the bottom (which clipped view-shell footers). */
 #app {
-	height: 100vh;
+	position: fixed;
+	inset: 0;
 }
 
 /* Shell: width-control toolbar on top, pane stage below. */
@@ -482,7 +487,7 @@ body {
 }
 
 /* Reference index: token rows and class previews. */
-.oasbox-frame input.oasbox-token-filter {
+.oasbox-frame input.oasbox-filter {
 	width: 100%;
 	margin: var(--size-4-2) 0 var(--size-4-3) 0;
 }
@@ -547,23 +552,144 @@ body {
 	font-size: var(--font-ui-small);
 }
 
-.oasbox-frame .oasbox-class-when {
+.oasbox-frame .oasbox-class-desc {
 	margin: var(--size-4-1) 0;
 	color: var(--text-muted);
 	font-size: var(--font-ui-smaller);
 }
 
-/* transform creates a containing block, so position:fixed descendants (e.g.
-   .modal) stay inside the preview box instead of covering the viewport. */
-.oasbox-frame .oasbox-class-preview {
-	padding: var(--size-4-3);
-	border: 1px dashed var(--background-modifier-border);
-	border-radius: var(--radius-m);
-	transform: translate(0);
-}
-
-.oasbox-frame .modal.oasbox-modal-preview {
+/* Class examples render in the preview canvas (not inline). The canvas stage
+   already establishes a containing block (transform), so a position:fixed
+   .modal example stays inside the stage instead of covering the viewport. */
+.oasbox-component-canvas .modal.oasbox-modal-preview {
 	position: static;
 	width: auto;
 	max-width: 100%;
+}
+
+/* ── Reference preview buttons ─────────────────────────────── */
+
+/* Reference (Classes/Tokens) and index/home panels get a horizontal gutter so
+   their content isn't flush to the frame edge — mirrors a view-shell body
+   (oas-px-3). Reference pages also get a wider frame via the route's frameWidth
+   (see routeToPage + applyDefaultFrameWidth); no min-width here, which would
+   overflow the fixed-basis frame and clip the list. */
+.oasbox-frame .oasbox-reference,
+.oasbox-frame .oasbox-settings {
+	padding: var(--size-4-3) var(--size-4-4);
+}
+.oasbox-frame .oasbox-reference {
+	width: 100%;
+}
+
+/* Preview button — matches .oasbox-copy sizing/style; scoped so it beats
+   Obsidian's global button:not(.clickable-icon) rule. */
+.oasbox-frame .oasbox-class-head button.oasbox-preview,
+.oasbox-frame .oasbox-token-row button.oasbox-preview {
+	flex-shrink: 0;
+	height: var(--size-4-4);
+	padding: 0 var(--size-4-1);
+	font-size: var(--font-ui-smaller);
+}
+
+.oasbox-frame .oasbox-class-head button.oasbox-preview.is-active,
+.oasbox-frame .oasbox-token-row button.oasbox-preview.is-active {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+/* Highlight the active class entry row. */
+.oasbox-frame .oasbox-class-entry.is-active {
+	background: var(--background-modifier-hover);
+	border-radius: var(--radius-m);
+	padding: var(--size-4-1) var(--size-4-2);
+	margin-left: calc(-1 * var(--size-4-2));
+	margin-right: calc(-1 * var(--size-4-2));
+}
+
+/* Highlight the active token row. */
+.oasbox-frame .oasbox-token-row.is-active {
+	background: var(--background-modifier-hover);
+}
+
+/* Token row: extend grid to fit the extra Preview button. */
+.oasbox-frame .oasbox-token-row {
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 48px auto auto;
+}
+
+/* ── Reference canvas (right-side preview area) ─────────────── */
+
+/* The reference canvas fills the remaining stage width and renders its content
+   on a solid background so live examples pop against the sandbox chrome. */
+.oasbox-component-canvas .oasbox-reference-canvas {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	padding: var(--size-4-6);
+	overflow: auto;
+	background: var(--background-primary);
+	gap: var(--size-4-3);
+}
+
+.oasbox-component-canvas .oasbox-reference-canvas-empty {
+	color: var(--text-faint);
+	font-size: var(--font-ui-small);
+	text-align: center;
+}
+
+.oasbox-component-canvas .oasbox-reference-canvas-caption {
+	align-self: flex-start;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.oasbox-component-canvas .oasbox-reference-canvas-caption code {
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+
+.oasbox-component-canvas .oasbox-reference-canvas-stage {
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-4-6);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+	transform: translate(0);
+	min-height: 120px;
+}
+
+/* Token-specific large preview elements in the canvas stage. */
+.oasbox-component-canvas .oasbox-token-preview-swatch {
+	width: 160px;
+	height: 160px;
+	border-radius: var(--radius-m);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.oasbox-component-canvas .oasbox-token-preview-bar {
+	height: var(--size-4-4);
+	max-width: 400px;
+	background: var(--text-accent);
+	border-radius: var(--radius-s);
+}
+
+.oasbox-component-canvas .oasbox-token-preview-value {
+	margin-top: var(--size-4-3);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	font-family: var(--font-monospace);
+	text-align: center;
+}
+
+.oasbox-component-canvas .oasbox-token-preview-value-other {
+	font-size: var(--font-ui-medium);
+	color: var(--text-normal);
 }

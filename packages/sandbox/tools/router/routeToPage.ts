@@ -1,9 +1,10 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
-import { VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
+import { REFERENCE_FRAME_WIDTH, VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
+import { ReferencePreviewCanvas } from "../viewer/ReferencePreviewCanvas";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
 import { ViewsIndex } from "../viewer/ViewsIndex";
@@ -34,6 +35,9 @@ export interface Page {
 	 * the client router until the tester drags the resize handle. Omitted when
 	 * the view fills (width is automatic). */
 	defaultWidth?: number;
+	/** Preferred details-frame width for this route (sandbox chrome). Reference
+	 * pages request a wider frame for their dense content; defaults narrow. */
+	frameWidth?: number;
 }
 
 export interface Redirect {
@@ -130,6 +134,8 @@ export function routeToPage(url: string): Page | Redirect {
 			breadcrumb: "Tokens",
 			view: TokensPage(),
 			sidebar: ViewerSidebar(pathname),
+			canvas: ReferencePreviewCanvas(),
+			frameWidth: REFERENCE_FRAME_WIDTH,
 		};
 	}
 
@@ -140,6 +146,8 @@ export function routeToPage(url: string): Page | Redirect {
 			breadcrumb: "Classes",
 			view: ClassesPage(),
 			sidebar: ViewerSidebar(pathname),
+			canvas: ReferencePreviewCanvas(),
+			frameWidth: REFERENCE_FRAME_WIDTH,
 		};
 	}
 

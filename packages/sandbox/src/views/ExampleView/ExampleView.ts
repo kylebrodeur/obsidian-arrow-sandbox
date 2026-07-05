@@ -12,8 +12,9 @@
  */
 
 import { html } from "@arrow-js/core";
-import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import type { ArrowExpression } from "@arrow-js/core";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
+import { ItemRow } from "../../components/ItemRow";
 
 /** Stub item type — replace with your real data model. */
 interface ExampleItem {
@@ -32,20 +33,6 @@ const STUB_ITEMS: ExampleItem[] = [
 	{ id: "7", label: "Seventh item", note: "Scroll to see this." },
 	{ id: "8", label: "Eighth item" },
 ];
-
-function ItemRow(item: ExampleItem): ArrowTemplate {
-	return html`
-		<div class="setting-item">
-			<div class="setting-item-info">
-				<div class="setting-item-name">${item.label}</div>
-				${item.note ? html`<div class="setting-item-description">${item.note}</div>` : ""}
-			</div>
-			<div class="setting-item-control">
-				<button class="clickable-icon" aria-label="Options">⋯</button>
-			</div>
-		</div>
-	`;
-}
 
 export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression {
 	return html`
@@ -72,7 +59,13 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 							})
 						: ""
 				}
-				${items.map((item) => ItemRow(item))}
+				${items.map((item) =>
+					ItemRow({
+						name: item.label,
+						description: item.note,
+						control: html`<button class="clickable-icon" aria-label="Options">⋯</button>`,
+					}).key(item.id)
+				)}
 			</div>
 
 			<div class="oas-shell-view-footer">

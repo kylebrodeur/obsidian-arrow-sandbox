@@ -2,6 +2,8 @@ import { component, html, reactive } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
 import { boundary } from "@arrow-js/framework";
 import { loadStatus } from "../data/loadStatus";
+import { ItemRow } from "./ItemRow";
+import { Toggle } from "./Toggle";
 
 /**
  * Baseline Arrow component for the Obsidian sandbox.
@@ -65,18 +67,6 @@ function rebuildIndex(): void {
 	state.lastAction = `Rebuilt index at tick ${performance.now().toFixed(0)}`;
 }
 
-/**
- * Reusable Obsidian-style toggle. `enabled` is a getter so the control tracks
- * live state; clicking flips it in place (deep reactivity re-runs only the
- * tracked expressions below — no list re-render).
- */
-export const Toggle = (enabled: () => boolean, onToggle: () => void): ArrowTemplate => html`<div
-    class="${() => `checkbox-container${enabled() ? " is-enabled" : ""}`}"
-    @click="${onToggle}"
-  >
-    <input type="checkbox" tabindex="0" .checked="${() => enabled()}" />
-  </div>`;
-
 const generalTab = (): ArrowTemplate => html`
   <div class="setting-item setting-item-heading">
     <div class="setting-item-info">
@@ -87,52 +77,38 @@ const generalTab = (): ArrowTemplate => html`
     </div>
   </div>
 
-  <div class="setting-item">
-    <div class="setting-item-info">
-      <div class="setting-item-name">Developer sandbox mode</div>
-      <div class="setting-item-description">Run isolated component rendering routines.</div>
-    </div>
-    <div class="setting-item-control">
-      ${Toggle(
-				() => state.developerMode,
-				() => {
-					state.developerMode = !state.developerMode;
-				}
-			)}
-    </div>
-  </div>
+  ${ItemRow({
+		name: "Developer sandbox mode",
+		description: "Run isolated component rendering routines.",
+		control: Toggle(
+			() => state.developerMode,
+			() => {
+				state.developerMode = !state.developerMode;
+			}
+		),
+	})}
 
   ${() =>
 		state.features.map((feature) =>
-			html`
-        <div class="setting-item">
-          <div class="setting-item-info">
-            <div class="setting-item-name">${feature.name}</div>
-            <div class="setting-item-description">${feature.description}</div>
-          </div>
-          <div class="setting-item-control">
-            ${Toggle(
-							() => feature.enabled,
-							() => {
-								feature.enabled = !feature.enabled;
-							}
-						)}
-          </div>
-        </div>
-      `.key(feature.id)
+			ItemRow({
+				name: feature.name,
+				description: feature.description,
+				control: Toggle(
+					() => feature.enabled,
+					() => {
+						feature.enabled = !feature.enabled;
+					}
+				),
+			}).key(feature.id)
 		)}
 
-  <div class="setting-item">
-    <div class="setting-item-info">
-      <div class="setting-item-name">Sandbox state</div>
-    </div>
-    <div class="setting-item-control">
-      <span
-        style="${() =>
-					`color: ${state.developerMode ? "var(--text-accent)" : "var(--text-error)"}; font-weight: var(--font-semibold);`}"
-      >${() => (state.developerMode ? "ONLINE" : "OFFLINE")}</span>
-    </div>
-  </div>
+  ${ItemRow({
+		name: "Sandbox state",
+		control: html`<span
+      style="${() =>
+				`color: ${state.developerMode ? "var(--text-accent)" : "var(--text-error)"}; font-weight: var(--font-semibold);`}"
+    >${() => (state.developerMode ? "ONLINE" : "OFFLINE")}</span>`,
+	})}
 
   ${boundary(statusCard())}
 `;
@@ -144,65 +120,41 @@ const advancedTab = (): ArrowTemplate => html`
     </div>
   </div>
 
-  <div class="setting-item">
-    <div class="setting-item-info">
-      <div class="setting-item-name">Rebuild index</div>
-      <div class="setting-item-description">
-        ${() =>
-					state.developerMode
-						? "Available while developer mode is on."
-						: "Enable developer mode to rebuild."}
-      </div>
-    </div>
-    <div class="setting-item-control">
-      <button
-        class="mod-cta"
-        disabled="${() => !state.developerMode}"
-        @click="${rebuildIndex}"
-      >Rebuild</button>
-    </div>
-  </div>
+  ${ItemRow({
+		name: "Rebuild index",
+		description: () =>
+			state.developerMode
+				? "Available while developer mode is on."
+				: "Enable developer mode to rebuild.",
+		control: html`<button
+      class="mod-cta"
+      disabled="${() => !state.developerMode}"
+      @click="${rebuildIndex}"
+    >Rebuild</button>`,
+	})}
 
-  <div class="setting-item">
-    <div class="setting-item-info">
-      <div class="setting-item-name">Last action</div>
-      <div class="setting-item-description" style="font-family: var(--font-monospace);">
-        ${() => state.lastAction}
-      </div>
-    </div>
-  </div>
+  ${ItemRow({
+		name: "Last action",
+		description: html`<span style="font-family: var(--font-monospace);">${() => state.lastAction}</span>`,
+	})}
 `;
 
 /** Async component: resolves to a setting row; shows a fallback while pending. */
 const statusCard = component(
 	async () => {
 		const status = await loadStatus();
-		return html`
-      <div class="setting-item">
-        <div class="setting-item-info">
-          <div class="setting-item-name">Connection</div>
-          <div class="setting-item-description">${status.detail}</div>
-        </div>
-        <div class="setting-item-control">
-          <span style="color: var(--text-success); font-weight: var(--font-semibold);">
-            ${status.label}
-          </span>
-        </div>
-      </div>
-    `;
+		return ItemRow({
+			name: "Connection",
+			description: status.detail,
+			control: html`<span style="color: var(--text-success); font-weight: var(--font-semibold);">${status.label}</span>`,
+		});
 	},
 	{
-		fallback: html`
-      <div class="setting-item">
-        <div class="setting-item-info">
-          <div class="setting-item-name">Connection</div>
-          <div class="setting-item-description">Checking connection…</div>
-        </div>
-        <div class="setting-item-control">
-          <span style="color: var(--text-muted);">…</span>
-        </div>
-      </div>
-    `,
+		fallback: ItemRow({
+			name: "Connection",
+			description: "Checking connection…",
+			control: html`<span style="color: var(--text-muted);">…</span>`,
+		}),
 	}
 );
 

@@ -26,7 +26,7 @@ const toggleState = reactive({ on: true });
 export const classGroups: ClassGroup[] = [
 	{
 		label: "Settings",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Settings",
+		docs: "https://docs.obsidian.md/Plugins/User+interface/Settings",
 		entries: [
 			{
 				className: ".setting-item",
@@ -156,7 +156,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Navigation & tabs",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Tab",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Tabs",
 		entries: [
 			{
 				className: ".vertical-tab-nav-item (.is-active)",
@@ -272,7 +272,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Menus",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Menu",
+		docs: "https://docs.obsidian.md/Plugins/User+interface/Context+menus",
 		entries: [
 			{
 				className: ".menu",
@@ -312,7 +312,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Callout",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Callouts",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Editor/Callout",
 		entries: [
 			{
 				className: '.callout[data-callout="info"]',
@@ -360,7 +360,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "File tree & lists",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/File+explorer",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Plugins/File+explorer",
 		entries: [
 			{
 				className: ".nav-file-title (.is-active)",
@@ -425,7 +425,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Tags & badges",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Tokens/Colors",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Editor/Tag",
 		entries: [
 			{
 				className: ".tag",
@@ -445,7 +445,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Tooltips",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Tooltip",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Components/Popover",
 		entries: [
 			{
 				className: ".tooltip",
@@ -482,7 +482,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Status bar",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/App/Status+bar",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Window/Status+bar",
 		entries: [
 			{
 				className: ".status-bar",
@@ -499,7 +499,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Status modifiers",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/Tokens/Colors",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Foundations/Colors",
 		entries: [
 			{
 				className: ".mod-muted (text)",
@@ -520,7 +520,7 @@ export const classGroups: ClassGroup[] = [
 	},
 	{
 		label: "Workspace chrome",
-		docs: "https://docs.obsidian.md/Reference/CSS+variables/App/Workspace",
+		docs: "https://docs.obsidian.md/Reference/CSS+variables/Window/Workspace",
 		entries: [
 			{
 				className: ".view-header / .view-header-title",
