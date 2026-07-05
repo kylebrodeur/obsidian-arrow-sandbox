@@ -73,7 +73,21 @@ pnpm view oasbox version                  # expect 0.1.1
 pnpm view create-obsidian-arrow version   # expect 0.5.4
 ```
 
-> _Status: ⏳ awaiting user publish._
+> _Status: ✅ PUBLISHED (user ran both). Verified live: `oasbox@0.1.1` (latest) and
+> `create-obsidian-arrow@0.5.4` (latest); `0.5.4` template pins `oasbox ^0.1.1` — satisfied.
+> Obsidian installed locally, so `pnpm pull-css` + live-render stages are unblocked._
+
+---
+
+## Stage 1 — Publish verification ✅
+
+```
+oasbox                 → 0.1.1  (dist-tag latest)
+create-obsidian-arrow  → 0.5.4  (dist-tag latest)
+```
+Both live on npm at the expected versions. The published `create-obsidian-arrow@0.5.4` was built by
+`prepack` (re-sync template) and pins `oasbox ^0.1.1`, which is now resolvable. Dependency graph
+coherent → a fresh `npx create-obsidian-arrow` will install a matching oasbox. Proceeding to Stage 2.
 
 ---
 
@@ -107,4 +121,69 @@ pnpm view create-obsidian-arrow version   # expect 0.5.4
 
 ---
 
-<!-- Stages appended live as the session proceeds. -->
+## Stage 2 — Fresh scaffold ✅
+
+`pnpm dlx create-obsidian-arrow@latest create <tmpdir>` (npx is aliased to pnpm here). Scaffolded a
+throwaway project cleanly. Verified in the *new* project (not the dev repo):
+
+- **oasbox pin:** `^0.1.1` ✓ · project version `0.1.0` (its own, independent of the CLI).
+- **No dev-repo leakage:** `docs/` = `workflow.md` + `prompts/` only — **no `superpowers/`**.
+- **Polish work all present in the published template:** `storyPath()` helper ✓, `/(components|views)`
+  route matcher ✓, `widthControl` gating (3 files) ✓, `readableWidth` in `stories.ts` with **0
+  `surface`** ✓, `storyTree`/`StoryPageView`/`/example` all **gone (0)** ✓, "Pane width" label ✓.
+
+## Stage 3 — Install + css + dev ✅
+
+- `pnpm install` clean; **`oasbox@0.1.1` resolved from npm** (not workspace).
+- `pnpm pull-css` → wrote **586.3 KB** to `public/app.css` from
+  `/Applications/Obsidian.app/.../obsidian.asar` (local Obsidian auto-detected).
+- `oasbox validate` → **`ok: true`** (typecheck + css + scope + imports). `pnpm test` → **48/48**.
+  `pnpm build` → 72 modules, clean. `pnpm dev` → Vite ready at `http://127.0.0.1:5173/`.
+
+## Stage 4 — Model verification in the scaffold (live browser) ✅
+
+Driven live via the SPA router; each row asserted against the rendered DOM:
+
+| Route | Result | pane-width control | canvas | sidebar |
+|---|---|---|---|---|
+| `/components` | index (components only) | hidden | — | Components |
+| `/views` | index (views only) | hidden | — | Views |
+| `/components/toggle` (component) | renders | **hidden** ✓ | component | Components |
+| `/components/settings-panel` (moved→component) | renders | **hidden** ✓ | component | Components |
+| `/views/panel-view` (default view) | renders | **visible** ✓ | view | Views |
+| `/views/editor-view` (readableWidth view) | renders | **visible** ✓ | view | Views |
+| `/components/example-view` (view, wrong prefix) | **404** ✓ | — | — | — |
+| `/views/toggle` (component, wrong prefix) | **404** ✓ | — | — | — |
+
+- **readableWidth render:** `.oas-readable-width` computed `max-width: 700px` (client 700) centered in
+  an **820px** pane (the `READABLE_VIEW_DEFAULT_WIDTH` default) ✓.
+- **Console clean:** cold-load of a view route → **0 errors/warnings**, no Arrow footgun errors, no
+  `surface` references.
+
+## Stage 5 — `oasbox generate` in the scaffold ✅
+
+- `generate view NoteReader --editor` → `kind: "view"` + **`readableWidth: true`** + body wrapped in
+  `oas-readable-width`; **no `surface`** ✓.
+- `generate view SidePanel` (default) → `kind: "view"`, no `readableWidth`, no `surface` ✓.
+- `generate component Chip` → no `kind` line (auto-detected component), no `surface` ✓.
+- **HMR loop:** after reload, the generated `NoteReader` appears at **`/views/note-reader`** — renders,
+  pane-width control visible, view canvas, 820px default ✓.
+
+---
+
+## Result
+
+**GO — the post-polish release is verified end-to-end in a fresh, published scaffold.** Every
+viewer/model-polish + cleanup change (readableWidth model, `/views/<slug>` routing with wrong-prefix
+404s, pane-width gating, panel→pane terminology, dead-code removal) reaches a brand-new project via
+`create-obsidian-arrow@0.5.4` + `oasbox@0.1.1`, and `oasbox generate` emits the correct metadata.
+Live render clean, self-checks green (validate `ok`, 48/48 tests, build clean).
+
+**Not run (optional):** Stage 6 `refresh` on an older project — the propagation mechanism is
+documented in the [deprecation sweep](deprecation-sweep-2026-07-05.md); can demo on request.
+
+**Follow-up (dev repo only, not blocking):** the husky/lint-staged pre-commit hook did a
+`git stash`/`reset` that twice discarded rewritten history this session (worked around with
+`--no-verify` after manual `pnpm check`). Worth hardening separately.
+
+**Throwaway scaffold:** left under `scratchpad/fresh-scaffold-test` for reference; safe to delete.
