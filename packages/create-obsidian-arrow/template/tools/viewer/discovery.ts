@@ -1,5 +1,5 @@
 import type { ArrowExpression } from "@arrow-js/core";
-import { buildStoryTree, storyMetaFromGlobKey, titleFromSlug } from "./derive";
+import { storyMetaFromGlobKey, titleFromSlug } from "./derive";
 import type { StoryDef, StoryVariant } from "./stories";
 import { normalizeVariants, validateStoryDef } from "./stories";
 
@@ -64,8 +64,6 @@ for (const [globKey, mod] of Object.entries(modules)) {
 }
 
 stories.sort((a, b) => a.title.localeCompare(b.title));
-
-export const storyTree = buildStoryTree(stories);
 
 export function findStory(slug: string): DiscoveredStory | undefined {
 	return stories.find((story) => story.slug === slug);
