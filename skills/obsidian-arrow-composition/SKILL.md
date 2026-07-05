@@ -129,7 +129,7 @@ Rules:
 - A primitive at Layer N never imports a peer at Layer N (no sideways imports)
 - A view-specific component at any layer stays inside its view folder
 - If a pattern appears in only one place, it is NOT a primitive — leave it in place
-- If a pattern appears in 2+ places, it is a candidate — propose extracting it
+- If a pattern appears in 2+ places with identical template structure, it is a candidate — propose extracting it
 
 For each proposed primitive, specify the exact interface (TypeScript):
 
@@ -152,9 +152,9 @@ Proposed: src/views/
     ChatView.ts          ← view (kind: "view")
     ChatView.css
     state.ts
-    Composer.ts          ← view-specific, no reuse elsewhere
+    Composer.ts          ← view-specific (belongs to this view)
     Composer.css
-    ToolCard.ts          ← view-specific, no reuse elsewhere
+    ToolCard.ts          ← view-specific (belongs to this view)
     ToolCard.css
     ...
 
@@ -193,9 +193,9 @@ After showing the proposed trees, ask the specific questions needed to confirm o
 
 **Standard questions to work through:**
 
-1. **View vs component boundary:** "I've put `Composer` inside `ChatView/` because it's only used there. Does it belong in `src/components/` for reuse elsewhere?"
+1. **View vs component boundary:** "I've put `Composer` inside `ChatView/` because it's only used there. Is it view-specific by nature, or does it belong in `src/components/` as a shared component?"
 
-2. **Primitive scope:** "I've proposed extracting `ItemList` as a shared primitive. Does the list-of-clickable-rows pattern actually recur in enough places to justify this, or should some of these stay hand-rolled?"
+2. **Primitive scope:** "I've proposed extracting `ItemList` as a shared primitive. Does the list-of-clickable-rows pattern actually recur with identical structure, or should some of these stay hand-rolled?"
 
 3. **Layer assignment:** "I've put `FilterableList` at Layer 2 (depends on `PopoverInput` + `ItemList` but not on `Popover`). Does that feel right, or should FilterableList compose Popover instead?"
 
@@ -217,7 +217,7 @@ Before finalizing, explicitly check:
 
 **Shared CSS:** Is there a `src/components/primitives.css` (or similar) for genuinely cross-component chrome? Is it imported directly (not via a barrel) so orphaned-CSS lint catches it if it loses its importer?
 
-**Primitive adoption:** For each proposed primitive, confirm it has at least 2 real consumers ready to adopt it now — not anticipated future consumers.
+**Primitive adoption:** For each proposed primitive, confirm it has at least 2 real consumers with identical template structure ready to adopt it now — not anticipated future consumers.
 
 **Barrel exports:** Is there a `shared/index.ts` barrel? If yes, recommend dissolving it and using direct imports (barrels hide unused exports from the `check:imports` lint).
 

@@ -111,7 +111,7 @@ fix. The real fix is doing the survey before designing anything.
 
 ## Common Obsidian layout classes
 
-- `.workspace-leaf` > `.workspace-leaf-content` — a view pane.
+- `.workspace-leaf` > `.workspace-leaf-content` — the pane/tab container that holds a View (`WorkspaceLeaf`).
 - `.view-header` / `.view-content` — pane header + body.
 - `.setting-item` (+ `.setting-item-info` / `.setting-item-name` /
   `.setting-item-description` / `.setting-item-control`) — settings rows.

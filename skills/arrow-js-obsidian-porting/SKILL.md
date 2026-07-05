@@ -161,7 +161,7 @@ cross-view bleed. The ancestor class (`.vault-mind-chat-view`) must be applied t
 the view's root element in the plugin's `ItemView.onOpen()` or equivalent.
 
 Disable `viewSubScope` if your views don't need that isolation (e.g., a settings
-panel that mounts as a modal rather than a leaf).
+view that mounts as a modal rather than a leaf).
 
 ### When to run
 

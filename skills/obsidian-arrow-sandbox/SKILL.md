@@ -74,7 +74,7 @@ oasbox generate component Parent/Child   # view-scoped sub-component
 
 # Scaffold a new view (creates src/views/MyView/ with .ts + .css)
 oasbox generate view MyView              # or: pnpm create:view MyView
-oasbox generate view NoteView --editor   # editor surface (readable line width)
+oasbox generate view NoteView --editor   # readable line width (readableWidth: true)
 ```
 
 > **`oasbox` (CLI) vs `oasbox-*` (CSS classes) — not the same thing.**
@@ -102,7 +102,7 @@ pnpm check:imports  # import boundary — tools/ must not import from src/compon
 - `check:scope` → `missing ancestor: .my-shell used in Foo.css but not found in src/**/*.ts` — CSS uses a class as an ancestor selector but no template applies it. Fix: add the class to the root element in the component template.
 - `check:imports` → `tools/viewer/Foo.ts imports src/components/Bar` — tool code must not depend on component code. Fix: move shared logic to a utility or reverse the dependency direction.
 
-## Two-panel viewer layout
+## Two-pane viewer layout
 
 The viewer renders differently based on story kind (auto-detected from path):
 

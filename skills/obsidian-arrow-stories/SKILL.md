@@ -1,6 +1,6 @@
 ---
 name: obsidian-arrow-stories
-description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, kind, surface, decorator, per-variant notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
+description: Use when creating, updating, testing, or viewing components and stories in obsidian-arrow-sandbox. Covers the full authoring workflow — building Arrow components with Obsidian classes and oas-* utilities, creating *.stories.ts files in stories/views/ or stories/components/ (not src/), the complete defineStories API (variants, children, status, kind, readableWidth, decorator, per-variant notes), viewing the story viewer at /components, keeping code DRY through sub-component extraction, and knowing when to reach for utilities vs. Obsidian's own classes.
 ---
 
 # Component & Story Authoring
@@ -98,27 +98,25 @@ The `kind` field (`"view"` | `"component"`) is auto-detected from the path —
 `stories/views/` → `"view"`, `stories/components/` → `"component"`. Set it
 explicitly when the auto-detection doesn't match the intent.
 
-### Panel vs. editor views — the `surface` field
+### Readable line width — the `readableWidth` field
 
-`kind` decides the viewer *layout*; `surface` decides which Obsidian surface a
-view replicates — they're independent axes. A view is one of:
+Views are full-bleed by default. Set `readableWidth: true` when the view
+should render at readable line length — note/document/reader views where
+long-form text should cap at `--file-line-width` (700px) and center.
 
-- **`surface: "panel"`** (default) — full-bleed. Chat panels, sidebars, dashboards,
-  settings. Content spans the whole pane.
-- **`surface: "editor"`** — readable line width, like Obsidian's markdown editor.
-  Note/document/reader views where long-form text should cap at
-  `--file-line-width` (700px) and center.
+`readableWidth` is **not** a kind or surface; it is an independent display hint
+that only applies to `kind: "view"` stories. It tells the sandbox to open the
+pane wider (~820px) so the centering is visible; the width itself comes from the
+component's `oas-readable-width` wrapper, not from this flag.
 
-You do **not** hand-write the width chrome. Scaffold an editor view with
+You do **not** hand-write the width chrome. Scaffold a readable-width view with
 `oasbox generate view NoteView --editor` (or `pnpm create:view NoteView --editor` —
 the script delegates to oasbox) — it wraps the view body in the portable
 `oas-readable-width` utility (from `src/utilities.css`) and sets
-`surface: "editor"` in the story. Because the wrapper lives in the component and
+`readableWidth: true` in the story. Because the wrapper lives in the component and
 `utilities.css` ports with it, the sandbox and the plugin render the same width —
-no parity gap. The `surface: "editor"` flag only tells the sandbox to open the
-pane wider (~820px) so the centering is visible; it applies no styling of its
-own. To make an existing view editor-style, wrap its content in
-`<div class="oas-readable-width">…</div>` and add `surface: "editor"`.
+no parity gap. To make an existing view readable-width, wrap its content in
+`<div class="oas-readable-width">…</div>` and add `readableWidth: true`.
 
 ```ts
 import { defineStories } from "../../tools/viewer/stories";
@@ -162,13 +160,12 @@ defineStories({
      *  Set explicitly to override auto-detection. */
     kind?: "view" | "component";
 
-    /** Which Obsidian surface a view replicates (orthogonal to `kind`):
-     *  "panel" (default) = full-bleed custom view (workspace leaf);
-     *  "editor" = readable line width (note/document style).
-     *  The sandbox widens the pane so the centering is visible; the width
-     *  itself comes from the component's `oas-readable-width` wrapper, so it
-     *  ports 1:1. Scaffold with `oasbox generate view <Name> --editor`. */
-    surface?: "panel" | "editor";
+    /** Views only. `true` = readable line length (Obsidian's setting — long-form
+     *  text capped at `--file-line-width` and centered). NOT a kind or surface.
+     *  The sandbox widens the pane so the centering is visible; the width itself
+     *  comes from the component's `oas-readable-width` wrapper, so it ports 1:1.
+     *  Scaffold with `oasbox generate view <Name> --editor` (`--editor` sets this). */
+    readableWidth?: boolean;
 
     /** Wraps each rendered variant in ancestor context — use when the component
      *  requires a parent class to render correctly (e.g. a shell class that
