@@ -5,6 +5,15 @@ target naming. Companion to the [diagrams reference](reference-diagrams.md) and
 [walkthrough](walkthrough-2026-07-04.md).
 
 > **Legend:** ✅ keep as-is · ✏️ rename/re-language · 🔶 behavior change (polish session). Obsidian API terms recalled from the API model — verify against the official docs before baking into code.
+>
+> **STATUS: MODEL LOCKED (2026-07-04).** These vocabulary/structure decisions are agreed. Implementation (the ✏️/🔶 items) is scheduled for the viewer/model-polish session.
+
+## Two senses of "shared" (no overlap)
+- **Shared by *import* → Component.** One implementation composed into many Views/components; change once, all consumers update.
+- **Shared by *copy* → Template / Example.** A starting-point pattern you duplicate and then own — `ExampleView`, the shell demos (Panel / Editor / Structural-Card), and what `oasbox generate` emits. Editing the template does NOT change existing copies.
+
+They're different axes: Components are the *import*-reuse mechanism; templates/examples are the *copy-to-start* mechanism. A View is neither — it's leaf-mounted and self-contained.
+
 
 ---
 
