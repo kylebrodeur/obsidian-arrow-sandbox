@@ -110,3 +110,44 @@ cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/create-
 - **PUBLISHED ✓ (2026-07-04)** — verified live on npm: `oasbox@0.1.0` (latest) and `create-obsidian-arrow@0.5.2`. The user ran the publishes (they always own `npm publish` + auth).
 *(captured live)*
 
+
+---
+
+## Stage 2 — Scaffolding a new project
+
+### Scaffold flow
+```mermaid
+flowchart TB
+  A["pnpm dlx / npx create-obsidian-arrow create <dir>"] --> B["fetch published package from npm"]
+  B --> C["copy bundled template/ → <dir>"]
+  C --> D["restore _gitignore → .gitignore"]
+  D --> E["package.json name = <dir> basename"]
+  E --> F["git init"]
+  F --> G["print PM-neutral next steps"]
+  G --> H["standalone project: oasbox devDep + biome + husky + docs"]
+```
+
+### Decisions
+- **Ephemeral, from the registry:** no install of the scaffolder; always the current template. `pnpm dlx create-obsidian-arrow@0.5.2` is the truest end-to-end test — it pulls exactly what consumers get.
+- **Template is a complete standalone project:** Phase 2's reassembly means the copy already carries `biome.json`, `.gitignore` (as `_gitignore`), PM-neutral husky, docs, and a `package.json` pinning `oasbox ^0.1.0`. `create` only personalizes name + `git init`s.
+- **`app.css` never ships:** proprietary Obsidian CSS is excluded; the user runs `pull-css` locally.
+
+### Verified (live scaffold → /Users/kylebrodeur/workspace/oas-stage2-demo)
+Fetched `create-obsidian-arrow@0.5.2` from npm → standalone project (18 top-level entries):
+```
+oas-stage2-demo/
+├─ src/{main.ts, utilities.css, components/, views/, data/}
+├─ tools/{viewer/, router/, sandbox/}      viewer+router+sandbox chrome
+├─ stories/{components/, views/}
+├─ test/ (6 suites)   scripts/ (checks, pull-css, port-css, install-skills, component-hash)
+├─ index.html  vite.config.ts  tsconfig.json  biome.json  .gitignore
+├─ .husky/pre-commit  (PM-neutral: ./node_modules/.bin/lint-staged + tsc)
+├─ README.md  AGENTS.md  CLAUDE.md  docs/{workflow.md, prompts/}
+├─ LICENSE  porting.config.example.json
+└─ package.json  (name: oas-stage2-demo · private · oasbox ^0.1.0 devDep · no create:sync)
+```
+- name personalized ✓ · oasbox `^0.1.0` pinned ✓ · flat `lint-staged` glob ✓ · git initialized ✓
+- `public/app.css` absent ✓ (correct)
+
+### Q&A / feedback
+*(captured live)*
