@@ -61,7 +61,7 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 				</div>
 			</div>
 
-			<div class="oas-shell-view-body">
+			<div class="oas-shell-view-body oas-px-3 oas-py-2">
 				${
 					items.length === 0
 						? EmptyState({

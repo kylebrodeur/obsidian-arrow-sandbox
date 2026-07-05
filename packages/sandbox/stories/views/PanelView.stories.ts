@@ -10,7 +10,7 @@ export default defineStories({
 	componentPath: "src/utilities.css",
 	variants: {
 		default: () => html`
-			<div class="oas-shell-view" style="height: 320px; border: 1px dashed var(--background-modifier-border);">
+			<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
 				<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
 					View header (breadcrumbs, actions)
 				</div>
@@ -28,7 +28,7 @@ export default defineStories({
 			</div>
 		`,
 		body_only: () => html`
-			<div class="oas-shell-view" style="height: 320px; border: 1px dashed var(--background-modifier-border);">
+			<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
 				<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
 					<p>View with body only — no header or footer.</p>
 				</div>
@@ -36,7 +36,7 @@ export default defineStories({
 		`,
 		expanding_footer: {
 			render: () => html`
-				<div class="oas-shell-view" style="height: 320px; border: 1px dashed var(--background-modifier-border);">
+				<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
 					<div class="oas-shell-view-header oas-flex oas-items-center" style="padding: 0 var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
 						Header — pinned top at min-height (${"40px"})
 					</div>

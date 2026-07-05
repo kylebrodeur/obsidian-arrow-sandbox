@@ -196,6 +196,17 @@ toggles (Developer sandbox mode, Live queue, Semantic search, Anonymous telemetr
 setting-items with correct on/off states. ✓
 ![SettingsPanel](screenshots/settings-panel.png)
 
+> **@claude → RESOLVED (Stage 9).** The visual error was a dead `.oas-settings` class (referenced
+> but defined nowhere) → the panel collapsed to ~151px and shrink-centered, hiding the tab rail.
+> Defined `.oas-settings` as the Obsidian settings-modal tab-pane layout (left `.vertical-tab-header`
+> rail + flexible `.vertical-tab-content`, fills width+height). It now renders full-width and centered
+> in the canvas — the "center + fill" the note asked for — **without** building modal chrome or
+> reclassifying. Kept as a **component** (it's embedded settings UI, composed into a View/modal), not a
+> View — Obsidian settings are a *modal*, not a leaf, so `kind:"view"` would misrepresent it; the
+> component canvas already centers+fills it. Its parts are **not settings-unique**: `Toggle` is the one
+> extracted reusable primitive (own story); the rest are Obsidian's own generic classes
+> (`.setting-item`, `.vertical-tab-*`) — no further extraction warranted.
+
 **ComponentShell** — `Structural / Card` · variants default/with_badge. Card with heading,
 description, and a "Primary action" CTA. ✓
 ![ComponentShell](screenshots/component-shell.png)
@@ -206,13 +217,29 @@ description, and a "Primary action" CTA. ✓
 expanding_footer. Header + scrollable body (keyed items) + pinned footer. ✓
 ![PanelView](screenshots/panel-view.png)
 
+> **@claude → RESOLVED (Stage 9).** Footer floated mid-canvas because the story hardcoded
+> `height: 320px` on `oas-shell-view`, so the shell was shorter than the 735px canvas. Changed to
+> `min-height: 320px` (per "no fixed heights; min-heights OK") → the shell now fills the canvas via
+> `height:100%`, footer pins to the true bottom, body scrolls. The `oas-shell-view` primitive itself was
+> already correct — this was a story artifact. Applies to every view (see Stage 9).
+
 **EditorView** — `Views / Readable-Width View` · 820px pane · variants default/body_only. Prose body
 capped at `--file-line-width` (700px) centered; full-bleed header/footer. ✓
 ![EditorView](screenshots/editor-view.png)
 
+> **@claude → RESOLVED (Stage 9).** Same fixed-height cause as PanelView; `height: 420px` →
+> `min-height: 420px`. Footer now pins to the bottom of the (now full-height) container.
+
 **ExampleView** — `Example / ExampleView` (copy-to-start reference shell) · variants with_items/empty.
 Header (+ "New item" CTA) and a keyed list of items with row actions. ✓
 ![ExampleView](screenshots/example-view.png)
+
+> **@claude → RESOLVED (Stage 9).** ExampleView had no fixed height, so its footer already pins to the
+> bottom (verified: footer bottom = canvas bottom); the earlier "cut off" was the pre-fix short window.
+> The real issue was **padding**: its body rows sat flush to the frame (header/footer were padded, body
+> wasn't). Added `oas-px-3 oas-py-2` to the body — rows now have a 12px gutter, consistent with
+> PanelView. (Left the *canvas* edge-to-edge: an Obsidian `ItemView`'s `contentEl` has no built-in
+> padding — panels supply their own, which is what we did.)
 
 **DiffViewer** — `Editor / DiffViewer` · variants markdown/code. CodeMirror 6 MergeView side-by-side
 diff (notes-draft.md ↔ notes-revised.md) with red/green change gutters + Accept/Reject actions;
@@ -284,6 +311,33 @@ expression.)_
 
 ---
 
+## Stage 9 — View-shell fixes from the visual review (@claude notes) ✅
+
+Four notes on the screenshots above, all resolved. Common thread: the `oas-shell-view` primitive was
+correct; the problems were **story artifacts** (fixed heights, missing body padding) and one **dead
+CSS class**.
+
+- **Footers floated mid-canvas (PanelView, EditorView):** the stories hardcoded `height: 320px/420px`
+  on `oas-shell-view`, so it was shorter than the ~735px canvas. Per the directive "no fixed heights;
+  min-heights OK", changed to `min-height:` — the shell now fills via `height:100%` and footers pin to
+  the true bottom. Verified live: shell height = canvas height, footer bottom = canvas bottom, body
+  scrolls. (ExampleView/DiffViewer never had fixed heights — already correct.)
+- **ExampleView rows touched the frame:** its body had no padding while header/footer did. Added
+  `oas-px-3 oas-py-2` to the body (12px gutter, matches PanelView). Left the canvas edge-to-edge — an
+  Obsidian `ItemView` `contentEl` has no built-in padding; panels supply their own.
+- **SettingsPanel collapsed to ~151px:** `.oas-settings` was referenced but **defined nowhere** (dead
+  class). Defined it as the settings-modal tab-pane layout (left `.vertical-tab-header` rail + flexible
+  `.vertical-tab-content`, fills width+height). Now renders full-width with the tab rail visible and
+  setting rows laid out — the Obsidian settings-modal look. Kept as a **component** (embedded settings
+  UI; Obsidian settings are a modal, not a leaf, so `kind:"view"` would misrepresent it). Its parts
+  aren't settings-unique: `Toggle` is the one reusable primitive (own story); the rest are Obsidian's
+  generic `.setting-item` / `.vertical-tab-*` classes — no further extraction.
+
+Screenshots above (settings-panel, panel-view, example-view, editor-view) are re-captured post-fix.
+`check` green (50 tests + css/scope/imports), console clean, template synced.
+
+---
+
 ## Result
 
 **GO — the post-polish release is verified end-to-end in a fresh, published scaffold.** Every
@@ -293,11 +347,12 @@ viewer/model-polish + cleanup change (readableWidth model, `/views/<slug>` routi
 Live render clean, self-checks green (validate `ok`, 50 tests, build clean). The Stage 6–8 follow-ups
 (`fill`, readableWidth-fills, story controls) are additionally verified live in the dev-repo sandbox.
 
-**⚠️ New unreleased changes (Stages 6–8):** `fill` + readableWidth-fills + the story-controls polish
-touch `oasbox` (`generate --fill`) and the scaffold template. Before they reach new/refreshed projects
-they need another release: **bump `oasbox` (minor — new `--fill` flag) and `create-obsidian-arrow`
-(patch — template), then republish** (oasbox first). The currently-published `0.1.1`/`0.5.4` predate
-all of Stages 6–8.
+**⚠️ New unreleased changes (Stages 6–9):** `fill` + readableWidth-fills + story-controls polish +
+the Stage 9 view-shell fixes (`.oas-settings`, `min-height` stories, ExampleView body padding) touch
+`oasbox` (`generate --fill`) and the scaffold template. Before they reach new/refreshed projects they
+need another release: **bump `oasbox` (minor — new `--fill` flag) and `create-obsidian-arrow` (patch —
+template), then republish** (oasbox first). The currently-published `0.1.1`/`0.5.4` predate all of
+Stages 6–9.
 
 **Not run (optional):** `refresh` on an older project — the propagation mechanism is documented in the
 [deprecation sweep](deprecation-sweep-2026-07-05.md); can demo on request.

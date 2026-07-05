@@ -11,7 +11,7 @@ export default defineStories({
 	componentPath: "src/utilities.css",
 	variants: {
 		default: () => html`
-			<div class="oas-shell-view" style="height: 420px; border: 1px dashed var(--background-modifier-border);">
+			<div class="oas-shell-view" style="min-height: 420px; border: 1px dashed var(--background-modifier-border);">
 				<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
 					Editor header (title, actions) — spans the full pane
 				</div>
@@ -39,7 +39,7 @@ export default defineStories({
 			</div>
 		`,
 		body_only: () => html`
-			<div class="oas-shell-view" style="height: 420px; border: 1px dashed var(--background-modifier-border);">
+			<div class="oas-shell-view" style="min-height: 420px; border: 1px dashed var(--background-modifier-border);">
 				<div class="oas-shell-view-body">
 					<div class="oas-readable-width">
 						<h1>Reader view</h1>
