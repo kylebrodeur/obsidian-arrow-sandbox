@@ -1,5 +1,7 @@
 # Reference — Diagrams & Concepts
 
+
+> See also: **[system-model.md](system-model.md)** — the what-we-have → what-we-are-going-for vocabulary map.
 Consolidated diagrams and concept notes from the 2026-07-04 walkthrough. A visual
 companion to the [spec](specs/2026-07-04-cli-monorepo-and-oasbox-design.md),
 [plan](plans/2026-07-04-cli-monorepo-and-oasbox.md), and
