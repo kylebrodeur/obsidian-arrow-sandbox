@@ -151,3 +151,26 @@ oas-stage2-demo/
 
 ### Q&A / feedback
 *(captured live)*
+
+---
+
+## Stage 3 — Bring the scaffold to life (`~/workspace/oas-stage2-demo`)
+
+Steps run in order; each result logged. Any breakage → **Findings & gaps** (bottom).
+
+### Step 3.1 — install
+- `pnpm install` → resolved published **oasbox@0.1.0** + arrow/codemirror/vite/biome; husky `prepare` ran; postinstall skills step printed guidance (no hang). ✓
+- `node_modules/.bin/oasbox` wired; `pnpm oasbox` prints usage. ✓
+
+### Step 3.2 — pull-css
+- `pnpm run pull-css` → wrote **586.3KB** `public/app.css` from `/Applications/Obsidian.app/.../obsidian.asar`. ✓
+
+### Step 3.3 — dev server
+- `pnpm run dev` → Vite on `http://127.0.0.1:5174/`. ✓
+
+### Step 3.4 — Chrome review (home)
+- Home renders with real Obsidian styling; **"Obsidian styling … READY"** (app.css loaded, tokens resolve); nav = Components/Views/Tokens/Classes; toolbar width presets 280–800 + theme toggle. ✓
+- (Chrome extension dropped once mid-session; reconnected via `tabs_context_mcp`.)
+
+## Findings & gaps (for a future session)
+*(none yet — appended as we hit anything broken/unwired)*
