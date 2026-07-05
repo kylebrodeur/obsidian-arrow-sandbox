@@ -70,13 +70,22 @@ flowchart TB
   C3 --> P3["primitive component"]
 ```
 
+**The distinction is by NATURE, not by usage:**
+- **View = leaf-mounted.** Owns the Obsidian integration (the `ItemView`/`MarkdownView` shell, mount, config, native styling). You *mount* it. Named by role (`ChatView`).
+- **Component = embedded.** No leaf integration; composed *into* a View (or another component). Named generically (`Toggle`, `Composer`).
+
+**We never nest Views.** The moment something is *embedded in another view*, it is — by definition — a **Component**, not a View. So "a reusable thing used by two views" is a Component, not a shared View. There is no "promote a view" step.
+
 | Concept | We have now | 🎯 Going for |
 |---|---|---|
-| Reusable unit inside a View | `kind: "component"`, `src/components/<Name>/` | ✅ keep **Component** |
-| Building-block component | (informal) | ✏️ name it a **primitive component** (leaf of the tree) |
-| Component built from others | (informal) | ✏️ name it a **composed component** |
-| View-only helper | lives in `src/views/<View>/` | ✅ keep; **promotion rule**: used by 2+ Views → move to `src/components/` |
-| Composition | components import components | ✅ keep — "components compose components down to primitives" |
+| Leaf-mounted, owns Obsidian fit | `kind: "view"`, `src/views/<Name>/` | ✅ keep **View** = a custom `ItemView` |
+| Embedded reusable UI | `kind: "component"`, `src/components/<Name>/` | ✅ keep **Component** (lives in `src/components/` because it's reusable *by nature*) |
+| Building-block | (informal) | ✏️ **primitive component** (leaf of the tree) |
+| Built from others | (informal) | ✏️ **composed component** |
+| Truly view-private helper | lives in `src/views/<View>/` | ✅ keep for locality; if it becomes shared it was a Component all along → `src/components/` (not a "rule", just "shared things go in the shared place") |
+| Composition | components import components | ✅ keep — "composed → components → primitives" |
+
+**View self-containment (the porting payoff):** a View's folder must not import another View's internals. You copy *one* View folder into a plugin as a self-contained `ItemView` with near-zero refactoring — cross-view imports would break that. Shared UI is therefore always a Component, never a cross-referenced View internal. *(Open choice: if we ever allow cross-view references instead, we trade away per-View portability — currently recommended NOT to.)*
 
 ---
 
@@ -109,7 +118,7 @@ flowchart TB
 ## Naming decisions — the summary
 
 - **Adopt Obsidian words** for the runtime/view layer in our docs, generators, and story metadata: **View** (= custom `ItemView`, mounted in a `WorkspaceLeaf`), and describe the "editor look" as **readable line length** (a `View` setting), never as a distinct kind.
-- **Keep our words** for the authoring layer: **Component**, with **primitive** vs **composed** made explicit, plus the promotion rule.
+- **Keep our words** for the authoring layer: **Component** (embedded), with **primitive** vs **composed** made explicit. Distinguish View (leaf-mounted) vs Component (embedded) by nature, not usage — no "promotion" step; Views stay self-contained (no cross-view imports) for portability.
 - **Keep the CSS layer names**: Obsidian classes → utility (`oas-*`) → component-scoped custom CSS; `oasbox-*` = sandbox chrome (never ships); **project-scoped** = port-time prefix.
 - **Story metadata target:** `kind: "view" | "component"` + `readableWidth?: boolean` (Views only). **Delete `surface`.**
 
@@ -117,5 +126,5 @@ flowchart TB
 - ✏️/🔶 `surface: "panel"|"editor"` → `readableWidth?: boolean` (Views only). [`stories.ts`, discovery, routeToPage, client wrapper, oasbox `generate view --editor`, docs/skills; shipped → republish]
 - 🔶 `/components` index filters to `kind === "component"` (stop listing Views).
 - 🔶 Component canvas fills remaining space (View canvas stays pane-width).
-- ✏️ Docs/skills adopt View/ItemView/readable-line-length language; formalize primitive vs composed component + promotion rule.
+- ✏️ Docs/skills adopt View/ItemView/readable-line-length language; define View (leaf-mounted) vs Component (embedded) by nature; formalize primitive vs composed; drop the old usage-count "promotion rule". Keep the `check:imports` boundary (no cross-view imports) — it enforces View self-containment.
 - ➕ Enhancement: resizable/collapsible sandbox chrome panels (separate from "Panel width").
