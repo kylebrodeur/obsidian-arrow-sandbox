@@ -176,7 +176,7 @@ Steps run in order; each result logged. Any breakage → **Findings & gaps** (bo
 *(none yet — appended as we hit anything broken/unwired)*
 
 ### Step 4.2 — generate component (Badge --css)
-- `oasbox generate component Badge --css` → `src/components/Badge/{Badge.ts,Badge.css}` + `stories/components/Badge.stories.ts`; imports sorted (src before tools); valid stub. ✓ (viewer render check next)
+- `oasbox generate component Badge --css` → files created (imports sorted), story auto-appeared (9→10 via Vite glob HMR, no restart), and renders live (`.badge` "TODO" in the component canvas). ✓ **Proven end-to-end.**
 
 ## Enhancements (future sessions)
 - **[chrome] Resizable/collapsible viewer chrome panels** — make the sidebar nav and the details/story-list panel independently **resizable + collapsible**, kept SEPARATE from the "Panel width" control (which stays artifact-only, since it measures what a ported view/component actually gets). Sandbox-chrome only (`tools/sandbox`, `oasbox-*`), so zero parity impact. Model: sidebar = collapse + drag-resize (auto-collapse when a details panel opens); details panel = drag-resize + manual collapse; persist widths in localStorage. A `<` collapse chevron already exists on the sidebar. Own small session. (Raised by user during Stage 4 with annotated screenshot.)
