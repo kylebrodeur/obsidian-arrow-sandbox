@@ -26,13 +26,9 @@ export interface StoryDef {
 	/** "view" = full pane frame. "component" = centered canvas with separate details panel.
 	 *  Auto-detected from stories/ path if omitted. */
 	kind?: "view" | "component";
-	/** Obsidian surface a view replicates — orthogonal to `kind`.
-	 *  "panel" (default) = full-bleed custom view (workspace leaf).
-	 *  "editor" = readable line width (note/document style): the sandbox widens
-	 *  the pane so the centering is visible. The width itself comes from the
-	 *  component wrapping its content in the portable `oas-readable-width` utility
-	 *  (scaffolded by `create:view --editor`), so it ports 1:1 into the plugin. */
-	surface?: "panel" | "editor";
+	/** Views only. `true` renders the view at readable line length (Obsidian's
+	 *  readable-line-length setting) via `oas-readable-width`. Default full-bleed. */
+	readableWidth?: boolean;
 	/** Wraps the rendered variant — use for ancestor class context.
 	 *  Example: (content) => html`<div class="my-shell">${content}</div>` */
 	decorator?: (content: ArrowExpression) => ArrowExpression;
@@ -89,9 +85,9 @@ export function validateStoryDef(def: unknown): ValidationResult {
 			return { ok: false, reason: '"kind" must be "view" or "component"' };
 		}
 	}
-	if ("surface" in def) {
-		if (def.surface !== "panel" && def.surface !== "editor") {
-			return { ok: false, reason: '"surface" must be "panel" or "editor"' };
+	if ("readableWidth" in def) {
+		if (typeof def.readableWidth !== "boolean") {
+			return { ok: false, reason: '"readableWidth" must be a boolean' };
 		}
 	}
 	if ("decorator" in def) {

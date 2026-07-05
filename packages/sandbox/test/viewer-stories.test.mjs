@@ -55,16 +55,16 @@ test("validateStoryDef rejects invalid kind", () => {
 	assert.match(r.reason, /kind/);
 });
 
-test("validateStoryDef accepts surface: panel and surface: editor", () => {
+test("validateStoryDef accepts readableWidth: true and readableWidth: false", () => {
 	const base = { variants: { default: () => {} } };
-	assert.deepEqual(validateStoryDef({ ...base, surface: "panel" }), { ok: true });
-	assert.deepEqual(validateStoryDef({ ...base, surface: "editor" }), { ok: true });
+	assert.deepEqual(validateStoryDef({ ...base, readableWidth: true }), { ok: true });
+	assert.deepEqual(validateStoryDef({ ...base, readableWidth: false }), { ok: true });
 });
 
-test("validateStoryDef rejects invalid surface", () => {
-	const r = validateStoryDef({ variants: { default: () => {} }, surface: "wide" });
+test("validateStoryDef rejects invalid readableWidth", () => {
+	const r = validateStoryDef({ variants: { default: () => {} }, readableWidth: "wide" });
 	assert.equal(r.ok, false);
-	assert.match(r.reason, /surface/);
+	assert.match(r.reason, /readableWidth/);
 });
 
 test("validateStoryDef accepts decorator function", () => {

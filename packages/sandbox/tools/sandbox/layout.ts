@@ -8,16 +8,16 @@ import { reactive } from "@arrow-js/core";
 export const MIN_WIDTH = 240;
 export const WIDTH_PRESETS = [280, 360, 480, 640, 800];
 
-/** Sensible starting pane width per view chrome. Editor (readable-line-width)
- * views need a pane wider than --file-line-width (700px) for the centering to
- * be visible; panels open at the standard side-panel width. */
-export const PANEL_DEFAULT_WIDTH = 420;
-export const EDITOR_DEFAULT_WIDTH = 820;
+/** Sensible starting pane width per view. Views without readableWidth open at
+ * the standard pane width; readableWidth views open wider so the centered
+ * column is visible (the pane must exceed --file-line-width, 700px). */
+export const VIEW_DEFAULT_WIDTH = 420;
+export const READABLE_VIEW_DEFAULT_WIDTH = 820;
 
 /** `userAdjusted` flips true the first time the tester drags the handle; after
  * that we stop applying per-page defaults so their chosen width sticks. */
 export const layoutState = reactive<{ width: number; userAdjusted: boolean }>({
-	width: PANEL_DEFAULT_WIDTH,
+	width: VIEW_DEFAULT_WIDTH,
 	userAdjusted: false,
 });
 

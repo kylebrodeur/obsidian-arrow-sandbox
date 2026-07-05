@@ -7,7 +7,7 @@ export default defineStories({
 		"Note/document view at readable line width. Full-bleed header + footer with the body content capped at --file-line-width via oas-readable-width. Copy this for any editor- or reader-style view; scaffold with `pnpm create:view <Name> --editor`.",
 	status: "live",
 	kind: "view",
-	surface: "editor",
+	readableWidth: true,
 	componentPath: "src/utilities.css",
 	variants: {
 		default: () => html`
