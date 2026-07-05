@@ -192,7 +192,7 @@ body {
 	opacity: 0.5;
 }
 
-/* Component canvas — width controlled by panel slider (story details frame is fixed). */
+/* Component canvas — fills the remaining stage width (pane-width slider applies to views only). */
 .oasbox-component-canvas {
 	position: relative;
 	flex: 0 0 auto;
@@ -414,7 +414,7 @@ body {
 }
 
 /* kind: "view" canvas — fills remaining stage width at full height. */
-/* View canvas — width controlled by panel slider, full height. */
+/* View canvas — width controlled by the pane-width slider, full height. */
 .oasbox-view-canvas {
 	position: relative;
 	flex: 0 0 auto;
