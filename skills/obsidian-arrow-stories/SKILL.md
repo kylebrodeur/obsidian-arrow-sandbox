@@ -382,8 +382,10 @@ Two live stories ship with the scaffold as starting points:
 
 - **Shells / View Shell** (`stories/components/ViewShell.stories.ts`) — shows the
   standard view structure: `oas-shell-view` root with `oas-shell-view-header`,
-  `oas-shell-view-body` (scrollable), and `oas-shell-view-footer` (pinned). Copy
-  this pattern for any new view — duplicate the folder and change names.
+  `oas-shell-view-body` (scrollable), and `oas-shell-view-footer` (pinned). You
+  rarely need to copy this by hand — `oasbox generate view <Name>` scaffolds a
+  view already wired with all three zones. Delete the header or footer zone if
+  the view doesn't need it; this story stays as the canonical reference.
 
 - **Shells / Component Shell** (`stories/components/ComponentShell.stories.ts`) —
   shows `oas-shell-panel` as a card wrapper for standalone components.

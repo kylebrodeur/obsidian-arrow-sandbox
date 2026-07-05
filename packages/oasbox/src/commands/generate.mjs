@@ -230,31 +230,39 @@ export function generateView(root, name, opts = {}) {
 		throw new Error(`already exists: ${tsAbs}`);
 	}
 
-	// Settings-block stub indented for a given base tab depth
-	const settingsBlock = (baseTabs) => {
-		const p = "\t".repeat(baseTabs);
-		return [
-			`${p}<div class="oas-settings">`,
-			`${p}\t<div class="setting-item setting-item-heading">`,
-			`${p}\t\t<div class="setting-item-info">`,
-			`${p}\t\t\t<div class="setting-item-name">${name}</div>`,
-			`${p}\t\t</div>`,
-			`${p}\t</div>`,
-			`${p}</div>`,
-		].join("\n");
-	};
+	// Body content. For --editor (readableWidth) the body content is capped at
+	// readable line width via oas-readable-width, mirroring Obsidian's readable
+	// line length; the header and footer stay full-bleed. Plain/--fill views
+	// let the body span the full width.
+	const bodyInner = isEditor
+		? [
+				'\t\t\t\t<div class="oas-readable-width">',
+				"\t\t\t\t\tBody — scrolls when it overflows.",
+				"\t\t\t\t</div>",
+			].join("\n")
+		: "\t\t\t\tBody — scrolls when it overflows.";
 
-	const inner = isEditor
-		? `\t\t<div class="oas-readable-width">\n${settingsBlock(3)}\n\t\t</div>`
-		: settingsBlock(2);
-
+	// Every view is born with the portable oas-shell-view: a header pinned to
+	// the top, a body that fills the space between and scrolls, and a footer
+	// pinned to the bottom that grows to fit its contents. Delete the header or
+	// footer zone if the view does not need it.
 	const tsContent = `import "./${name}.css";
 import { component, html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
 
 export const ${name} = component((): ArrowTemplate => {
 \treturn html\`
-${inner}
+\t\t<div class="oas-shell-view">
+\t\t\t<div class="oas-shell-view-header oas-flex oas-items-center oas-px-3">
+\t\t\t\t<span class="oas-font-medium">${name}</span>
+\t\t\t</div>
+\t\t\t<div class="oas-shell-view-body oas-px-3 oas-py-2">
+${bodyInner}
+\t\t\t</div>
+\t\t\t<div class="oas-shell-view-footer oas-flex oas-items-center oas-px-3">
+\t\t\t\tFooter — pins to bottom, grows to fit its contents.
+\t\t\t</div>
+\t\t</div>
 \t\`;
 });
 `;
@@ -268,11 +276,7 @@ export const state = reactive({
 });
 `;
 
-	const widthLine = isFill
-		? "\tfill: true,\n"
-		: isEditor
-			? "\treadableWidth: true,\n"
-			: "";
+	const widthLine = isFill ? "\tfill: true,\n" : isEditor ? "\treadableWidth: true,\n" : "";
 	const storyContent = `import { ${name} } from "../../src/views/${name}/${name}";
 import { defineStories } from "../../tools/viewer/stories";
 

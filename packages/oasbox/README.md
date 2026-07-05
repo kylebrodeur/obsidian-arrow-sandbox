@@ -20,7 +20,7 @@ pnpm add -D oasbox     # or: npm i -D oasbox / bun add -d oasbox
 | Command | What it does |
 |---|---|
 | `oasbox generate component <Name> [--css]` | Scaffold a component (primitive or composed) → `src/components/<Name>/`. `Parent/Child` → view-scoped component under `src/views/<Parent>/`. |
-| `oasbox generate view <Name> [--editor]` | Scaffold a full-pane view (+ story). `--editor` → `readableWidth: true` (readable line width). |
+| `oasbox generate view <Name> [--editor]` | Scaffold a full-pane view (+ story), born with the portable 3-zone `oas-shell-view` (pinned header, scrolling body, pinned footer). `--editor` → body capped at `readableWidth: true` (readable line width). |
 | `oasbox generate story <Name> [--kind view\|component]` | Story file only, for existing source. |
 | `oasbox validate [--json]` | Run CSS-orphan / scope / import checks + typecheck. `--json` for machine-readable output. |
 | `oasbox test` / `oasbox dev` | Pass-throughs to the project's package manager (auto-detected from the lockfile). |

@@ -83,7 +83,14 @@ test("generate view Bar creates three view files and story with kind:view (no re
 	assert.ok(result.created.includes("stories/views/Bar.stories.ts"));
 
 	const ts = fs.readFileSync(path.join(root, "src/views/Bar/Bar.ts"), "utf8");
-	assert.match(ts, /oas-settings/);
+	// View is scaffolded with the full 3-zone oas-shell-view (header/body/footer)
+	assert.match(ts, /class="oas-shell-view"/);
+	assert.match(ts, /oas-shell-view-header/);
+	assert.match(ts, /oas-shell-view-body/);
+	assert.match(ts, /oas-shell-view-footer/);
+	assert.doesNotMatch(ts, /oas-settings/);
+	// Plain view: body is not capped at readable width
+	assert.doesNotMatch(ts, /oas-readable-width/);
 
 	const story = fs.readFileSync(path.join(root, "stories/views/Bar.stories.ts"), "utf8");
 	assert.match(story, /kind: "view"/);
