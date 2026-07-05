@@ -61,7 +61,7 @@ in `src/` — never `src/components/` or `stories/`):
 # 2. Generate components, views, and stories (using oasbox or the npm scripts):
 oasbox generate view ChatView          # full-pane view → src/views/ChatView/ + stories/views/
 oasbox generate component Composer     # reusable primitive → src/components/Composer/ + stories/components/
-oasbox generate component ChatView/Widget  # view-specific sub-component (not promoted yet)
+oasbox generate component ChatView/Widget  # view-specific sub-component
 # Alternatively, the npm scripts delegate to oasbox:
 <pm> run create:view ChatView
 <pm> run create:component Composer

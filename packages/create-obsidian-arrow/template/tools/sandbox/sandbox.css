@@ -100,23 +100,67 @@ body {
 	background: var(--background-secondary);
 }
 
-/* Frame: fixed-width story details panel. Panel width slider controls the canvas, not this. */
-/* Story details frame — fixed-width metadata panel, no view-header chrome. */
+/* Frame: resizable/collapsible story details panel. Width driven by inline style. */
+/* Story details frame — metadata panel, no view-header chrome. */
 .oasbox-frame {
 	position: relative;
-	flex: 0 0 280px;
+	flex: 0 0 auto;
 	height: 100%;
 	display: flex;
 	flex-direction: column;
 	background: var(--background-primary);
 	border-right: 1px solid var(--background-modifier-border);
 	overflow: hidden;
+	transition: flex-basis 180ms ease;
+}
+
+.oasbox-frame.is-collapsed {
+	flex-basis: 28px !important;
+}
+
+.oasbox-frame-toggle {
+	position: absolute;
+	top: var(--size-4-1);
+	right: var(--size-4-1);
+	z-index: 2;
+	font-size: var(--font-ui-medium);
+	color: var(--text-faint);
+	padding: var(--size-2-1);
+}
+
+.oasbox-frame-toggle:hover {
+	color: var(--text-normal);
+}
+
+.oasbox-frame.is-collapsed .oasbox-view-content {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.oasbox-frame-resize-handle {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 5px;
+	height: 100%;
+	cursor: ew-resize;
+	z-index: 1;
+}
+
+.oasbox-frame-resize-handle:hover {
+	background: var(--interactive-accent);
+	opacity: 0.5;
+}
+
+.oasbox-frame.is-collapsed .oasbox-frame-resize-handle {
+	display: none;
 }
 
 .oasbox-frame .oasbox-view-content {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
+	transition: opacity 120ms ease;
 }
 
 .oasbox-frame a.oasbox-open-link {
@@ -167,8 +211,9 @@ body {
 }
 
 /* Component viewer: sidebar (first child of the stage) + story page chrome. */
+/* Sidebar width is driven by inline style; flex-basis only used for collapsed state. */
 .oasbox-shell nav.oasbox-sidebar {
-	flex: 0 0 220px;
+	flex: 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -178,7 +223,26 @@ body {
 	position: relative;
 }
 .oasbox-shell nav.oasbox-sidebar.is-collapsed {
-	flex-basis: 28px;
+	flex-basis: 28px !important;
+}
+
+.oasbox-sidebar-resize-handle {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 5px;
+	height: 100%;
+	cursor: ew-resize;
+	z-index: 1;
+}
+
+.oasbox-sidebar-resize-handle:hover {
+	background: var(--interactive-accent);
+	opacity: 0.5;
+}
+
+.oasbox-sidebar.is-collapsed .oasbox-sidebar-resize-handle {
+	display: none;
 }
 .oasbox-sidebar-toggle {
 	position: absolute;

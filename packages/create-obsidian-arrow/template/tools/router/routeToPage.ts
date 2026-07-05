@@ -1,7 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
-import { EDITOR_DEFAULT_WIDTH, PANEL_DEFAULT_WIDTH } from "../sandbox/layout";
+import { READABLE_VIEW_DEFAULT_WIDTH, VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
@@ -104,7 +104,7 @@ export function routeToPage(url: string): Page | Redirect {
 			sidebar: ViewerSidebar(`/components/${story.slug}`),
 			canvas: StoryPageCanvas(story, variantName),
 			viewCanvas: story.kind === "view",
-			defaultWidth: story.surface === "editor" ? EDITOR_DEFAULT_WIDTH : PANEL_DEFAULT_WIDTH,
+			defaultWidth: story.readableWidth ? READABLE_VIEW_DEFAULT_WIDTH : VIEW_DEFAULT_WIDTH,
 		};
 	}
 

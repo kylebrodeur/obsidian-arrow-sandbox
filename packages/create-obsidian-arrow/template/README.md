@@ -80,10 +80,10 @@ Run it via your package manager or `npx`:
 
 ```sh
 # Generate scaffolding
-oasbox generate view ChatView            # new view (full-pane)
-oasbox generate view ChatView --editor   # readable line-width (surface: "editor")
-oasbox generate component Composer      # primitive → src/components/Composer/
-oasbox generate component ChatView/Widget  # view-scoped → src/views/ChatView/Widget.ts
+oasbox generate view ChatView            # new view (full-pane, full-bleed)
+oasbox generate view ChatView --editor   # readable line-width (readableWidth: true)
+oasbox generate component Composer      # reusable primitive → src/components/Composer/
+oasbox generate component ChatView/Widget  # view-specific → src/views/ChatView/Widget.ts
 oasbox generate story MyWidget --kind component
 
 # Validate (runs CSS orphan/scope/import checks + typecheck)
@@ -190,8 +190,7 @@ pnpm create:component ChatView/Widget  # view-specific → src/views/ChatView/Wi
 # or: oasbox generate component Composer
 ```
 
-View stories use `kind: "view"` — full pane frame with `surface: "panel"` (default) for
-full-bleed or `surface: "editor"` for readable line width. Component stories use
+View stories use `kind: "view"` — full pane frame with readable line width off by default (full-bleed) or `readableWidth: true` for readable line width. Component stories use
 `kind: "component"` — centered canvas. Both auto-detected from the `stories/views/` vs
 `stories/components/` path.
 

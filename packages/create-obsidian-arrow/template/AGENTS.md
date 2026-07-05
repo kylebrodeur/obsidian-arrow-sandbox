@@ -69,7 +69,7 @@ obsidian-arrow-maintenance skill).
 
 ```sh
 oasbox generate component <Name> [--css]       # flat or Parent/Child (view-scoped)
-oasbox generate view <Name> [--editor]         # --editor → surface:"editor", readable line width
+oasbox generate view <Name> [--editor]         # --editor → readableWidth: true (readable line width)
 oasbox generate story <Name> [--kind view|component]
 ```
 
@@ -135,10 +135,9 @@ in `boundary()`.
 
 ### Directory structure
 
-- `src/views/<ViewName>/` — full-pane components mounted from `ItemView.onOpen()`. Named `*View.ts` or `*Panel.ts`. May have CSS, state.ts, and view-specific sub-components.
-- `src/components/<ComponentName>/` — reusable primitives. Folder when multiple files needed; flat `.ts` when single file.
+- `src/views/<ViewName>/` — full-pane custom `ItemView` mounted in a `WorkspaceLeaf`. Named `*View.ts`. May have CSS, state.ts, and view-specific sub-components.
+- `src/components/<ComponentName>/` — reusable embedded UI units (primitives or composed from other components). Folder when multiple files needed; flat `.ts` when single file. Shared by nature (not by usage count) — they live here so any View (or component) can import and compose them.
 - **View-specific components** (only used by one view) live inside that view's folder.
-- **Promotion rule:** if a file inside `src/views/<View>/` is imported by 2+ views, move it to `src/components/`.
 - **Import boundary:** nothing inside `src/views/<View>/` is imported from outside that folder. Enforced by lint scripts:
   - `pnpm check:imports` — catches cross-view boundary violations
   - `pnpm check:css` — catches .css files with no importer (dead CSS)
@@ -147,13 +146,13 @@ in `boundary()`.
 
 ### Stories
 
-- `stories/views/` — stories for views (`kind: "view"`)
-- `stories/components/` — stories for primitives (`kind: "component"`)
+- `stories/views/` — stories for Views (`kind: "view"`)
+- `stories/components/` — stories for Components (`kind: "component"`)
 - Mirror the `src/` structure. `kind` auto-detected from path; set explicitly to override.
-- `kind` — specifies story type (`"view"` or `"component"`).
-- `surface?: "panel" | "editor"` — which Obsidian surface a view replicates (orthogonal to `kind`). `"panel"` (default) is full-bleed (workspace leaf); `"editor"` is readable line width for note/document views. Scaffold with `pnpm create:view <Name> --editor` — it wraps the body in the portable `oas-readable-width` utility (ports 1:1) and sets the flag; the flag only widens the sandbox pane so the centering shows. Use that utility — don't write your own `max-width: var(--file-line-width)` container.
+- `kind` — specifies story type (`"view"` or `"component"`). A View is a custom `ItemView` mounted in a `WorkspaceLeaf`; a Component is embedded UI that lives inside a View (or another component).
+- `readableWidth?: boolean` (Views only; default `false`) — whether the View should render at readable line width (Obsidian's `--file-line-width` setting). `true` mimics the layout of source mode in `MarkdownView`. Scaffold with `pnpm create:view <Name> --editor` — it wraps the body in the portable `oas-readable-width` utility (ports 1:1) and sets the flag; the flag only widens the sandbox pane so the centering shows. Use that utility — don't write your own `max-width: var(--file-line-width)` container.
 - `decorator?: (content: ArrowExpression) => ArrowExpression` — wraps the rendered variant in ancestor context when a component requires a parent class to render correctly.
-- Scaffold: `pnpm create:view <Name>` (add `--editor` for readable-width) / `pnpm create:component <Name>`
+- Scaffold: `pnpm create:view <Name>` (add `--editor` for readable line width) / `pnpm create:component <Name>`
 
 ### Composition analysis (extracting shared primitives)
 

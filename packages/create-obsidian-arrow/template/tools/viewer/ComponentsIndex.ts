@@ -3,14 +3,20 @@ import type { ArrowExpression } from "@arrow-js/core";
 import { stories } from "./discovery";
 
 export function ComponentsIndex(): ArrowExpression {
-	if (stories.length === 0) {
+	const components = stories.filter((s) => s.kind === "component");
+
+	if (components.length === 0) {
 		return html`
 			<div class="oasbox-settings">
 				<div class="setting-item setting-item-heading">
 					<div class="setting-item-info">
 						<div class="setting-item-name">Components</div>
 						<div class="setting-item-description">
-							No stories found. Create a <code>*.stories.ts</code> file next to a component.
+							No component stories found. Create a
+							<code>*.stories.ts</code>
+							file under
+							<code>stories/components/</code>
+							to register a component.
 						</div>
 					</div>
 				</div>
@@ -23,11 +29,11 @@ export function ComponentsIndex(): ArrowExpression {
 				<div class="setting-item-info">
 					<div class="setting-item-name">Components</div>
 					<div class="setting-item-description">
-						${stories.length} ${stories.length === 1 ? "story" : "stories"} — click to open.
+						${components.length} ${components.length === 1 ? "component" : "components"} — click to open.
 					</div>
 				</div>
 			</div>
-			${stories.map((story) => {
+			${components.map((story) => {
 				const path = `/components/${story.slug}`;
 				const badge =
 					story.status === "live"

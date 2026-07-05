@@ -31,12 +31,11 @@ function getNavigation(): NavigationLike | undefined {
 	return (window as unknown as { navigation?: NavigationLike }).navigation;
 }
 
-/** Component canvas: width controlled by panel slider, content centered. */
+/** Component canvas: fills remaining stage width so the component has full room. */
 function ComponentCanvas(content: ArrowExpression): ArrowExpression {
 	return html`
-		<div class="oasbox-component-canvas" style="${() => `width:${layoutState.width}px`}">
+		<div class="oasbox-component-canvas" style="flex:1">
 			${content}
-			<div class="oasbox-resize-handle" aria-hidden="true" @mousedown="${startResize}"></div>
 		</div>
 	`;
 }

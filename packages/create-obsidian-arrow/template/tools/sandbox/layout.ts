@@ -8,16 +8,142 @@ import { reactive } from "@arrow-js/core";
 export const MIN_WIDTH = 240;
 export const WIDTH_PRESETS = [280, 360, 480, 640, 800];
 
-/** Sensible starting pane width per view chrome. Editor (readable-line-width)
- * views need a pane wider than --file-line-width (700px) for the centering to
- * be visible; panels open at the standard side-panel width. */
-export const PANEL_DEFAULT_WIDTH = 420;
-export const EDITOR_DEFAULT_WIDTH = 820;
+// ── Chrome panel state (sidebar + details frame) ───────────────────────────
+// Persisted to localStorage so widths/collapse survive reload.
+// Completely separate from layoutState.width (the artifact canvas).
+
+const CHROME_STORAGE_KEY = "oasbox-chrome-state";
+const SIDEBAR_DEFAULT_WIDTH = 220;
+const FRAME_DEFAULT_WIDTH = 280;
+const CHROME_MIN_WIDTH = 120;
+const CHROME_MAX_SIDEBAR = 480;
+const CHROME_MAX_FRAME = 640;
+
+type ChromeStateShape = {
+	sidebarWidth: number;
+	sidebarCollapsed: boolean;
+	frameWidth: number;
+	frameCollapsed: boolean;
+};
+
+function loadChromeState(): ChromeStateShape {
+	const defaults: ChromeStateShape = {
+		sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
+		sidebarCollapsed: false,
+		frameWidth: FRAME_DEFAULT_WIDTH,
+		frameCollapsed: false,
+	};
+	try {
+		const raw = localStorage.getItem(CHROME_STORAGE_KEY);
+		if (!raw) return defaults;
+		const parsed = JSON.parse(raw) as Partial<ChromeStateShape>;
+		return {
+			sidebarWidth:
+				typeof parsed.sidebarWidth === "number" ? parsed.sidebarWidth : defaults.sidebarWidth,
+			sidebarCollapsed:
+				typeof parsed.sidebarCollapsed === "boolean"
+					? parsed.sidebarCollapsed
+					: defaults.sidebarCollapsed,
+			frameWidth: typeof parsed.frameWidth === "number" ? parsed.frameWidth : defaults.frameWidth,
+			frameCollapsed:
+				typeof parsed.frameCollapsed === "boolean"
+					? parsed.frameCollapsed
+					: defaults.frameCollapsed,
+		};
+	} catch {
+		return defaults;
+	}
+}
+
+function saveChromeState(): void {
+	try {
+		localStorage.setItem(
+			CHROME_STORAGE_KEY,
+			JSON.stringify({
+				sidebarWidth: chromeState.sidebarWidth,
+				sidebarCollapsed: chromeState.sidebarCollapsed,
+				frameWidth: chromeState.frameWidth,
+				frameCollapsed: chromeState.frameCollapsed,
+			})
+		);
+	} catch {
+		// localStorage unavailable (e.g. private browsing); silently ignore
+	}
+}
+
+/** Reactive chrome panel state. Persisted across reloads. */
+export const chromeState = reactive<ChromeStateShape>(loadChromeState());
+
+export function toggleSidebarCollapsed(): void {
+	chromeState.sidebarCollapsed = !chromeState.sidebarCollapsed;
+	saveChromeState();
+}
+
+export function toggleFrameCollapsed(): void {
+	chromeState.frameCollapsed = !chromeState.frameCollapsed;
+	saveChromeState();
+}
+
+/** Start a drag-resize for the sidebar's right edge. */
+export function startSidebarResize(event: Event): void {
+	event.preventDefault();
+	const startX = (event as MouseEvent).clientX;
+	const startWidth = chromeState.sidebarWidth;
+
+	const onMove = (move: MouseEvent): void => {
+		const next = Math.min(
+			CHROME_MAX_SIDEBAR,
+			Math.max(CHROME_MIN_WIDTH, Math.round(startWidth + (move.clientX - startX)))
+		);
+		chromeState.sidebarWidth = next;
+	};
+	const onUp = (): void => {
+		document.removeEventListener("mousemove", onMove);
+		document.removeEventListener("mouseup", onUp);
+		document.body.style.userSelect = "";
+		saveChromeState();
+	};
+
+	document.body.style.userSelect = "none";
+	document.addEventListener("mousemove", onMove);
+	document.addEventListener("mouseup", onUp);
+}
+
+/** Start a drag-resize for the details frame's right edge. */
+export function startFrameResize(event: Event): void {
+	event.preventDefault();
+	const startX = (event as MouseEvent).clientX;
+	const startWidth = chromeState.frameWidth;
+
+	const onMove = (move: MouseEvent): void => {
+		const next = Math.min(
+			CHROME_MAX_FRAME,
+			Math.max(CHROME_MIN_WIDTH, Math.round(startWidth + (move.clientX - startX)))
+		);
+		chromeState.frameWidth = next;
+	};
+	const onUp = (): void => {
+		document.removeEventListener("mousemove", onMove);
+		document.removeEventListener("mouseup", onUp);
+		document.body.style.userSelect = "";
+		saveChromeState();
+	};
+
+	document.body.style.userSelect = "none";
+	document.addEventListener("mousemove", onMove);
+	document.addEventListener("mouseup", onUp);
+}
+
+/** Sensible starting pane width per view. Views without readableWidth open at
+ * the standard pane width; readableWidth views open wider so the centered
+ * column is visible (the pane must exceed --file-line-width, 700px). */
+export const VIEW_DEFAULT_WIDTH = 420;
+export const READABLE_VIEW_DEFAULT_WIDTH = 820;
 
 /** `userAdjusted` flips true the first time the tester drags the handle; after
  * that we stop applying per-page defaults so their chosen width sticks. */
 export const layoutState = reactive<{ width: number; userAdjusted: boolean }>({
-	width: PANEL_DEFAULT_WIDTH,
+	width: VIEW_DEFAULT_WIDTH,
 	userAdjusted: false,
 });
 

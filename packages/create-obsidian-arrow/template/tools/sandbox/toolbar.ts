@@ -19,7 +19,7 @@ export const Toolbar = (): ArrowTemplate => html`
 				? html`<span class="oasbox-breadcrumb">${() => pageState.breadcrumb}</span>`
 				: ""}
 		<div class="oasbox-toolbar-divider"></div>
-		<span class="oasbox-toolbar-label">Panel width</span>
+		<span class="oasbox-toolbar-label">Pane width</span>
 		<input
 			class="oasbox-width-range"
 			type="range"

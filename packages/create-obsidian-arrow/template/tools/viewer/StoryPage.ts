@@ -18,7 +18,7 @@ function pathRow(label: string, path: string): ArrowExpression {
 }
 
 /** Metadata panel: story info, references, variants, notes, children.
- *  Sections are visually separated with labels. Used as the left panel for
+ *  Sections are visually separated with labels. Used as the left details pane for
  *  both component and view stories. */
 export function StoryPageDetails(story: DiscoveredStory, variantName: string): ArrowExpression {
 	const variantNames = Object.keys(story.variants);
