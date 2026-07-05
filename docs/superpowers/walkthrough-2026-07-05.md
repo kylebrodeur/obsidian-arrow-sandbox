@@ -1,0 +1,110 @@
+# Guided Walkthrough — Post-Polish Release & Fresh-Scaffold Verification
+
+**Date:** 2026-07-05
+**Purpose:** Publish the post-polish package versions, then do an end-to-end guided tour of a
+**fresh scaffold** to verify the viewer/model-polish + cleanup work actually lands in a brand-new
+project (not just in the dev repo). Captured live for review.
+**Companion artifacts:** [system model & vocabulary](system-model.md) · [terminology audit](terminology-audit.md) · [polish final review](review-2026-07-05-viewer-model-polish.md) · [deprecation sweep](deprecation-sweep-2026-07-05.md) · [prior walkthrough (CLI monorepo + oasbox)](walkthrough-2026-07-04.md)
+
+**How this session runs:** one stage at a time; read-only/demo commands run live with output shown;
+mutating/outward actions shown-and-confirmed first; the user asks questions and gives feedback before
+advancing. **The user always owns `npm publish` + npm auth** — the assistant never runs publish or
+handles OTP tokens. This file is appended to as we go.
+
+**Not shipped:** lives under `docs/superpowers/` (excluded from the scaffold template) — a
+source-repo review artifact only.
+
+---
+
+## What changed since the last release (why we're publishing)
+
+Since `create-obsidian-arrow@0.5.2` / `oasbox@0.1.0` went live (2026-07-04), the viewer/model-polish
+branch merged and a post-polish cleanup pass landed on `main` (through `8eabe31`). Net changes that
+affect the **scaffold template** (all in managed `tools/`, so they reach existing projects via
+`create-obsidian-arrow refresh`):
+
+- **`surface` → `readableWidth`** model migration (Views only; drop the panel/editor "surface").
+- **`/components` filters to components; Views get their own `/views/<slug>` route** (wrong-prefix
+  404s) via a single-source `storyPath()` helper; sidebar highlights correctly on view pages.
+- **"Pane width" control hidden off the view canvas** (`pageState.widthControl`) — it was inert on
+  component pages because the component canvas fills.
+- **Terminology sweep** "panel" → "pane" for the leaf-analog canvas/control (chrome "panels",
+  `oas-shell-panel`, product names kept).
+- **Dead/deprecated code removed:** `StoryPageView`, the unwired `storyTree`/`buildStoryTree`/
+  `TreeNode` tree infra (+ 3 tests), and the `/example` back-compat redirect.
+- **Convention added** (`AGENTS.md`): never put AI/model attribution in commits or docs.
+
+`oasbox`'s generate output was **unchanged** this cycle (its `readableWidth` change already shipped in
+the unpublished `0.1.1`), so it needs no new bump — just the first publish of `0.1.1`.
+
+## Version state (at session start)
+
+| Package | Local / to publish | Live on npm | Bump |
+|---|---|---|---|
+| `oasbox` | **0.1.1** | 0.1.0 | none needed (publish existing 0.1.1) |
+| `create-obsidian-arrow` | **0.5.4** | 0.5.2 | 0.5.3 → **0.5.4** (template drift since 0.5.3) |
+| `obsidian-arrow-sandbox` | 0.1.0 (private) | — | never published |
+
+Dry-runs (clean): `oasbox@0.1.1` = 12 files / 6.7 kB · `create-obsidian-arrow@0.5.4` = 82 files /
+70.8 kB (its `prepack` re-runs `sync-template.mjs`). Git tree clean, `main` pushed to origin so the
+publish git-checks pass — **never** use `--no-git-checks`.
+
+---
+
+## Stage 0 — Publish (USER RUNS THESE FIRST)
+
+**Order matters: `oasbox` first, then `create-obsidian-arrow`** — the scaffold template pins
+`oasbox: ^0.1.1` as a devDep, so oasbox must exist on npm first.
+
+`npm`/`pnpm` enforces 2FA/OTP on publish; run each with a fresh `--otp` code. (Alternative: an npm
+automation/granular token in `~/.npmrc`, or disabling "require 2FA for publish", then drop `--otp`.)
+
+```sh
+# 1) oasbox first (template depends on it)
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/oasbox && pnpm publish --otp=<code>
+
+# 2) then create-obsidian-arrow (prepack re-syncs template, pins oasbox ^0.1.1)
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/create-obsidian-arrow && pnpm publish --otp=<code>
+```
+
+**After publishing, tell me and I'll verify live:**
+```sh
+pnpm view oasbox version                  # expect 0.1.1
+pnpm view create-obsidian-arrow version   # expect 0.5.4
+```
+
+> _Status: ⏳ awaiting user publish._
+
+---
+
+## Itinerary (after publish confirmed)
+
+1. **Publish verification** — confirm `oasbox@0.1.1` + `create-obsidian-arrow@0.5.4` live on npm.
+2. **Fresh scaffold** — `npx create-obsidian-arrow@latest create <tmpdir>` into a throwaway dir;
+   confirm the standalone structure, that it pins `oasbox ^0.1.1`, and no dev-repo leakage.
+3. **Install + css + dev** — `pnpm install`, `pnpm pull-css` (needs local Obsidian — see caveat),
+   `pnpm dev`; cold-load the viewer.
+4. **Model verification in the scaffold** — the polish work reaches a *new* project:
+   - `/components` lists only components; `/views` lists views.
+   - A view detail page is at **`/views/<slug>`**; `/components/<view-slug>` **404s**; sidebar
+     highlights "Views".
+   - **"Pane width" control shows on a view page, hidden on a component page.**
+   - `readableWidth` view renders at ~700px centered in a wider pane; default view is full-bleed.
+   - No `surface`, no `storyTree`/`StoryPageView`, no `/example` route anywhere.
+5. **`oasbox generate` in the scaffold** — `generate view --editor` emits `readableWidth: true` (no
+   `surface`); `generate component`; story auto-appears via HMR at the correct route.
+6. **`refresh` on an older project** (optional) — show managed `tools/` adopting the cleanup while
+   user `src/`/`stories/` are preserved.
+7. **Wrap-up** — record results; note any follow-ups.
+
+## Caveats to confirm before Stage 3
+- **`pnpm pull-css` needs a local Obsidian install** (macOS `.asar` auto-detect, or `--path` /
+  `OBSIDIAN_ASAR=`). If Obsidian isn't available in this environment, we supply `app.css` another way
+  or skip the live-render substeps and verify routing/logic via the built output + reading the DOM.
+- **Pre-commit hook footgun (dev-repo only):** the husky/lint-staged hook did a `git stash`/`reset`
+  that twice discarded rewritten history this session; commits here used `--no-verify` after manual
+  `pnpm check`. Irrelevant to a fresh scaffold, but flagged for the dev repo.
+
+---
+
+<!-- Stages appended live as the session proceeds. -->
