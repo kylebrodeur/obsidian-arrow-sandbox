@@ -246,7 +246,9 @@ version bumps (`0332dab`: oasbox 0.1.1 + create-obsidian-arrow 0.5.3 + template 
 whole-branch review: **GO** — model fidelity PASS, coherence PASS, commit messages clean.
 See [**review-2026-07-05-viewer-model-polish.md**](review-2026-07-05-viewer-model-polish.md).
 
-**Still open (Minor, deferred to a future polish):**
-1. ✅ Stale "panel" comments — fixed post-review (frame.ts/sandbox.css/stories.ts → "pane"; synced to template; check green).
-2. "Pane width" slider is a no-op on component stories (component canvas fills via `flex:1`) — consider hiding it for `kind:"component"`.
-3. Views still route under `/components/<slug>` — the audit's optional `/stories|/views/<slug>` unification was not done (index filtering was).
+**Post-review Minor items — ALL RESOLVED (2026-07-05):**
+1. ✅ Stale "panel" comments → "pane" (frame.ts/sandbox.css/toolbar.ts/layout.ts/stories.ts; synced).
+2. ✅ "Pane width" control now hidden on component/non-view pages via `pageState.widthControl` (was inert).
+3. ✅ View detail pages route under `/views/<slug>`; component under `/components/<slug>`; wrong-prefix 404s. New `storyPath()` helper is the single source of truth. Also deleted the dead `@deprecated StoryPageView`.
+
+See [review-2026-07-05-viewer-model-polish.md](review-2026-07-05-viewer-model-polish.md) for details. No open items remain.

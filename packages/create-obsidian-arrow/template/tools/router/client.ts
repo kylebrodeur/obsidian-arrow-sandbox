@@ -63,6 +63,8 @@ export function startRouter(root: HTMLElement): void {
 		const page: Page = resolved;
 		document.title = page.title;
 		pageState.breadcrumb = page.breadcrumb;
+		// Width control only applies to the view canvas; the component canvas fills.
+		pageState.widthControl = page.viewCanvas === true;
 		if (page.defaultWidth !== undefined) {
 			applyDefaultWidth(page.defaultWidth);
 		}

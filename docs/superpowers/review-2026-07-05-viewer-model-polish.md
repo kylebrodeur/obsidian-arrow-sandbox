@@ -59,19 +59,29 @@ stragglers, now changed to "pane": `frame.ts` (doc comment + `aria-label="Toggle
 template via `pnpm create:sync`. `pnpm -F obsidian-arrow-sandbox check` green (51 tests +
 css/scope/imports). Remaining "panel" hits in the tree are semantically correct or in the docs record.
 
-### Still open (defer to a future polish commit)
+### 2. Inert slider on component pages — ✅ FIXED (post-review)
+The toolbar width controls (label + range + readout + presets) are now gated on
+`pageState.widthControl`, set true by the client router only when the page uses the width-driven
+view canvas (`page.viewCanvas === true`). On component stories and non-story pages (index/reference)
+the "Pane width" block is hidden rather than left inert; the theme toggle stays. `toolbar.ts` /
+`client.ts` / `layout.ts` (`pageState` gained `widthControl`).
 
-2. **Inert slider on component pages** — with `ComponentCanvas` at `flex:1`, the toolbar "Pane width"
-   slider is a no-op on `kind: "component"` stories. This is the spec'd behavior ("component canvas
-   fills"), just a mild UX oddity; consider hiding/disabling the slider for components later.
-3. **Views still routed under `/components/<slug>`** — audit Theme 2's *"consider a unified
-   `/stories/<slug>`"* was explicitly a "consider", not a required change. The 🔴 half (index
-   filtering to `kind === "component"`) is done; the URL-scheme unification is still open.
+### 3. View detail pages route under `/views/<slug>` — ✅ FIXED (post-review)
+Story detail now resolves by kind: component stories under `/components/<slug>`, view stories under
+`/views/<slug>`. A slug requested under the wrong prefix 404s, so every story has exactly one
+canonical URL. New `storyPath(story)` helper in `discovery.ts` is the single source of truth; used by
+`ViewsIndex`, `ComponentsIndex`, `StoryPage` (variant + child links, child uses the *child's* kind),
+and the router's sidebar-active path. Sidebar now highlights "Views" on view detail pages (path
+prefix). `docs/workflow.md` example URL updated (`/views/chat-view`).
+
+**Also killed:** the dead `@deprecated StoryPageView` export in `StoryPage.ts` (0 usages) — removed
+rather than carried; no dead CSS resulted (its classes were inline-only).
+
+All three minors: `pnpm create:sync` + `pnpm -F obsidian-arrow-sandbox check` green (51 tests +
+css/scope/imports).
 
 Trivia (not tracked): PanelView retitled "Views / Default View" vs the audit's suggested
 "Default (Full-Bleed) View" — full-bleed nature is still conveyed via the `readableWidth` docs.
 
-## Suggested next-session scope
-- Item 1 (comment sweep) done. Two Minor items remain: slider-hide-for-components (item 2) and the
-  optional `/views/<slug>` route unification (item 3) — both need a design call, not a mechanical fix.
-- If the route scheme changes, update `ViewsIndex` links and `routeToPage` matching together.
+## Status
+All review/walkthrough Minor items (1–3) resolved. No open items remain from this review.

@@ -18,22 +18,28 @@ export const Toolbar = (): ArrowTemplate => html`
 			pageState.breadcrumb
 				? html`<span class="oasbox-breadcrumb">${() => pageState.breadcrumb}</span>`
 				: ""}
+		${() =>
+			pageState.widthControl
+				? html`
+						<div class="oasbox-toolbar-divider"></div>
+						<span class="oasbox-toolbar-label">Pane width</span>
+						<input
+							class="oasbox-width-range"
+							type="range"
+							min="${MIN_WIDTH}"
+							max="${() => window.innerWidth}"
+							.value="${() => String(layoutState.width)}"
+							@input="${onRangeInput}"
+						/>
+						<span class="oasbox-width-readout">${() => `${layoutState.width}px`}</span>
+						${WIDTH_PRESETS.map((width) =>
+							html`<button class="oasbox-preset" @click="${() => setWidth(width)}">${width}</button>`.key(
+								width
+							)
+						)}
+					`
+				: ""}
 		<div class="oasbox-toolbar-divider"></div>
-		<span class="oasbox-toolbar-label">Pane width</span>
-		<input
-			class="oasbox-width-range"
-			type="range"
-			min="${MIN_WIDTH}"
-			max="${() => window.innerWidth}"
-			.value="${() => String(layoutState.width)}"
-			@input="${onRangeInput}"
-		/>
-		<span class="oasbox-width-readout">${() => `${layoutState.width}px`}</span>
-		${WIDTH_PRESETS.map((width) =>
-			html`<button class="oasbox-preset" @click="${() => setWidth(width)}">${width}</button>`.key(
-				width
-			)
-		)}
 		<button
 			class="clickable-icon oasbox-theme-toggle"
 			aria-label="Toggle theme"

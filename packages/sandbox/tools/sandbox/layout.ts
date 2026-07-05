@@ -154,8 +154,14 @@ export function applyDefaultWidth(px: number): void {
 	}
 }
 
-/** Current page breadcrumb shown in the toolbar. Updated by the client router. */
-export const pageState = reactive<{ breadcrumb: string }>({ breadcrumb: "" });
+/** Toolbar page state, updated by the client router on every navigation.
+ *  `widthControl` is true only when the current page shows the width-driven view
+ *  canvas; the component canvas fills its stage and ignores `layoutState.width`,
+ *  so the "Pane width" control is hidden there rather than left inert. */
+export const pageState = reactive<{ breadcrumb: string; widthControl: boolean }>({
+	breadcrumb: "",
+	widthControl: false,
+});
 
 function maxWidth(): number {
 	return Math.max(MIN_WIDTH, window.innerWidth);

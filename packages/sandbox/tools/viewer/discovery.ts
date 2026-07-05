@@ -70,3 +70,10 @@ export const storyTree = buildStoryTree(stories);
 export function findStory(slug: string): DiscoveredStory | undefined {
 	return stories.find((story) => story.slug === slug);
 }
+
+/** Canonical detail-page URL for a story, keyed off its kind: view stories live
+ *  under /views/<slug>, component stories under /components/<slug>. Single source
+ *  of truth for every internal link so a story's URL always matches its kind. */
+export function storyPath(story: Pick<DiscoveredStory, "kind" | "slug">): string {
+	return `/${story.kind === "view" ? "views" : "components"}/${story.slug}`;
+}

@@ -1,6 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
-import { stories } from "./discovery";
+import { stories, storyPath } from "./discovery";
 
 /**
  * Index page for all kind: "view" stories. Mirrors ComponentsIndex for views.
@@ -38,7 +38,7 @@ export function ViewsIndex(): ArrowExpression {
 				</div>
 			</div>
 			${views.map((story) => {
-				const path = `/components/${story.slug}`;
+				const path = storyPath(story);
 				const badge =
 					story.status === "live"
 						? html`<span class="oas-badge is-live">live</span>`

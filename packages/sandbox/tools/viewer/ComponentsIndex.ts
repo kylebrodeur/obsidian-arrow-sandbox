@@ -1,6 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
-import { stories } from "./discovery";
+import { stories, storyPath } from "./discovery";
 
 export function ComponentsIndex(): ArrowExpression {
 	const components = stories.filter((s) => s.kind === "component");
@@ -34,7 +34,7 @@ export function ComponentsIndex(): ArrowExpression {
 				</div>
 			</div>
 			${components.map((story) => {
-				const path = `/components/${story.slug}`;
+				const path = storyPath(story);
 				const badge =
 					story.status === "live"
 						? html`<span class="oas-badge is-live">live</span>`

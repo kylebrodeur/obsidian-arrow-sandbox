@@ -133,6 +133,14 @@ in `boundary()`.
 - **Use `oas-*` utilities second** (`src/utilities.css`) — flex, gap, padding, etc.
 - **Custom CSS last** — co-locate as `ComponentName.css`, import it from `ComponentName.ts`.
 
+### Commit messages
+
+- **Never add AI/model attribution to commits.** No `Co-Authored-By` trailers, no
+  "Generated with…" bylines, and no model names (Claude, Anthropic, Opus, Sonnet,
+  Haiku, Fable, etc.) anywhere in the subject or body. Commits are authored under the
+  human git identity only. This applies to prose in docs too — describe *what* was
+  reviewed/done, not *which model* did it.
+
 ### Directory structure
 
 - `src/views/<ViewName>/` — full-pane custom `ItemView` mounted in a `WorkspaceLeaf`. Named `*View.ts`. May have CSS, state.ts, and view-specific sub-components.

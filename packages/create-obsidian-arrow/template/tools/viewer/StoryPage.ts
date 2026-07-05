@@ -1,7 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import type { DiscoveredStory } from "./discovery";
-import { findStory } from "./discovery";
+import { findStory, storyPath } from "./discovery";
 
 export function copyText(text: string): void {
 	void navigator.clipboard?.writeText(text);
@@ -46,7 +46,7 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 						<div class="oasbox-variants">
 							${variantNames.map((name) => {
 								const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
-								const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
+								const href = `${storyPath(story)}?variant=${encodeURIComponent(name)}`;
 								return html`<a class="${cls}" href="${href}">${name}</a>`;
 							})}
 						</div>
@@ -60,7 +60,7 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 					? html`<div class="oasbox-story-children">
 						${story.children.map((slug) => {
 							const child = findStory(slug);
-							const childHref = `/components/${slug}`;
+							const childHref = child ? storyPath(child) : `/components/${slug}`;
 							return child
 								? html`<a class="oasbox-child" href="${childHref}">${child.title} →</a>`
 								: html`<span class="oasbox-child-missing">${slug} (missing story)</span>`;
@@ -80,26 +80,4 @@ export function StoryPageCanvas(story: DiscoveredStory, variantName: string): Ar
 		? variant.render()
 		: html`<div class="oasbox-story-missing">No variant "${variantName}" — pick one above.</div>`;
 	return story.decorator ? story.decorator(rendered) : rendered;
-}
-
-/** @deprecated Use StoryPageDetails + StoryPageCanvas via the router's viewCanvas flag instead. */
-export function StoryPageView(story: DiscoveredStory, variantName: string): ArrowExpression {
-	const variantNames = Object.keys(story.variants);
-	const hasMultiple = variantNames.length > 1;
-	return html`
-		${
-			hasMultiple
-				? html`<div class="oasbox-view-variant-bar">
-					${variantNames.map((name) => {
-						const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
-						const href = `/components/${story.slug}?variant=${encodeURIComponent(name)}`;
-						return html`<a class="${cls}" href="${href}">${name}</a>`;
-					})}
-				</div>`
-				: ""
-		}
-		<div class="oasbox-story-view">
-			${StoryPageCanvas(story, variantName)}
-		</div>
-	`;
 }

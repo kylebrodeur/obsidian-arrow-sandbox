@@ -67,9 +67,9 @@ oasbox generate component ChatView/Widget  # view-specific sub-component
 <pm> run create:component Composer
 # 3. Iterate with HMR
 <pm> run dev
-#    /components          → index of all discovered stories
+#    /components          → index of component stories; /views → view stories
 #    /components/my-thing → story for MyThing (kind: "component" → centered canvas)
-#    /components/chat-view → story for ChatView (kind: "view" → full pane)
+#    /views/chat-view     → story for ChatView (kind: "view" → full pane)
 #    /reference           → live Obsidian token reference
 #    /reference/classes   → curated class catalog with live previews
 oasbox validate  # CSS check + scope + imports + typecheck

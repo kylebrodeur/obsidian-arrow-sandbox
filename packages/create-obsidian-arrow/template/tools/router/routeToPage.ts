@@ -7,7 +7,7 @@ import { ComponentsIndex } from "../viewer/ComponentsIndex";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
 import { ViewsIndex } from "../viewer/ViewsIndex";
-import { findStory } from "../viewer/discovery";
+import { findStory, storyPath } from "../viewer/discovery";
 import { ViewerSidebar } from "../viewer/sidebar";
 
 /**
@@ -88,10 +88,15 @@ export function routeToPage(url: string): Page | Redirect {
 		};
 	}
 
-	const storyMatch = pathname.match(/^\/components\/([^/]+)$/);
+	// Story detail: /components/<slug> for component stories, /views/<slug> for
+	// view stories. Each kind resolves only under its own prefix; a slug under the
+	// wrong prefix 404s so every story has exactly one canonical URL.
+	const storyMatch = pathname.match(/^\/(components|views)\/([^/]+)$/);
 	if (storyMatch) {
-		const story = findStory(storyMatch[1]);
-		if (!story) {
+		const [, prefix, slug] = storyMatch;
+		const story = findStory(slug);
+		const expectedPrefix = story?.kind === "view" ? "views" : "components";
+		if (!story || prefix !== expectedPrefix) {
 			return { ...notFound(pathname), sidebar: ViewerSidebar(pathname) };
 		}
 		const requested = searchParams.get("variant");
@@ -101,7 +106,7 @@ export function routeToPage(url: string): Page | Redirect {
 			title: `${story.title} · ${APP_NAME}`,
 			breadcrumb: story.title,
 			view: StoryPageDetails(story, variantName),
-			sidebar: ViewerSidebar(`/components/${story.slug}`),
+			sidebar: ViewerSidebar(storyPath(story)),
 			canvas: StoryPageCanvas(story, variantName),
 			viewCanvas: story.kind === "view",
 			defaultWidth: story.readableWidth ? READABLE_VIEW_DEFAULT_WIDTH : VIEW_DEFAULT_WIDTH,
