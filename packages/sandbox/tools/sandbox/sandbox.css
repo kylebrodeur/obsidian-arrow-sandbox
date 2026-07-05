@@ -63,6 +63,17 @@ body {
 
 .oasbox-toolbar .oasbox-toolbar-label {
 	font-weight: var(--font-medium);
+	cursor: help;
+}
+
+/* "presets" group label — fainter, sits before the preset buttons. */
+.oasbox-toolbar .oasbox-preset-label {
+	margin-left: var(--size-4-1);
+	font-weight: var(--font-normal);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
 }
 
 .oasbox-toolbar .oasbox-width-range {
@@ -326,6 +337,38 @@ body {
 	margin-bottom: var(--size-2-1);
 }
 
+/* One-line explainer under a section label ("what is this / why"). */
+.oasbox-frame .oasbox-section-hint {
+	margin-top: calc(-1 * var(--size-2-1));
+	margin-bottom: var(--size-2-1);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	line-height: 1.4;
+}
+
+/* Presentation chip in the story header (kind + width mode) + its hint. */
+.oasbox-frame .oasbox-story-meta {
+	margin-top: var(--size-4-1);
+}
+
+.oasbox-frame .oasbox-meta-chip {
+	display: inline-block;
+	padding: var(--size-2-1) var(--size-4-1);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+}
+
+.oasbox-frame .oasbox-story-meta-hint {
+	margin-top: var(--size-4-1);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	line-height: 1.4;
+}
+
 /* Path rows — label | truncated path | Copy button */
 .oasbox-frame .oasbox-story-path {
 	display: flex;
@@ -371,31 +414,37 @@ body {
 	padding: var(--size-2-1) var(--size-4-2);
 	border-radius: var(--radius-s);
 	background: var(--background-modifier-hover);
+	border: 1px solid var(--background-modifier-border);
 	color: var(--text-normal);
 	font-size: var(--font-ui-smaller);
 	text-decoration: none;
 	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.oasbox-frame a.oasbox-variant:hover {
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
 }
 
 .oasbox-frame a.oasbox-variant.is-active {
 	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
-/* Notes and children */
+/* Notes and children (now inside labeled sections — no own padding/border). */
 .oasbox-frame .oasbox-story-notes {
-	padding: var(--size-4-2) var(--size-4-3);
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 	overflow-wrap: break-word;
-	border-bottom: 1px solid var(--background-modifier-border);
+	line-height: 1.5;
 }
 
 .oasbox-frame .oasbox-story-children {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--size-4-2);
-	padding: var(--size-4-2) var(--size-4-3);
 }
 
 .oasbox-frame a.oasbox-child {

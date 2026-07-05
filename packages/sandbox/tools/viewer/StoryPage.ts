@@ -12,9 +12,37 @@ function pathRow(label: string, path: string): ArrowExpression {
 		<div class="oasbox-story-path">
 			<span class="oasbox-path-label">${label}</span>
 			<code class="oasbox-path-code" title="${path}">${path}</code>
-			<button class="oasbox-copy" @click="${() => copyText(path)}">Copy</button>
+			<button class="oasbox-copy" title="Copy path to open in your editor" @click="${() => copyText(path)}">Copy</button>
 		</div>
 	`;
+}
+
+/** Human label + one-line explainer for how this story is presented in the
+ *  sandbox, derived from kind + fill/readableWidth. Mirrors the runtime model so
+ *  the viewer documents itself. */
+function presentationMeta(story: DiscoveredStory): { label: string; hint: string } {
+	if (story.kind === "component") {
+		return {
+			label: "Component",
+			hint: "Embedded UI — rendered centered in a canvas that fills the stage. Lives inside a View.",
+		};
+	}
+	if (story.readableWidth) {
+		return {
+			label: "View · readable width",
+			hint: "Fills the pane like a leaf; body capped at --file-line-width (~700px) and centered — Obsidian's readable line length.",
+		};
+	}
+	if (story.fill) {
+		return {
+			label: "View · fill",
+			hint: "Fills the full pane width like a real leaf — for editor/diff/canvas views. No pane-width control.",
+		};
+	}
+	return {
+		label: "View · fixed pane",
+		hint: "Opens at the standard side-panel width. Drag the Pane-width control to test other sizes.",
+	};
 }
 
 /** Metadata pane: story info, references, variants, notes, children.
@@ -25,17 +53,23 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 	const variant = story.variants[variantName];
 	const badge =
 		story.status === "live"
-			? html`<span class="oas-badge is-live">live</span>`
-			: html`<span class="oas-badge is-draft">draft</span>`;
+			? html`<span class="oas-badge is-live" title="Production-ready">live</span>`
+			: html`<span class="oas-badge is-draft" title="Still in development">draft</span>`;
+	const meta = presentationMeta(story);
 
 	return html`
 		<div class="oasbox-story">
 			<div class="oasbox-story-header">
 				<div class="oasbox-story-title">${story.title} ${badge}</div>
+				<div class="oasbox-story-meta">
+					<span class="oasbox-meta-chip" title="${meta.hint}">${meta.label}</span>
+				</div>
 				${story.description ? html`<div class="oasbox-story-desc">${story.description}</div>` : ""}
+				<div class="oasbox-story-meta-hint">${meta.hint}</div>
 			</div>
 			<div class="oasbox-story-section">
 				<div class="oasbox-section-label">References</div>
+				<div class="oasbox-section-hint">Where this lives. Copy a path to open it in your editor.</div>
 				${pathRow("component", story.componentPath)}
 				${pathRow("stories", story.storiesPath)}
 			</div>
@@ -43,6 +77,7 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 				variantNames.length > 1
 					? html`<div class="oasbox-story-section">
 						<div class="oasbox-section-label">Variants</div>
+						<div class="oasbox-section-hint">Click to switch — each is a separate render of this story.</div>
 						<div class="oasbox-variants">
 							${variantNames.map((name) => {
 								const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
@@ -54,10 +89,20 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 					: ""
 			}
 
-			${variant?.notes ? html`<div class="oasbox-story-notes">${variant.notes}</div>` : ""}
+			${
+				variant?.notes
+					? html`<div class="oasbox-story-section">
+						<div class="oasbox-section-label">Notes</div>
+						<div class="oasbox-story-notes">${variant.notes}</div>
+					</div>`
+					: ""
+			}
 			${
 				story.children.length > 0
-					? html`<div class="oasbox-story-children">
+					? html`<div class="oasbox-story-section">
+						<div class="oasbox-section-label">Sub-components</div>
+						<div class="oasbox-section-hint">Pieces this story composes — drill in to inspect each.</div>
+						<div class="oasbox-story-children">
 						${story.children.map((slug) => {
 							const child = findStory(slug);
 							const childHref = child ? storyPath(child) : `/components/${slug}`;
@@ -65,6 +110,7 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 								? html`<a class="oasbox-child" href="${childHref}">${child.title} →</a>`
 								: html`<span class="oasbox-child-missing">${slug} (missing story)</span>`;
 						})}
+						</div>
 					</div>`
 					: ""
 			}

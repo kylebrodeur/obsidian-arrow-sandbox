@@ -22,7 +22,7 @@ export const Toolbar = (): ArrowTemplate => html`
 			pageState.widthControl
 				? html`
 						<div class="oasbox-toolbar-divider"></div>
-						<span class="oasbox-toolbar-label">Pane width</span>
+						<span class="oasbox-toolbar-label" title="Simulates the width of the Obsidian pane (leaf) this view is mounted in. Drag to test your view at different pane sizes.">Pane width</span>
 						<input
 							class="oasbox-width-range"
 							type="range"
@@ -30,10 +30,13 @@ export const Toolbar = (): ArrowTemplate => html`
 							max="${() => window.innerWidth}"
 							.value="${() => String(layoutState.width)}"
 							@input="${onRangeInput}"
+							aria-label="Pane width in pixels"
+							title="Drag to resize the simulated pane"
 						/>
 						<span class="oasbox-width-readout">${() => `${layoutState.width}px`}</span>
+						<span class="oasbox-toolbar-label oasbox-preset-label" title="Jump to a common pane width">presets</span>
 						${WIDTH_PRESETS.map((width) =>
-							html`<button class="oasbox-preset" @click="${() => setWidth(width)}">${width}</button>`.key(
+							html`<button class="oasbox-preset" title="${`Set pane width to ${width}px`}" @click="${() => setWidth(width)}">${width}</button>`.key(
 								width
 							)
 						)}
@@ -42,7 +45,8 @@ export const Toolbar = (): ArrowTemplate => html`
 		<div class="oasbox-toolbar-divider"></div>
 		<button
 			class="clickable-icon oasbox-theme-toggle"
-			aria-label="Toggle theme"
+			aria-label="Toggle light/dark theme"
+			title="${() => (themeState.theme === "theme-dark" ? "Switch to light theme" : "Switch to dark theme")}"
 			@click="${toggleTheme}"
 		>${() => (themeState.theme === "theme-dark" ? "☾" : "☀")}</button>
 	</div>

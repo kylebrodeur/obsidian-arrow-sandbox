@@ -230,18 +230,57 @@ half-empty. But in Obsidian a view is mounted in a `WorkspaceLeaf` and **fills t
 editor/diff view uses the whole pane. The two existing view widths (default 420, `readableWidth` 820)
 couldn't express "use all available width."
 
-**Added `fill?: boolean` on views** (orthogonal to `readableWidth`; `fill` wins if both set): a fill
-view renders in a full-width canvas (`flex:1`, no resize handle) and the "Pane width" control hides
-(width is automatic) — matching how a real leaf behaves. Threaded through the same path as
-`readableWidth`: `stories.ts` (field + validator), `discovery.ts`, `routeToPage.ts` (`fillCanvas`),
-`client.ts` (`ViewCanvasFill` + `widthControl` gating), `sandbox.css` (`.oasbox-view-canvas-fill`),
-plus `oasbox generate view --fill`. DiffViewer sets `fill: true`.
+**Added `fill?: boolean` on views**: a fill view renders in a full-width canvas (`flex:1`, no resize
+handle) and the "Pane width" control hides (width is automatic) — matching how a real leaf behaves.
+Threaded through the same path as `readableWidth`: `stories.ts` (field + validator), `discovery.ts`,
+`routeToPage.ts` (`fillCanvas`), `client.ts` (`ViewCanvasFill` + `widthControl` gating), `sandbox.css`
+(`.oasbox-view-canvas-fill`), plus `oasbox generate view --fill`. DiffViewer sets `fill: true`.
 
 **Before → after** (same window): the diff went from clipped-in-420px to full-width, both columns
 complete. See [`diff-viewer-before-fill.png`](screenshots/diff-viewer-before-fill.png) vs the current
-DiffViewer shot above. Live-verified: fill canvas width fills the stage, pane-width control hidden, no
-resize handle, both CM6 editors intact. Tests: oasbox 34/34 (incl. `--fill` + `--fill` wins over
-`--editor`), sandbox 48/48, `check` green.
+DiffViewer shot above. Live-verified: fill canvas fills the stage, pane-width control hidden, no
+resize handle, both CM6 editors intact.
+
+---
+
+## Stage 7 — `readableWidth` fills the leaf + centers (Obsidian-honest) ✅
+
+Follow-on from the same review: a `readableWidth` view previously opened in a *fixed 820px pane*, so
+the readable column barely showed any margin. Obsidian's readable-line-length **fills the leaf** and
+centers the ~700px column with chrome full-bleed. Now **`readableWidth` implies fill**: the view fills
+the stage, `oas-readable-width` caps + centers the body, header/footer span full width, pane-width
+control hides. The vestigial `READABLE_VIEW_DEFAULT_WIDTH` (820) concept is gone. `--editor`
+(readableWidth = fill + cap) now wins over `--fill` (fill only). Verified in a wide window: chrome
+full-bleed, 700px column centered with real margins. See
+[`editor-view-before-fill.png`](screenshots/editor-view-before-fill.png) vs `editor-view.png`.
+
+## Stage 8 — Story controls: clearer + more explained ✅
+
+The controls were functional but under-explained. Improvements (both view + component pages,
+sandbox chrome only, no new deps):
+
+- **Toolbar:** "Pane width" gets a tooltip (it simulates the Obsidian leaf width); the range + presets
+  get `title`/`aria-label`s; a faint **PRESETS** group label precedes the preset buttons; the theme
+  toggle has a state-aware tooltip.
+- **Details pane — new metadata chip:** each story shows how it's presented — `Component`,
+  `View · fixed pane`, `View · fill`, or `View · readable width` — with a one-line hint. This makes the
+  viewer document the kind/`fill`/`readableWidth` model inline.
+- **Explained sections:** REFERENCES ("Where this lives. Copy a path to open it in your editor."),
+  VARIANTS ("Click to switch — each is a separate render of this story."), and a labeled
+  **Sub-components** section. Variants now have borders + hover so they read as interactive; NOTES is a
+  proper labeled section.
+
+No new *controls* were needed (the existing width/variant/theme controls suffice — they just needed
+explaining); the one addition is the informational metadata chip.
+
+![Improved controls — view](screenshots/controls-view.png)
+![Improved controls — component](screenshots/controls-component.png)
+
+_(One live catch worth noting: an initial toolbar edit used a partial attribute value
+`title="… ${width}px"` inside the preset `.map`, which tripped Arrow's "Invalid HTML position"
+footgun at **runtime** while `pnpm test` stayed green — a reminder that the footgun test doesn't catch
+every case and a cold-load render check is required. Fixed by making the title a whole-value
+expression.)_
 
 ---
 
@@ -251,13 +290,14 @@ resize handle, both CM6 editors intact. Tests: oasbox 34/34 (incl. `--fill` + `-
 viewer/model-polish + cleanup change (readableWidth model, `/views/<slug>` routing with wrong-prefix
 404s, pane-width gating, panel→pane terminology, dead-code removal) reaches a brand-new project via
 `create-obsidian-arrow@0.5.4` + `oasbox@0.1.1`, and `oasbox generate` emits the correct metadata.
-Live render clean, self-checks green (validate `ok`, 48/48 tests, build clean). The `fill` follow-up
-(Stage 6) is additionally verified live in the dev-repo sandbox.
+Live render clean, self-checks green (validate `ok`, 50 tests, build clean). The Stage 6–8 follow-ups
+(`fill`, readableWidth-fills, story controls) are additionally verified live in the dev-repo sandbox.
 
-**⚠️ New unreleased change:** the `fill` addition (Stage 6) touches `oasbox` (`generate --fill`) and
-the scaffold template. Before it reaches new/refreshed projects it needs another
-release: **bump `oasbox` (minor — new generate flag) and `create-obsidian-arrow` (patch — template),
-then republish** (oasbox first). The currently-published `0.1.1`/`0.5.4` predate `fill`.
+**⚠️ New unreleased changes (Stages 6–8):** `fill` + readableWidth-fills + the story-controls polish
+touch `oasbox` (`generate --fill`) and the scaffold template. Before they reach new/refreshed projects
+they need another release: **bump `oasbox` (minor — new `--fill` flag) and `create-obsidian-arrow`
+(patch — template), then republish** (oasbox first). The currently-published `0.1.1`/`0.5.4` predate
+all of Stages 6–8.
 
 **Not run (optional):** `refresh` on an older project — the propagation mechanism is documented in the
 [deprecation sweep](deprecation-sweep-2026-07-05.md); can demo on request.
