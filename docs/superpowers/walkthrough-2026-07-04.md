@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-04
 **Purpose:** An end-to-end, decision-explained tour of what was built, captured live for review.
-**Companion artifacts:** [spec](specs/2026-07-04-cli-monorepo-and-oasbox-design.md) · [plan](plans/2026-07-04-cli-monorepo-and-oasbox.md) · [diagrams reference](reference-diagrams.md) · [**system model & vocabulary**](system-model.md)
+**Companion artifacts:** [spec](specs/2026-07-04-cli-monorepo-and-oasbox-design.md) · [plan](plans/2026-07-04-cli-monorepo-and-oasbox.md) · [diagrams reference](reference-diagrams.md) · [**system model & vocabulary**](system-model.md) · [**terminology audit**](terminology-audit.md)
 
 **How this session runs:** one stage at a time; read-only/demo commands run live with output shown; mutating/outward actions shown-and-confirmed first; the user asks questions and gives feedback before advancing. This file is appended to as we go.
 
