@@ -98,13 +98,15 @@ Invoke via the local bin (`oasbox …`) or any PM: `pnpm oasbox …` / `npx oasb
 - **GitHub:** pushed `main` → `origin` (clean fast-forward `9eebb04..74e31be`). ✓
 - **npm prechecks:** auth = `kylebrodeur`; `create-obsidian-arrow` latest `0.5.1` → publishing `0.5.2` (clean bump); `oasbox` name free (404) → first publish `0.1.0`. Dry-runs clean (oasbox 11 files; coa 82 files incl. synced template pinning `oasbox ^0.1.0`).
 - **Publish order:** `oasbox@0.1.0` **then** `create-obsidian-arrow@0.5.2` (template pins the oasbox devDep).
-- **Publish commands** (tree must be clean + pushed so the git checks pass — we never use `--no-git-checks`). Run **oasbox first**:
+- **Publish commands** (tree clean + pushed so git checks pass — never `--no-git-checks`). npm enforces 2FA/OTP on publish, so the user runs these with a fresh `--otp` each (the assistant does not handle OTP tokens). **oasbox first**:
 
 ```sh
-cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/oasbox && pnpm publish
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/oasbox && pnpm publish --otp=<code>
 
-cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/create-obsidian-arrow && pnpm publish
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/create-obsidian-arrow && pnpm publish --otp=<code>
 ```
 - oasbox ships with a README as of this release; version stays `0.1.0` (never published, so no bump).
+- (Alternative to per-publish OTP: an npm automation/granular token in `~/.npmrc`, or disabling "require 2FA for publish" — then plain `pnpm publish` works.)
+- **PUBLISHED ✓ (2026-07-04)** — verified live on npm: `oasbox@0.1.0` (latest) and `create-obsidian-arrow@0.5.2`. The user ran the publishes (they always own `npm publish` + auth).
 *(captured live)*
 
