@@ -115,7 +115,7 @@ flowchart TB
 
 | Layer | We have now | Ships to plugin? | 🎯 Going for |
 |---|---|---|---|
-| Obsidian classes + `var(--…)` tokens | from `app.css` | n/a (Obsidian's) | ✅ prefer first |
+| Obsidian classes + `var(--…)` tokens | from `app.css` | n/a (Obsidian's) | ✅ prefer first, must pull css. the class reference in the sandbox viewer should have all of the classes you can use, and could link to obsidian documentationn for full additional details as neded. |
 | Utility classes `oas-*` | `src/utilities.css` (112) | ✅ (copy `utilities.css`) | ✅ keep — "utility classes" |
 | Structural utilities | `oas-shell-*`, `oas-readable-width` | ✅ | ✅ keep |
 | Component-scoped custom CSS | co-located `<Name>.css` | ✅ | ✅ keep — "component-scoped CSS" |
