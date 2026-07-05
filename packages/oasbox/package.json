@@ -1,6 +1,6 @@
 {
 	"name": "oasbox",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "In-project CLI for obsidian-arrow projects — generate, validate, test.",
 	"type": "module",
 	"bin": {
