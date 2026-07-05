@@ -180,3 +180,17 @@ Steps run in order; each result logged. Any breakage → **Findings & gaps** (bo
 
 ## Enhancements (future sessions)
 - **[chrome] Resizable/collapsible viewer chrome panels** — make the sidebar nav and the details/story-list panel independently **resizable + collapsible**, kept SEPARATE from the "Panel width" control (which stays artifact-only, since it measures what a ported view/component actually gets). Sandbox-chrome only (`tools/sandbox`, `oasbox-*`), so zero parity impact. Model: sidebar = collapse + drag-resize (auto-collapse when a details panel opens); details panel = drag-resize + manual collapse; persist widths in localStorage. A `<` collapse chevron already exists on the sidebar. Own small session. (Raised by user during Stage 4 with annotated screenshot.)
+
+### BUG (found in Stage 4) — /components shows view-kind stories
+- **Symptom:** `/components` lists `kind:"view"` stories (DiffViewer, ExampleView, SettingsPanel, EditorView, PanelView) alongside components.
+- **Root cause:** `tools/viewer/ComponentsIndex.ts` maps over ALL `stories` with no kind filter; `ViewsIndex.ts` correctly does `stories.filter(s => s.kind === "view")`.
+- **Fix:** in `ComponentsIndex.ts`, `const components = stories.filter(s => s.kind === "component")` and map over that (mirror ViewsIndex). One line.
+- **Scope:** pre-existing; shipped in published template (create-obsidian-arrow@0.5.2). Requires patch → `create:sync` → bump → republish to reach consumers. (Raised by user in Stage 4.)
+
+### Step 4.3 — generate view (panel surface)
+
+### BUG/design (found in Stage 4) — component canvas is pane-constrained, not filling
+- **Symptom:** viewing a `kind:"component"` (e.g. Badge) shows the component in a ~420px box (the "Panel width" value) with a resize handle and dead space to the right.
+- **Root cause:** `tools/router/client.ts` applies `layoutState.width` (the Panel-width control) to BOTH the component canvas and the view canvas. That width models an Obsidian pane — meaningful for views, not for standalone primitives.
+- **Desired:** view canvas → stays pane-width-constrained (Panel width = pane sim); component canvas → **fills remaining stage width** (primitive shown with room). Panel-width could optionally become an inner max-width for components, defaulting to fill.
+- **Scope:** pre-existing; shipped in template. Pairs with the `/components` filter bug → one **viewer-polish session** (patch → create:sync → bump → republish). (Raised by user in Stage 4.)
