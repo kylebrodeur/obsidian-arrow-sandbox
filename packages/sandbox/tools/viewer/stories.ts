@@ -23,7 +23,7 @@ export interface StoryDef {
 	 * src/components/Foo.ts), so set this for views (src/views/…) and for a
 	 * subcomponent defined inside its parent's file. */
 	componentPath?: string;
-	/** "view" = full pane frame. "component" = centered canvas with separate details panel.
+	/** "view" = full pane frame. "component" = centered canvas with separate details pane.
 	 *  Auto-detected from stories/ path if omitted. */
 	kind?: "view" | "component";
 	/** Views only. `true` renders the view at readable line length (Obsidian's

@@ -49,13 +49,18 @@ No Critical or Important findings. Three Minor items remain (below) — safe to 
 - Template mirror in sync (`readableWidth` in template `stories.ts`, `discovery.ts`,
   `EditorView.stories.ts`, AGENTS.md), per the audit's step-4 sequencing.
 
-## Open Minor findings (defer to a future polish commit)
+## Minor findings
 
-1. **Stale "panel" comments** (audit Theme 6, comment tail — the 🔴 UI labels are done, these are
-   comment-only):
-   - `tools/router/client.ts:43` — ViewCanvas doc still says "width controlled by panel slider".
-   - `tools/sandbox/layout.ts:4–5` — header comment still says "Sandbox-only panel sizing… side panels".
-   - `tools/viewer/StoryPage.ts:20` — doc still opens "Metadata panel:".
+### 1. Stale "panel" comments — ✅ FIXED (post-review)
+The 3 comments the review flagged from the diff (`client.ts:43`, `layout.ts:4–5`, `StoryPage.ts:20`)
+were already corrected in the merged tree. A whole-tree scan then found 5 remaining "panel" chrome
+stragglers, now changed to "pane": `frame.ts` (doc comment + `aria-label="Toggle details pane"`),
+`sandbox.css:103–104,281` (comments/section header), `stories.ts:26` (kind JSDoc). Propagated to the
+template via `pnpm create:sync`. `pnpm -F obsidian-arrow-sandbox check` green (51 tests +
+css/scope/imports). Remaining "panel" hits in the tree are semantically correct or in the docs record.
+
+### Still open (defer to a future polish commit)
+
 2. **Inert slider on component pages** — with `ComponentCanvas` at `flex:1`, the toolbar "Pane width"
    slider is a no-op on `kind: "component"` stories. This is the spec'd behavior ("component canvas
    fills"), just a mild UX oddity; consider hiding/disabling the slider for components later.
@@ -67,6 +72,6 @@ Trivia (not tracked): PanelView retitled "Views / Default View" vs the audit's s
 "Default (Full-Bleed) View" — full-bleed nature is still conveyed via the `readableWidth` docs.
 
 ## Suggested next-session scope
-- Clear the 3 Minor items above (comment sweep + slider-hide-for-components + optional
-  `/views/<slug>` route unification).
+- Item 1 (comment sweep) done. Two Minor items remain: slider-hide-for-components (item 2) and the
+  optional `/views/<slug>` route unification (item 3) — both need a design call, not a mechanical fix.
 - If the route scheme changes, update `ViewsIndex` links and `routeToPage` matching together.

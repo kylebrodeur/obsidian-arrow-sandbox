@@ -100,8 +100,8 @@ body {
 	background: var(--background-secondary);
 }
 
-/* Frame: resizable/collapsible story details panel. Width driven by inline style. */
-/* Story details frame — metadata panel, no view-header chrome. */
+/* Frame: resizable/collapsible story details pane. Width driven by inline style. */
+/* Story details frame — metadata pane, no view-header chrome. */
 .oasbox-frame {
 	position: relative;
 	flex: 0 0 auto;
@@ -278,7 +278,7 @@ body {
 	font-size: var(--font-ui-smaller);
 }
 
-/* ── Story details panel ─────────────────────────────────────── */
+/* ── Story details pane ─────────────────────────────────────── */
 
 .oasbox-frame .oasbox-story {
 	display: flex;

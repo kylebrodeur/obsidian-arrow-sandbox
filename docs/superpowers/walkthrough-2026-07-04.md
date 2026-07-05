@@ -247,6 +247,6 @@ whole-branch review: **GO** — model fidelity PASS, coherence PASS, commit mess
 See [**review-2026-07-05-viewer-model-polish.md**](review-2026-07-05-viewer-model-polish.md).
 
 **Still open (Minor, deferred to a future polish):**
-1. Stale "panel" comments in `client.ts:43`, `layout.ts:4–5`, `StoryPage.ts:20` (UI labels already fixed).
+1. ✅ Stale "panel" comments — fixed post-review (frame.ts/sandbox.css/stories.ts → "pane"; synced to template; check green).
 2. "Pane width" slider is a no-op on component stories (component canvas fills via `flex:1`) — consider hiding it for `kind:"component"`.
 3. Views still route under `/components/<slug>` — the audit's optional `/stories|/views/<slug>` unification was not done (index filtering was).
