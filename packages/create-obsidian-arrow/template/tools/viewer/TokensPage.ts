@@ -1,20 +1,47 @@
 import { component, html, reactive } from "@arrow-js/core";
+import type { ArrowExpression } from "@arrow-js/core";
 import { themeState } from "../sandbox/theme";
 import { copyText } from "./StoryPage";
+import { previewState, setPreview } from "./referencePreview";
 import type { TokenDecl } from "./token-utils";
 import { classifyValue, filterTokens, groupTokens } from "./token-utils";
 import { collectTokenDecls, resolveToken } from "./tokens";
 
 const state = reactive({ query: "" });
 
-function tokenRow(decl: TokenDecl) {
-	// Depend on themeState.theme so rows re-resolve when the theme toggles.
+function makeTokenPreview(decl: TokenDecl): () => ArrowExpression {
+	return () => {
+		const resolved = (): string => {
+			void themeState.theme;
+			return resolveToken(decl.name) || decl.value;
+		};
+		const kind = classifyValue(resolved());
+		if (kind === "color") {
+			return html`
+				<div class="oasbox-token-preview-swatch" style="${() => `background: ${resolved()};`}"></div>
+				<div class="oasbox-token-preview-value">${() => resolved()}</div>
+			`;
+		}
+		if (kind === "length") {
+			return html`
+				<div class="oasbox-token-preview-bar" style="${() => `width: ${resolved()};`}"></div>
+				<div class="oasbox-token-preview-value">${() => resolved()}</div>
+			`;
+		}
+		return html`
+			<div class="oasbox-token-preview-value oasbox-token-preview-value-other">${() => resolved()}</div>
+		`;
+	};
+}
+
+function tokenRow(decl: TokenDecl, groupLabel: string) {
 	const resolved = (): string => {
 		void themeState.theme;
 		return resolveToken(decl.name) || decl.value;
 	};
+	const key = `${groupLabel}:${decl.name}`;
 	return html`
-		<div class="oasbox-token-row">
+		<div class="${() => `oasbox-token-row${previewState.key === key ? " is-active" : ""}`}">
 			<code class="oasbox-token-name">${decl.name}</code>
 			<span class="oasbox-token-value">${() => resolved()}</span>
 			${() => {
@@ -28,6 +55,10 @@ function tokenRow(decl: TokenDecl) {
 				return html`<span class="oasbox-swatch-none"></span>`;
 			}}
 			<button class="oasbox-copy" @click="${() => copyText(`var(${decl.name})`)}">Copy</button>
+			<button
+				class="${() => `oasbox-preview${previewState.key === key ? " is-active" : ""}`}"
+				@click="${() => setPreview(key, decl.name, makeTokenPreview(decl))}"
+			>Preview</button>
 		</div>
 	`;
 }
@@ -58,7 +89,7 @@ export const TokensPage = component(() => {
 					: ""
 			}
 			<input
-				class="oasbox-token-filter"
+				class="oasbox-filter"
 				type="search"
 				placeholder="Filter tokens…"
 				.value="${() => state.query}"
@@ -73,7 +104,7 @@ export const TokensPage = component(() => {
 							<div class="vertical-tab-header-group-title">
 								${group.label} (${String(group.tokens.length)})
 							</div>
-							${group.tokens.map((decl) => tokenRow(decl))}
+							${group.tokens.map((decl) => tokenRow(decl, group.label))}
 						</div>
 					`.key(group.label)
 				)}

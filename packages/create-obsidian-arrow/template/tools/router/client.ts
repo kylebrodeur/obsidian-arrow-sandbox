@@ -1,7 +1,14 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
-import { applyDefaultWidth, layoutState, pageState, startResize } from "../sandbox/layout";
+import {
+	FRAME_DEFAULT_WIDTH,
+	applyDefaultFrameWidth,
+	applyDefaultWidth,
+	layoutState,
+	pageState,
+	startResize,
+} from "../sandbox/layout";
 import { Shell } from "../sandbox/shell";
 import type { Page } from "./routeToPage";
 import { routeToPage } from "./routeToPage";
@@ -79,6 +86,9 @@ export function startRouter(root: HTMLElement): void {
 		if (page.defaultWidth !== undefined) {
 			applyDefaultWidth(page.defaultWidth);
 		}
+		// Reset the details frame to this route's default width (wide for reference
+		// pages, narrow otherwise) unless the tester has dragged it this session.
+		applyDefaultFrameWidth(page.frameWidth ?? FRAME_DEFAULT_WIDTH);
 		root.replaceChildren();
 
 		let content: ArrowExpression;

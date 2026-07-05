@@ -12,8 +12,19 @@
 	height: 100%;
 }
 
-.oas-diff-viewer .cm-editor {
+/* MergeView nests the two editors in a flex row (cm-mergeViewEditors); it needs
+   an explicit height so the editors (height:100%) fill the container instead of
+   collapsing to content height and leaving empty space below. */
+.oas-diff-viewer .cm-mergeViewEditors {
 	height: 100%;
+}
+
+/* Obsidian's app.css forces height:auto !important on the CM6 editor inside a
+   MergeView (via .cm-mergeView + CM6's generated base-theme class), collapsing
+   it to content height. Match that with an equal-or-higher specificity selector
+   + !important so the editor fills the pane instead of leaving empty space. */
+.oas-diff-viewer .cm-mergeView .cm-editor {
+	height: 100% !important;
 	background: var(--background-primary);
 	color: var(--text-normal);
 }
