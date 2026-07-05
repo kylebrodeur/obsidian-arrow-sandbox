@@ -214,9 +214,10 @@ export default defineStories({
  * @returns {{ created: string[] }}
  */
 export function generateView(root, name, opts = {}) {
-	const isFill = Boolean(opts.fill);
-	// `fill` and `readableWidth` are mutually exclusive; fill wins.
-	const isEditor = Boolean(opts.editor) && !isFill;
+	// `readableWidth` (--editor) is fill + a readable-width content cap; `fill`
+	// is fill without the cap. If both flags are passed, the capped variant wins.
+	const isEditor = Boolean(opts.editor);
+	const isFill = Boolean(opts.fill) && !isEditor;
 
 	const viewDir = path.join(root, "src", "views", name);
 	const tsAbs = path.join(viewDir, `${name}.ts`);

@@ -1,7 +1,7 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
-import { READABLE_VIEW_DEFAULT_WIDTH, VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
+import { VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
@@ -103,7 +103,12 @@ export function routeToPage(url: string): Page | Redirect {
 		const requested = searchParams.get("variant");
 		const variantName = requested ?? Object.keys(story.variants)[0];
 		const isView = story.kind === "view";
-		const fills = isView && story.fill;
+		// A view fills the full stage (like a real Obsidian leaf) when it either
+		// opts in with `fill`, or uses `readableWidth` — the readable column is
+		// centered within the full leaf width via oas-readable-width, so the view
+		// must fill to center correctly (chrome full-bleed, column capped). Only a
+		// plain default view uses the fixed sandbox pane width.
+		const fills = isView && (story.fill || story.readableWidth);
 		return {
 			status: story.variants[variantName] ? 200 : 404,
 			title: `${story.title} · ${APP_NAME}`,
@@ -114,11 +119,7 @@ export function routeToPage(url: string): Page | Redirect {
 			viewCanvas: isView,
 			fillCanvas: fills,
 			// A filling view sizes to the stage automatically → no fixed default width.
-			defaultWidth: fills
-				? undefined
-				: story.readableWidth
-					? READABLE_VIEW_DEFAULT_WIDTH
-					: VIEW_DEFAULT_WIDTH,
+			defaultWidth: fills ? undefined : VIEW_DEFAULT_WIDTH,
 		};
 	}
 

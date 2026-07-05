@@ -26,14 +26,18 @@ export interface StoryDef {
 	/** "view" = full pane frame. "component" = centered canvas with separate details pane.
 	 *  Auto-detected from stories/ path if omitted. */
 	kind?: "view" | "component";
-	/** Views only. `true` renders the view at readable line length (Obsidian's
-	 *  readable-line-length setting) via `oas-readable-width`. Default full-bleed. */
+	/** Views only. `true` caps the body at Obsidian's readable line length
+	 *  (`--file-line-width`, ~700px) and centers it via `oas-readable-width`, with
+	 *  chrome full-bleed — the readable-line-length setting of a MarkdownView. The
+	 *  view fills the stage (like a real leaf) so the column centers in the full
+	 *  width; the "Pane width" control hides. Implies fill; combine with a
+	 *  `.oas-readable-width` wrapper in the body. */
 	readableWidth?: boolean;
-	/** Views only. `true` renders the view filling the full available stage width
-	 *  (like a real leaf/pane in Obsidian), instead of the sandbox's fixed pane
-	 *  width. Use for editor/diff/canvas-style views that need all the room they
-	 *  can get. The "Pane width" control hides (width is automatic). Mutually
-	 *  exclusive with `readableWidth`; if both are set, `fill` wins. */
+	/** Views only. `true` fills the full available stage width (like a real leaf),
+	 *  with no content cap — for editor/diff/canvas-style views that want all the
+	 *  room. The "Pane width" control hides (width is automatic). `readableWidth`
+	 *  is the capped-and-centered variant of this; a plain view uses the fixed
+	 *  sandbox pane width instead. */
 	fill?: boolean;
 	/** Wraps the rendered variant — use for ancestor class context.
 	 *  Example: (content) => html`<div class="my-shell">${content}</div>` */

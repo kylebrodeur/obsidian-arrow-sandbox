@@ -134,11 +134,10 @@ export function startFrameResize(event: Event): void {
 	document.addEventListener("mouseup", onUp);
 }
 
-/** Sensible starting pane width per view. Views without readableWidth open at
- * the standard pane width; readableWidth views open wider so the centered
- * column is visible (the pane must exceed --file-line-width, 700px). */
+/** Starting pane width for a plain (fixed-width) view — the standard side-panel
+ * width. `fill` and `readableWidth` views ignore this and fill the stage (their
+ * width is automatic, like a real leaf). */
 export const VIEW_DEFAULT_WIDTH = 420;
-export const READABLE_VIEW_DEFAULT_WIDTH = 820;
 
 /** `userAdjusted` flips true the first time the tester drags the handle; after
  * that we stop applying per-page defaults so their chosen width sticks. */

@@ -116,16 +116,16 @@ test("generate view Fizz --fill sets fill:true in story and does NOT wrap oas-re
 	assert.doesNotMatch(story, /readableWidth/);
 });
 
-test("generate view --fill wins over --editor (fill only, no readable-width)", () => {
+test("generate view --editor wins over --fill (readableWidth is fill + cap)", () => {
 	const root = makeTmpProject();
 	generateView(root, "Buzz", { fill: true, editor: true });
 
 	const ts = fs.readFileSync(path.join(root, "src/views/Buzz/Buzz.ts"), "utf8");
-	assert.doesNotMatch(ts, /oas-readable-width/);
+	assert.match(ts, /oas-readable-width/);
 
 	const story = fs.readFileSync(path.join(root, "stories/views/Buzz.stories.ts"), "utf8");
-	assert.match(story, /fill: true/);
-	assert.doesNotMatch(story, /readableWidth/);
+	assert.match(story, /readableWidth: true/);
+	assert.doesNotMatch(story, /fill: true/);
 });
 
 test("generate view story has src import before tools import", () => {
