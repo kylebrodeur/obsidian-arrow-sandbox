@@ -4,8 +4,8 @@ import { MIN_WIDTH, WIDTH_PRESETS, layoutState, pageState, setWidth } from "./la
 import { themeState, toggleTheme } from "./theme";
 
 /**
- * Sandbox toolbar: home, breadcrumb, panel-width controls, and theme toggle.
- * All sandbox-global chrome lives here so the story panels stay content-only.
+ * Sandbox toolbar: home, breadcrumb, pane-width controls, and theme toggle.
+ * All sandbox-global chrome lives here so the story panes stay content-only.
  */
 const onRangeInput = (event: Event): void => {
 	setWidth(Number((event.target as HTMLInputElement).value));

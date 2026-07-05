@@ -165,7 +165,7 @@ export function setWidth(px: number): void {
 	layoutState.width = Math.min(maxWidth(), Math.max(MIN_WIDTH, Math.round(px)));
 }
 
-/** Start a drag-resize from the panel's edge handle. Typed as `Event` so it
+/** Start a drag-resize from the pane's edge handle. Typed as `Event` so it
  * binds directly to Arrow's `@mousedown` handler signature. */
 export function startResize(event: Event): void {
 	event.preventDefault();
