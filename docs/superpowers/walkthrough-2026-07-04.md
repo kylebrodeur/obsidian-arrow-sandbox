@@ -1,0 +1,97 @@
+# Guided Walkthrough — CLI Monorepo + oasbox
+
+**Date:** 2026-07-04
+**Purpose:** An end-to-end, decision-explained tour of what was built, captured live for review.
+**Companion artifacts:** [spec](specs/2026-07-04-cli-monorepo-and-oasbox-design.md) · [plan](plans/2026-07-04-cli-monorepo-and-oasbox.md)
+
+**How this session runs:** one stage at a time; read-only/demo commands run live with output shown; mutating/outward actions shown-and-confirmed first; the user asks questions and gives feedback before advancing. This file is appended to as we go.
+
+**Not shipped:** lives under `docs/superpowers/` (excluded from the scaffold template), so it's a source-repo review artifact only.
+
+## Itinerary
+1. Orientation & the monorepo
+2. Scaffolding a new project (`create-obsidian-arrow create`)
+3. The scaffolded project (standalone structure)
+4. `oasbox` daily driver (generate / validate / test / dev)
+5. The `surface` model (panel vs editor vs sandbox-chrome)
+6. Refresh lifecycle (`create-obsidian-arrow refresh`)
+7. Publish & sync (`create:sync`, template reassembly, `prepack`)
+8. Verification & history cleanup
+
+---
+
+## Stage 1 — Orientation & the monorepo
+
+### Layout (structure tree)
+```
+obsidian-arrow-sandbox/            root — private pnpm workspace (packages/*)
+├─ packages/
+│  ├─ sandbox/                     obsidian-arrow-sandbox (private) · the Arrow dev app
+│  ├─ create-obsidian-arrow/       PUBLISHED · bin: create-obsidian-arrow · + template/
+│  └─ oasbox/                      PUBLISHED · bin: oasbox · commander+chalk
+├─ skills/                         8 skills · shared · installed separately (not shipped)
+└─ docs/                           workflow/prompts (ship) · superpowers/ (dev artifacts)
+```
+
+### Layout (diagram)
+```mermaid
+flowchart TB
+  subgraph ROOT["root — private pnpm workspace"]
+    direction TB
+    WS["pnpm-workspace.yaml<br/>packages/*"]
+    subgraph PKGS["packages/"]
+      SB["sandbox<br/>(private) — Arrow dev app"]
+      COA["create-obsidian-arrow<br/>(published) — scaffolder + template/"]
+      OB["oasbox<br/>(published) — in-project CLI"]
+    end
+    SK["skills/ (8, shared)"]
+    DOCS["docs/ (workflow/prompts + superpowers)"]
+  end
+  SB -. "create:sync mirrors into" .-> COA
+```
+
+### Two CLIs, two invocation models
+```mermaid
+flowchart LR
+  DEV(["you / an agent"])
+  subgraph LIFE["create-obsidian-arrow — lifecycle (ephemeral: npx/bunx)"]
+    C1["create &lt;dir&gt;"]
+    C2["refresh [dir]"]
+  end
+  subgraph DAILY["oasbox — daily driver (pinned local devDep)"]
+    O1["generate component/view/story"]
+    O2["validate"]
+    O3["test / dev"]
+  end
+  DEV --> LIFE
+  DEV --> DAILY
+  LIFE -. "scaffolds the project<br/>oasbox then works inside it" .-> DAILY
+```
+
+### Decisions
+- **Monorepo:** the scaffolder's `template/` is a snapshot of the sandbox; one workspace lets us dev/test the CLIs against the live app and regenerate the template via `create:sync`. Packages still publish independently — the workspace never leaks to consumers.
+- **Two CLIs, not one:** different moments. `create-obsidian-arrow` = lifecycle (bundles the template, used rarely); `oasbox` = daily driver (generate/validate, used constantly). Split → each single-purpose, each invoked the way that fits (ephemeral vs pinned-local — Stages 2–3).
+- **`packages/*` layout:** conventional, unambiguous boundaries; root is pure `pnpm -r` orchestration. `skills/` + `docs/` stay at root (shared / dev artifacts).
+
+### oasbox commands (preview — full tour in Stage 4)
+| Command | Does | Notes |
+|---|---|---|
+| `oasbox generate component <Name> [--css]` | scaffold a primitive → `src/components/<Name>/` | `Parent/Child` → view-scoped component in `src/views/<Parent>/` |
+| `oasbox generate view <Name> [--editor]` | scaffold a full-pane view (+ story) | `--editor` → `surface:"editor"` readable-width (Stage 5) |
+| `oasbox generate story <Name> [--kind view\|component]` | story file only, for existing src | |
+| `oasbox validate [--json]` | css/scope/imports + typecheck | `--json` = machine-readable |
+| `oasbox test` / `oasbox dev` | pass-throughs to the project's PM | PM auto-detected from lockfile |
+
+Invoke via the local bin (`oasbox …`) or any PM: `pnpm oasbox …` / `npx oasbox …` / `bunx oasbox …`.
+
+### Links
+- Project README: [`README.md`](../../README.md) (root; also overlaid into scaffolds)
+- Monorepo dev guide: [`CONTRIBUTING.md`](../../CONTRIBUTING.md)
+- Agent operating guide: [`AGENTS.md`](../../AGENTS.md)
+- Authoring skill: [`skills/obsidian-arrow-stories/SKILL.md`](../../skills/obsidian-arrow-stories/SKILL.md)
+- Design spec / plan: [`spec`](specs/2026-07-04-cli-monorepo-and-oasbox-design.md) · [`plan`](plans/2026-07-04-cli-monorepo-and-oasbox.md)
+
+### Q&A / feedback
+- **Publish decision:** push to GitHub, then `npm publish` what needs publishing (`create-obsidian-arrow`, `oasbox`) before Stage 2. See "Release" notes below.
+*(captured live)*
+
