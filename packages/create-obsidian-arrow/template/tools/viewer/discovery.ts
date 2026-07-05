@@ -22,6 +22,7 @@ export interface DiscoveredStory {
 	status: "live" | "draft";
 	kind: "view" | "component";
 	readableWidth: boolean;
+	fill: boolean;
 	decorator?: (content: ArrowExpression) => ArrowExpression;
 }
 
@@ -59,6 +60,7 @@ for (const [globKey, mod] of Object.entries(modules)) {
 		status: def.status ?? "draft",
 		kind: def.kind ?? autoKind,
 		readableWidth: def.readableWidth ?? false,
+		fill: def.fill ?? false,
 		decorator: def.decorator,
 	});
 }

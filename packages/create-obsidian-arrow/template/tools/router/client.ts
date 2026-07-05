@@ -50,6 +50,16 @@ function ViewCanvas(content: ArrowExpression): ArrowExpression {
 	`;
 }
 
+/** Fill view canvas: a view that uses the full available stage width (like a real
+ *  leaf) — no fixed pane width, no resize handle. For editor/diff/canvas views. */
+function ViewCanvasFill(content: ArrowExpression): ArrowExpression {
+	return html`
+		<div class="oasbox-view-canvas oasbox-view-canvas-fill" style="flex:1">
+			${content}
+		</div>
+	`;
+}
+
 export function startRouter(root: HTMLElement): void {
 	const render = (url: string): void => {
 		let resolved = routeToPage(url);
@@ -63,8 +73,9 @@ export function startRouter(root: HTMLElement): void {
 		const page: Page = resolved;
 		document.title = page.title;
 		pageState.breadcrumb = page.breadcrumb;
-		// Width control only applies to the view canvas; the component canvas fills.
-		pageState.widthControl = page.viewCanvas === true;
+		// Width control applies only to a fixed-width view canvas — not the component
+		// canvas (fills) nor a fill view (width is automatic).
+		pageState.widthControl = page.viewCanvas === true && page.fillCanvas !== true;
 		if (page.defaultWidth !== undefined) {
 			applyDefaultWidth(page.defaultWidth);
 		}
@@ -72,7 +83,11 @@ export function startRouter(root: HTMLElement): void {
 
 		let content: ArrowExpression;
 		if (page.sidebar && page.canvas) {
-			const canvasEl = page.viewCanvas ? ViewCanvas(page.canvas) : ComponentCanvas(page.canvas);
+			const canvasEl = page.viewCanvas
+				? page.fillCanvas
+					? ViewCanvasFill(page.canvas)
+					: ViewCanvas(page.canvas)
+				: ComponentCanvas(page.canvas);
 			content = html`${page.sidebar}${Frame(page.view)}${canvasEl}`;
 		} else if (page.sidebar) {
 			content = html`${page.sidebar}${Frame(page.view)}`;

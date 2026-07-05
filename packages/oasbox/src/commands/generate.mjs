@@ -214,7 +214,9 @@ export default defineStories({
  * @returns {{ created: string[] }}
  */
 export function generateView(root, name, opts = {}) {
-	const isEditor = Boolean(opts.editor);
+	const isFill = Boolean(opts.fill);
+	// `fill` and `readableWidth` are mutually exclusive; fill wins.
+	const isEditor = Boolean(opts.editor) && !isFill;
 
 	const viewDir = path.join(root, "src", "views", name);
 	const tsAbs = path.join(viewDir, `${name}.ts`);
@@ -265,13 +267,17 @@ export const state = reactive({
 });
 `;
 
-	const readableWidthLine = isEditor ? "\treadableWidth: true,\n" : "";
+	const widthLine = isFill
+		? "\tfill: true,\n"
+		: isEditor
+			? "\treadableWidth: true,\n"
+			: "";
 	const storyContent = `import { ${name} } from "../../src/views/${name}/${name}";
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
 \tkind: "view",
-${readableWidthLine}\tdescription: "TODO: describe ${name}.",
+${widthLine}\tdescription: "TODO: describe ${name}.",
 \tstatus: "draft",
 \tvariants: {
 \t\tdefault: () => ${name}(),
@@ -374,6 +380,7 @@ export function registerGenerate(program) {
 	g.command("view <name>")
 		.description("generate a view scaffold")
 		.option("--editor", "wrap body in oas-readable-width (readable line length)")
+		.option("--fill", "view fills the full stage width like a real leaf (fill: true)")
 		.action((name, opts, cmd) => {
 			const json = cmd.optsWithGlobals().json;
 			try {

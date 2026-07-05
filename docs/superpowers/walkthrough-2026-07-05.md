@@ -216,8 +216,32 @@ Header (+ "New item" CTA) and a keyed list of items with row actions. ✓
 
 **DiffViewer** — `Editor / DiffViewer` · variants markdown/code. CodeMirror 6 MergeView side-by-side
 diff (notes-draft.md ↔ notes-revised.md) with red/green change gutters + Accept/Reject actions;
-exercises the async `boundary()` path. ✓
+exercises the async `boundary()` path. ✓ **Now uses `fill: true` (see below)** so both diff columns
+get the full stage width instead of being clipped in the fixed pane.
 ![DiffViewer](screenshots/diff-viewer.png)
+
+---
+
+## Stage 6 — Model follow-up: `fill?: boolean` for full-leaf views ✅
+
+The visual sweep surfaced a real gap: **DiffViewer** is a view, so it rendered in the fixed
+pane-width view canvas (420px default) — which clipped its side-by-side diff and left the stage
+half-empty. But in Obsidian a view is mounted in a `WorkspaceLeaf` and **fills the leaf**; an
+editor/diff view uses the whole pane. The two existing view widths (default 420, `readableWidth` 820)
+couldn't express "use all available width."
+
+**Added `fill?: boolean` on views** (orthogonal to `readableWidth`; `fill` wins if both set): a fill
+view renders in a full-width canvas (`flex:1`, no resize handle) and the "Pane width" control hides
+(width is automatic) — matching how a real leaf behaves. Threaded through the same path as
+`readableWidth`: `stories.ts` (field + validator), `discovery.ts`, `routeToPage.ts` (`fillCanvas`),
+`client.ts` (`ViewCanvasFill` + `widthControl` gating), `sandbox.css` (`.oasbox-view-canvas-fill`),
+plus `oasbox generate view --fill`. DiffViewer sets `fill: true`.
+
+**Before → after** (same window): the diff went from clipped-in-420px to full-width, both columns
+complete. See [`diff-viewer-before-fill.png`](screenshots/diff-viewer-before-fill.png) vs the current
+DiffViewer shot above. Live-verified: fill canvas width fills the stage, pane-width control hidden, no
+resize handle, both CM6 editors intact. Tests: oasbox 34/34 (incl. `--fill` + `--fill` wins over
+`--editor`), sandbox 48/48, `check` green.
 
 ---
 
@@ -227,10 +251,16 @@ exercises the async `boundary()` path. ✓
 viewer/model-polish + cleanup change (readableWidth model, `/views/<slug>` routing with wrong-prefix
 404s, pane-width gating, panel→pane terminology, dead-code removal) reaches a brand-new project via
 `create-obsidian-arrow@0.5.4` + `oasbox@0.1.1`, and `oasbox generate` emits the correct metadata.
-Live render clean, self-checks green (validate `ok`, 48/48 tests, build clean).
+Live render clean, self-checks green (validate `ok`, 48/48 tests, build clean). The `fill` follow-up
+(Stage 6) is additionally verified live in the dev-repo sandbox.
 
-**Not run (optional):** Stage 6 `refresh` on an older project — the propagation mechanism is
-documented in the [deprecation sweep](deprecation-sweep-2026-07-05.md); can demo on request.
+**⚠️ New unreleased change:** the `fill` addition (Stage 6) touches `oasbox` (`generate --fill`) and
+the scaffold template. Before it reaches new/refreshed projects it needs another
+release: **bump `oasbox` (minor — new generate flag) and `create-obsidian-arrow` (patch — template),
+then republish** (oasbox first). The currently-published `0.1.1`/`0.5.4` predate `fill`.
+
+**Not run (optional):** `refresh` on an older project — the propagation mechanism is documented in the
+[deprecation sweep](deprecation-sweep-2026-07-05.md); can demo on request.
 
 **Follow-up (dev repo only, not blocking):** the husky/lint-staged pre-commit hook did a
 `git stash`/`reset` that twice discarded rewritten history this session (worked around with

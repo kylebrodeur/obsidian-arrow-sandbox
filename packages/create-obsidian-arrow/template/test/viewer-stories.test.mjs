@@ -67,6 +67,18 @@ test("validateStoryDef rejects invalid readableWidth", () => {
 	assert.match(r.reason, /readableWidth/);
 });
 
+test("validateStoryDef accepts fill: true and fill: false", () => {
+	const base = { variants: { default: () => {} } };
+	assert.deepEqual(validateStoryDef({ ...base, fill: true }), { ok: true });
+	assert.deepEqual(validateStoryDef({ ...base, fill: false }), { ok: true });
+});
+
+test("validateStoryDef rejects invalid fill", () => {
+	const r = validateStoryDef({ variants: { default: () => {} }, fill: "yes" });
+	assert.equal(r.ok, false);
+	assert.match(r.reason, /fill/);
+});
+
 test("validateStoryDef accepts decorator function", () => {
 	const r = validateStoryDef({
 		variants: { default: () => {} },

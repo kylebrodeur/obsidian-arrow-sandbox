@@ -71,9 +71,10 @@ console.log(result);
 export default defineStories({
 	title: "Editor / DiffViewer",
 	description:
-		"Full-pane diff editor using CodeMirror 6 MergeView. Header shows file labels and accept/reject actions. Body fills the remaining height — CM6 manages internal scrolling.",
+		"Full-pane diff editor using CodeMirror 6 MergeView. Header shows file labels and accept/reject actions. Body fills the remaining height — CM6 manages internal scrolling. `fill: true` so the side-by-side diff uses the full stage width (like a real leaf).",
 	status: "live",
 	kind: "view",
+	fill: true,
 	componentPath: "src/views/DiffViewer/DiffViewerView.ts",
 	variants: {
 		markdown: () =>

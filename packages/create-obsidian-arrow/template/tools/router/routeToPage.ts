@@ -26,8 +26,13 @@ export interface Page {
 	canvas?: ArrowExpression;
 	/** When true the canvas renders full-height (view story), not centered (component story). */
 	viewCanvas?: boolean;
+	/** When true a view fills the full available stage width instead of the fixed
+	 * pane width (like a real leaf) — for editor/diff/canvas-style views. The
+	 * pane-width control hides. Only meaningful with `viewCanvas`. */
+	fillCanvas?: boolean;
 	/** Preferred initial pane width for this route (sandbox chrome). Applied by
-	 * the client router until the tester drags the resize handle. */
+	 * the client router until the tester drags the resize handle. Omitted when
+	 * the view fills (width is automatic). */
 	defaultWidth?: number;
 }
 
@@ -97,6 +102,8 @@ export function routeToPage(url: string): Page | Redirect {
 		}
 		const requested = searchParams.get("variant");
 		const variantName = requested ?? Object.keys(story.variants)[0];
+		const isView = story.kind === "view";
+		const fills = isView && story.fill;
 		return {
 			status: story.variants[variantName] ? 200 : 404,
 			title: `${story.title} · ${APP_NAME}`,
@@ -104,8 +111,14 @@ export function routeToPage(url: string): Page | Redirect {
 			view: StoryPageDetails(story, variantName),
 			sidebar: ViewerSidebar(storyPath(story)),
 			canvas: StoryPageCanvas(story, variantName),
-			viewCanvas: story.kind === "view",
-			defaultWidth: story.readableWidth ? READABLE_VIEW_DEFAULT_WIDTH : VIEW_DEFAULT_WIDTH,
+			viewCanvas: isView,
+			fillCanvas: fills,
+			// A filling view sizes to the stage automatically → no fixed default width.
+			defaultWidth: fills
+				? undefined
+				: story.readableWidth
+					? READABLE_VIEW_DEFAULT_WIDTH
+					: VIEW_DEFAULT_WIDTH,
 		};
 	}
 

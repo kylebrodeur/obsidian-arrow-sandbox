@@ -29,6 +29,12 @@ export interface StoryDef {
 	/** Views only. `true` renders the view at readable line length (Obsidian's
 	 *  readable-line-length setting) via `oas-readable-width`. Default full-bleed. */
 	readableWidth?: boolean;
+	/** Views only. `true` renders the view filling the full available stage width
+	 *  (like a real leaf/pane in Obsidian), instead of the sandbox's fixed pane
+	 *  width. Use for editor/diff/canvas-style views that need all the room they
+	 *  can get. The "Pane width" control hides (width is automatic). Mutually
+	 *  exclusive with `readableWidth`; if both are set, `fill` wins. */
+	fill?: boolean;
 	/** Wraps the rendered variant — use for ancestor class context.
 	 *  Example: (content) => html`<div class="my-shell">${content}</div>` */
 	decorator?: (content: ArrowExpression) => ArrowExpression;
@@ -88,6 +94,11 @@ export function validateStoryDef(def: unknown): ValidationResult {
 	if ("readableWidth" in def) {
 		if (typeof def.readableWidth !== "boolean") {
 			return { ok: false, reason: '"readableWidth" must be a boolean' };
+		}
+	}
+	if ("fill" in def) {
+		if (typeof def.fill !== "boolean") {
+			return { ok: false, reason: '"fill" must be a boolean' };
 		}
 	}
 	if ("decorator" in def) {

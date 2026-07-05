@@ -425,6 +425,13 @@ body {
 	background: var(--background-primary);
 }
 
+/* Fill view canvas: takes all remaining stage width (like a real leaf) instead
+   of a fixed pane width. Set for views with `fill: true` (editor/diff/canvas). */
+.oasbox-view-canvas-fill {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
 /* Reference index: token rows and class previews. */
 .oasbox-frame input.oasbox-token-filter {
 	width: 100%;
