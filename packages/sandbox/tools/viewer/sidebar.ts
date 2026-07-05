@@ -1,11 +1,10 @@
-import { html, reactive } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { chromeState, startSidebarResize, toggleSidebarCollapsed } from "../sandbox/layout";
 
 /**
  * Viewer navigation sidebar. Sandbox chrome — never ports to a plugin.
  */
-
-const sidebarState = reactive({ collapsed: false });
 
 function navClass(active: boolean): string {
 	return active
@@ -13,20 +12,19 @@ function navClass(active: boolean): string {
 		: "vertical-tab-nav-item oasbox-nav-item";
 }
 
-function toggleSidebar(): void {
-	sidebarState.collapsed = !sidebarState.collapsed;
-}
-
 export function ViewerSidebar(activePath: string): ArrowExpression {
 	const onComponents = activePath.startsWith("/components");
 	const onViews = activePath.startsWith("/views");
 	return html`
-		<nav class="${() => `oasbox-sidebar${sidebarState.collapsed ? " is-collapsed" : ""}`}">
+		<nav
+			class="${() => `oasbox-sidebar${chromeState.sidebarCollapsed ? " is-collapsed" : ""}`}"
+			style="${() => (chromeState.sidebarCollapsed ? "" : `flex-basis:${chromeState.sidebarWidth}px`)}"
+		>
 			<button
 				class="oasbox-sidebar-toggle clickable-icon"
 				aria-label="Toggle sidebar"
-				@click="${toggleSidebar}"
-			>${() => (sidebarState.collapsed ? "›" : "‹")}</button>
+				@click="${toggleSidebarCollapsed}"
+			>${() => (chromeState.sidebarCollapsed ? "›" : "‹")}</button>
 			<div class="oasbox-sidebar-content">
 				<div class="vertical-tab-header-group">
 					<div class="vertical-tab-header-group-title">Sandbox</div>
@@ -39,6 +37,11 @@ export function ViewerSidebar(activePath: string): ArrowExpression {
 					<a class="${navClass(activePath === "/reference/classes")}" href="/reference/classes">Classes</a>
 				</div>
 			</div>
+			<div
+				class="oasbox-sidebar-resize-handle"
+				aria-hidden="true"
+				@mousedown="${startSidebarResize}"
+			></div>
 		</nav>
 	`;
 }
