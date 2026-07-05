@@ -2,7 +2,7 @@ import { html } from "@arrow-js/core";
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
-	title: "Views / Editor View",
+	title: "Views / Readable-Width View",
 	description:
 		"Note/document view at readable line width. Full-bleed header + footer with the body content capped at --file-line-width via oas-readable-width. Copy this for any editor- or reader-style view; scaffold with `pnpm create:view <Name> --editor`.",
 	status: "live",

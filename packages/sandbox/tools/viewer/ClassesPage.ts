@@ -16,7 +16,19 @@ export const ClassesPage = component(() => {
 			${classGroups.map(
 				(group) => html`
 				<div class="oasbox-class-group">
-					<div class="vertical-tab-header-group-title">${group.label}</div>
+					<div class="oasbox-class-group-header">
+						<div class="vertical-tab-header-group-title">${group.label}</div>
+						${
+							group.docs
+								? html`<a
+									class="oasbox-class-docs-link"
+									href="${group.docs}"
+									target="_blank"
+									rel="noopener noreferrer"
+								>docs ↗</a>`
+								: html``
+						}
+					</div>
 					${group.entries.map(
 						(entry) => html`
 						<div class="oasbox-class-entry">

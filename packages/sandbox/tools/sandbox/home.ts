@@ -70,7 +70,7 @@ export const Home = component((): ArrowTemplate => {
 
 			<div class="setting-item">
 				<div class="setting-item-info">
-					<div class="setting-item-name">Theme / panel</div>
+					<div class="setting-item-name">Theme / pane</div>
 					<div class="setting-item-description">
 						${() => `${themeState.theme} · ${layoutState.width}px`}
 					</div>
