@@ -64,10 +64,6 @@ export function routeToPage(url: string): Page | Redirect {
 		return { status: 200, title: APP_NAME, breadcrumb: APP_NAME, view: Home() };
 	}
 
-	if (pathname === "/example") {
-		return { redirect: "/components/settings-panel" };
-	}
-
 	if (pathname === "/components" || pathname === "/components/") {
 		return {
 			status: 200,

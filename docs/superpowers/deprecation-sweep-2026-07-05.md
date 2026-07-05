@@ -27,11 +27,13 @@ consumers; `buildStoryTree` existed only to feed it (+ its own tests). Tested-bu
 exactly the cruft to drop. Test count 51 → 48. `story.children` (the field) and its inline rendering
 are unaffected and stay.
 
+### `/example` → `/components/settings-panel` redirect — DELETED
+`tools/router/routeToPage.ts`. A back-compat shim from the removed examples-registry era. No in-repo
+links pointed at it (grep-verified across code + docs). Removed as part of "do all cleanup"; only
+externally-shared `/example` bookmarks would now 404, and none are known.
+
 ## Kept intentionally (flagged but NOT dead)
 
-- **`/example` → `/components/settings-panel` redirect** (`routeToPage.ts`). A back-compat shim from
-  the removed examples-registry era (git `9580633`). Cheap insurance for old bookmarks; near-zero
-  cost. **Optional future removal** — see migration plan below. Left in place for now.
 - **`ICON_MAP` export** (`src/components/icons.ts`). Grep says it's imported nowhere (only `icon()`
   uses it internally), so it reads as an unused export — but `AGENTS.md` explicitly documents it as
   the shared icon surface ("import from `src/components/icons.ts` — do not declare local ICON_MAP
@@ -60,6 +62,3 @@ hand-editing, because it never owned `tools/` in the first place.
 3. Bump `create-obsidian-arrow` (patch — managed-file cleanup, no API change) and republish.
    `oasbox` needs no bump (its `generate` output is unchanged).
 4. Downstream projects run `create-obsidian-arrow refresh` to adopt.
-
-**If `/example` is removed later:** same path — it's a managed `tools/router/routeToPage.ts` line, so
-`refresh` propagates it. Only externally-shared `/example` URLs would 404; grep found none in-repo.
