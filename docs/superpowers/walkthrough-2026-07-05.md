@@ -171,6 +171,56 @@ Driven live via the SPA router; each row asserted against the rendered DOM:
 
 ---
 
+## Stage 5b — Visual verification (every component + view) ✅
+
+Each of the 9 stories rendered live in the fresh scaffold and captured (headless Chrome against the
+running dev server, Obsidian dark theme). Console **clean** across the whole sweep (0 errors, incl. the
+DiffViewer's async `boundary()`/CM6 mount). Screenshots live in
+[`screenshots/`](screenshots/) next to this doc.
+
+### Components (centered component canvas, no pane-width control)
+
+**Toggle** — `Settings / Toggle` · variants on/off/in_setting_row. Obsidian-native checkbox toggle,
+"on" state (accent-filled). ✓
+![Toggle](screenshots/toggle.png)
+
+**Empty State** — `Empty State` · variants default/with description/with action. Centered "Nothing
+here yet" empty message. ✓
+![Empty State](screenshots/empty-state.png)
+
+**Loading State** — `Loading State` · variants default/with message. Subtle centered spinner. ✓
+![Loading State](screenshots/loading-state.png)
+
+**SettingsPanel** — `Settings / SettingsPanel` (the moved-to-component canonical reference). Feature
+toggles (Developer sandbox mode, Live queue, Semantic search, Anonymous telemetry) as Obsidian
+setting-items with correct on/off states. ✓
+![SettingsPanel](screenshots/settings-panel.png)
+
+**ComponentShell** — `Structural / Card` · variants default/with_badge. Card with heading,
+description, and a "Primary action" CTA. ✓
+![ComponentShell](screenshots/component-shell.png)
+
+### Views (pane-width-constrained view canvas, control visible)
+
+**PanelView** — `Views / Default (Full-Bleed) View` · 420px pane · variants default/body_only/
+expanding_footer. Header + scrollable body (keyed items) + pinned footer. ✓
+![PanelView](screenshots/panel-view.png)
+
+**EditorView** — `Views / Readable-Width View` · 820px pane · variants default/body_only. Prose body
+capped at `--file-line-width` (700px) centered; full-bleed header/footer. ✓
+![EditorView](screenshots/editor-view.png)
+
+**ExampleView** — `Example / ExampleView` (copy-to-start reference shell) · variants with_items/empty.
+Header (+ "New item" CTA) and a keyed list of items with row actions. ✓
+![ExampleView](screenshots/example-view.png)
+
+**DiffViewer** — `Editor / DiffViewer` · variants markdown/code. CodeMirror 6 MergeView side-by-side
+diff (notes-draft.md ↔ notes-revised.md) with red/green change gutters + Accept/Reject actions;
+exercises the async `boundary()` path. ✓
+![DiffViewer](screenshots/diff-viewer.png)
+
+---
+
 ## Result
 
 **GO — the post-polish release is verified end-to-end in a fresh, published scaffold.** Every
