@@ -1,7 +1,7 @@
 import { reactive } from "@arrow-js/core";
 
 /**
- * Sandbox-only panel sizing. Obsidian side panels are user-resizable, so we let
+ * Sandbox-only pane sizing. Obsidian panes are user-resizable, so we let
  * the tester adjust the pane width (height stays pinned to the window). Sandbox
  * chrome — not ported into the plugin.
  */

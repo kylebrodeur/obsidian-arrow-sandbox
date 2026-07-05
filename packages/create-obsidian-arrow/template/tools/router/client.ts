@@ -40,7 +40,7 @@ function ComponentCanvas(content: ArrowExpression): ArrowExpression {
 	`;
 }
 
-/** View canvas: width controlled by panel slider, content fills full height. */
+/** View canvas: width controlled by pane-width slider, content fills full height. */
 function ViewCanvas(content: ArrowExpression): ArrowExpression {
 	return html`
 		<div class="oasbox-view-canvas" style="${() => `width:${layoutState.width}px`}">
