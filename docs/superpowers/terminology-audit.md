@@ -78,3 +78,7 @@ Resizable/collapsible sandbox chrome panels, separate from the pane-width contro
 
 ## Aligned already (no action)
 `CLAUDE.md`, `CONTRIBUTING.md`, `skills/arrow-js-obsidian-templates`, `skills/obsidian-arrow-css` (correct CSS layers + `oasbox-*` disambiguation), `skills/obsidian-arrow-maintenance`, `skills/arrow-js-obsidian-porting` (one ⚪ "settings panel" wording), `create-obsidian-arrow/index.mjs` + package README, `src/main.ts:17` (a positive example of the `ItemView.onOpen` grounding).
+
+---
+## Post-polish status (2026-07-05)
+Polish session shipped to `main` (`0332dab` + follow-ups `88846d1`, `a56d99d`); oasbox→0.1.1, create-obsidian-arrow→0.5.3 (bumped, pending user republish). Fable final review: **GO** (model fidelity + coherence PASS, commits byline-clean). Themes 1,2(index),3,4,5,6,7,8,9 done. **Deferred minors (future):** (a) the "Pane width" slider is inert on component pages — consider hiding/disabling it for `kind:"component"`; (b) view detail pages still route under `/components/<slug>` — the "consider `/stories/<slug>`" unification was not done (index filtering IS done).
