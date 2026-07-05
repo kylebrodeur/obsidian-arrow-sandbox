@@ -92,6 +92,19 @@ Invoke via the local bin (`oasbox …`) or any PM: `pnpm oasbox …` / `npx oasb
 - Design spec / plan: [`spec`](specs/2026-07-04-cli-monorepo-and-oasbox-design.md) · [`plan`](plans/2026-07-04-cli-monorepo-and-oasbox.md)
 
 ### Q&A / feedback
-- **Publish decision:** push to GitHub, then `npm publish` what needs publishing (`create-obsidian-arrow`, `oasbox`) before Stage 2. See "Release" notes below.
+- **Publish decision:** push to GitHub, then `npm publish` what needs publishing (`create-obsidian-arrow`, `oasbox`) before Stage 2.
+
+### Release (2026-07-04)
+- **GitHub:** pushed `main` → `origin` (clean fast-forward `9eebb04..74e31be`). ✓
+- **npm prechecks:** auth = `kylebrodeur`; `create-obsidian-arrow` latest `0.5.1` → publishing `0.5.2` (clean bump); `oasbox` name free (404) → first publish `0.1.0`. Dry-runs clean (oasbox 11 files; coa 82 files incl. synced template pinning `oasbox ^0.1.0`).
+- **Publish order:** `oasbox@0.1.0` **then** `create-obsidian-arrow@0.5.2` (template pins the oasbox devDep).
+- **Publish commands** (tree must be clean + pushed so the git checks pass — we never use `--no-git-checks`). Run **oasbox first**:
+
+```sh
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/oasbox && pnpm publish
+
+cd /Users/kylebrodeur/workspace/arrow-ui/obsidian-arrow-sandbox/packages/create-obsidian-arrow && pnpm publish
+```
+- oasbox ships with a README as of this release; version stays `0.1.0` (never published, so no bump).
 *(captured live)*
 
