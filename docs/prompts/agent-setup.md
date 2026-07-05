@@ -11,11 +11,13 @@ Scaffold and set up an Obsidian Arrow Sandbox, then orient yourself on it.
 WHAT IT IS
 A client-only Vite + TypeScript sandbox for prototyping Obsidian plugin UI with
 Arrow.js (@arrow-js/core + @arrow-js/framework), rendered against Obsidian's real
-app.css so components look exactly as they will inside a plugin. Components mount
-via `template(container)` — the same call an Obsidian ItemView.onOpen() makes —
-so a finished component copy-pastes into a plugin with near-zero refactoring.
-There is NO SSR/hydration (an Obsidian plugin renders entirely client-side); do
-not add @arrow-js/ssr or @arrow-js/hydrate.
+app.css so components look exactly as they will inside a plugin. Views are custom
+ItemView subclasses that mount in a WorkspaceLeaf; components are embedded units
+that compose into Views or other components. Views mount via `template(container)` —
+the same call ItemView.onOpen() makes into contentEl — so a finished View
+copy-pastes into a plugin with near-zero refactoring. There is NO SSR/hydration
+(an Obsidian plugin renders entirely client-side); do not add @arrow-js/ssr or
+@arrow-js/hydrate.
 
 SCAFFOLD IT (use the published tool — pick one)
   npm create obsidian-arrow@latest my-app
@@ -32,8 +34,10 @@ Then:
                                           # or set OBSIDIAN_ASAR=<path>.
   <pm> run dev                            # open the printed URL: / is home, /components the story viewer,
                                           # /reference the Obsidian token/class index.
-                                          # The toolbar slider/presets + edge drag handle resize the panel.
-  oasbox generate view MyView    # scaffold a new view (or component/story)
+                                          # The toolbar slider/presets + edge drag handle resize the pane.
+  oasbox generate view MyView             # scaffold a new View
+  oasbox generate view MyView --editor    # or readable line-width View (readableWidth: true)
+  oasbox generate component MyComponent   # scaffold a new Component
   pnpm skills:install --yes               # install all agent skills non-interactively, pulled
                                           # from the published repo (not vendored) — this loads
                                           # the domain knowledge. Drop --yes for an interactive picker.
@@ -73,16 +77,19 @@ ARROW v1.0.6 FOOTGUNS — do not relearn these the hard way:
 Footguns 1, 2, 4 are guarded by test/template-footguns.test.mjs + tsc.
 
 CONVENTIONS
+- **Views** are custom ItemView subclasses mounted in a WorkspaceLeaf; **Components** are
+  embedded UI units (primitive or composed) that live inside a View. Views are self-contained
+  and don't import other Views. Shared UI is always a Component.
 - Use Obsidian's own classes (.setting-item, .clickable-icon, .workspace-leaf,
   .vertical-tab-*, .modal, .mod-cta) and var(--…) tokens first; add custom CSS
   only when Obsidian has no class, scoped under a container class + element type
-  (e.g. `.my-panel button.my-action`) so it beats Obsidian's global button rule.
+  (e.g. `.my-container button.my-action`) so it beats Obsidian's global button rule.
 - Sandbox-only chrome lives in tools/sandbox/* — it does NOT port to a plugin.
 - Add a story by creating `stories/components/MyThing.stories.ts` (or
-  `stories/views/MyView/MyView.stories.ts` for a view) — under `stories/`, NOT in
-  `src/`. Import (depth follows nesting): `"../../tools/viewer/stories"` and
-  `"../../src/components/MyThing"`. It appears at `/components/<slug>` automatically.
-  Browse tokens at `/reference`, curated classes at `/reference/classes`.
+  `stories/views/MyView.stories.ts` for a View) — under `stories/`, NOT in `src/`.
+  Import (depth follows nesting): `"../../tools/viewer/stories"` and the component file.
+  It appears at `/components/<slug>` automatically. Browse tokens at `/reference`,
+  curated classes at `/reference/classes`.
 
 VERIFY BEFORE CLAIMING DONE
 - `pnpm typecheck && pnpm test && pnpm lint` (or `pnpm run ci` for the full chain).
@@ -91,12 +98,12 @@ VERIFY BEFORE CLAIMING DONE
   so typecheck passing is not proof a component works.
 
 PORTING TO A PLUGIN
-Copy the component file into the plugin's view dir and mount from
-ItemView.onOpen() via `template(this.contentEl)`. If it uses boundary()/async
-components, add @arrow-js/framework to the plugin and the side-effect
-`import '@arrow-js/framework'`. Also copy src/utilities.css into the plugin once
-(all ported components share it) — components may use oas-* utility classes
-(flex, gap, padding, text, border helpers built on Obsidian's token scale).
+Copy a View's entire folder into the plugin's view directory and register it as
+an ItemView subclass. Mount from ItemView.onOpen() via `template(this.contentEl)`.
+If it uses boundary()/async components, add @arrow-js/framework to the plugin and
+the side-effect `import '@arrow-js/framework'`. Also copy src/utilities.css into the
+plugin once (all ported Views/components share it) — they may use oas-* utility
+classes (flex, gap, padding, text, border helpers built on Obsidian's token scale).
 Leave tools/sandbox/* behind. Guard against drift with the porting-parity check
 (see the arrow-js-obsidian-porting skill).
 
