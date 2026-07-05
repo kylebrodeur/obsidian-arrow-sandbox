@@ -194,3 +194,11 @@ Steps run in order; each result logged. Any breakage → **Findings & gaps** (bo
 - **Root cause:** `tools/router/client.ts` applies `layoutState.width` (the Panel-width control) to BOTH the component canvas and the view canvas. That width models an Obsidian pane — meaningful for views, not for standalone primitives.
 - **Desired:** view canvas → stays pane-width-constrained (Panel width = pane sim); component canvas → **fills remaining stage width** (primitive shown with room). Panel-width could optionally become an inner max-width for components, defaulting to fill.
 - **Scope:** pre-existing; shipped in template. Pairs with the `/components` filter bug → one **viewer-polish session** (patch → create:sync → bump → republish). (Raised by user in Stage 4.)
+
+- **(Step 4.3 result)** `oasbox generate view NotesView` → 4 files, `kind:"view"`; renders full-height at `/components/notes-view` (no readable-width wrapper — correct); appears in `/views` only. ✓
+
+### DESIGN DECISION (raised in Stage 4) — collapse `surface` into `kind`
+- **User feedback:** "`kind: view` + `surface: panel` — seems we added complexity; a view is a panel."
+- **Diagnosis:** `surface` ("panel"|"editor") only applies to views (a component has no surface) → not orthogonal to `kind` → the default `kind:"view" surface:"panel"` reads doubled.
+- **Proposed (recommended):** collapse to a single enum **`kind: "component" | "view" | "editor"`** (view = full-bleed panel/default; editor = readable-width view). Deletes the `surface` field. Touches `tools/viewer/stories.ts` (+validation), `discovery.ts`, `routeToPage.ts`, `client.ts` (editor wrapper), the oasbox `generate` templates, docs/skills. Shipped in template → refactor + republish. Pairs into a **viewer/model-polish session** with the `/components` filter and component-canvas-width findings.
+- **Quick interim (optional):** stop emitting `surface:"panel"` in generated panel-view stories (default it silently); only editor views set a flag. 1-line generator change, no model change.
