@@ -1,5 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { ItemRow } from "../../src/components/ItemRow";
 import { stories, storyPath } from "./discovery";
 
 /**
@@ -10,17 +11,17 @@ export function ViewsIndex(): ArrowExpression {
 
 	if (views.length === 0) {
 		return html`
-			<div class="oasbox-settings">
-				<div class="setting-item setting-item-heading">
-					<div class="setting-item-info">
-						<div class="setting-item-name">Views</div>
-						<div class="setting-item-description">
-							No view stories found. Create a
-							<code>*.stories.ts</code>
-							file under
-							<code>stories/views/</code>
-							to register a view.
-						</div>
+			<div class="oas-shell-view">
+				<div class="oas-shell-view-header oas-flex oas-items-center oas-px-3">
+					<span class="oas-font-medium">Views</span>
+				</div>
+				<div class="oas-shell-view-body oas-px-3 oas-py-2">
+					<div class="setting-item-description">
+						No view stories found. Create a
+						<code>*.stories.ts</code>
+						file under
+						<code>stories/views/</code>
+						to register a view.
 					</div>
 				</div>
 			</div>
@@ -28,39 +29,24 @@ export function ViewsIndex(): ArrowExpression {
 	}
 
 	return html`
-		<div class="oasbox-settings">
-			<div class="setting-item setting-item-heading">
-				<div class="setting-item-info">
-					<div class="setting-item-name">Views</div>
-					<div class="setting-item-description">
-						${views.length} ${views.length === 1 ? "view" : "views"} — click to open.
-					</div>
-				</div>
+		<div class="oas-shell-view">
+			<div class="oas-shell-view-header oas-flex oas-items-center oas-px-3">
+				<span class="oas-font-medium">Views (${String(views.length)})</span>
 			</div>
-			${views.map((story) => {
-				const path = storyPath(story);
-				const badge =
-					story.status === "live"
-						? html`<span class="oas-badge is-live">live</span>`
-						: html`<span class="oas-badge is-draft">draft</span>`;
-				return html`
-					<div class="setting-item">
-						<div class="setting-item-info">
-							<div class="setting-item-name">
-								<a href="${path}">${story.title}</a> ${badge}
-							</div>
-							${
-								story.description
-									? html`<div class="setting-item-description">${story.description}</div>`
-									: ""
-							}
-						</div>
-						<div class="setting-item-control">
-							<a class="mod-cta oasbox-open-link" href="${path}">Open →</a>
-						</div>
-					</div>
-				`.key(story.slug);
-			})}
+			<div class="oas-shell-view-body oas-px-3 oas-py-2">
+				${views.map((story) => {
+					const path = storyPath(story);
+					const badge =
+						story.status === "live"
+							? html`<span class="oas-badge is-live">live</span>`
+							: html`<span class="oas-badge is-draft">draft</span>`;
+					return ItemRow({
+						name: html`<a href="${path}">${story.title}</a> ${badge}`,
+						description: story.description || undefined,
+						control: html`<a class="mod-cta oasbox-open-link" href="${path}">Open →</a>`,
+					}).key(story.slug);
+				})}
+			</div>
 		</div>
 	`;
 }
