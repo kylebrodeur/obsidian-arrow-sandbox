@@ -208,3 +208,31 @@ Steps run in order; each result logged. Any breakage → **Findings & gaps** (bo
 - **Therefore:** "editor" is NOT a peer of "view" — it's a *view* rendered with readable line width. Supersedes the earlier `component|view|editor` idea.
 - **Model to adopt:** `kind: "view" | "component"` (view = custom ItemView; component = primitive used inside a view) **+ a presentation flag `readableWidth?: boolean`** on views (default false = full-bleed; true = editor/reading look). Delete `surface` ("panel"|"editor") — "panel" was never an Obsidian view sub-type.
 - **Scope:** replaces `surface` in `stories.ts`/validation/discovery/routeToPage/client (wrapper)/oasbox generate/docs/skills; shipped in template → refactor + republish. Part of the viewer/model-polish session.
+
+### Step 4.4–4.8 — remaining tools (all proven live)
+- **4.4 `generate view ReaderView --editor`** → `surface:"editor"` + `oas-readable-width` wrapper; renders at **700px centered in the 820 pane**. ✓
+- **4.5 `generate component ChatView/Toolbar`** (view-scoped Parent/Child) → `src/views/ChatView/Toolbar.ts` + story with correct `../../../` import depth. ✓
+- **4.6 `generate story Chip --kind component`** (for an existing bare component) → story-only; **refuses overwrite** on rerun. ✓
+- **4.8a `oasbox validate`** → check:css/scope/imports + typecheck all pass; `ok: true`. ✓
+- **4.8b `oasbox test`** → 51/51. ✓
+- **4.8c `pnpm create:view DelegatedView`** → **delegates to `oasbox generate view`** (4 files created). ✓
+
+**STAGE 4 COMPLETE** — every tool proven end-to-end against the *published* packages in a real scaffold.
+
+---
+
+## Session wrap-up (2026-07-04)
+
+**Proven end-to-end:** publish → `npx create-obsidian-arrow` scaffold → `install`/`pull-css`/`dev` → `oasbox generate` (component/view/editor/Parent-Child/story) → auto-appears via HMR → renders live; `oasbox validate`/`test`; `create:view` delegation; correct `/views` filtering; editor readable-width; panel full-height.
+
+**Locked:** the [system model](system-model.md) — `kind: view|component` + `readableWidth?` (drop `surface`), View=leaf-mounted `ItemView` / Component=embedded, primitive vs composed, import-share vs copy-share, CSS cascade.
+
+**Next session — "viewer/model-polish"** (spec = [system-model.md](system-model.md) + [terminology-audit.md](terminology-audit.md)):
+1. `surface` → `readableWidth` migration (runtime contract → generator → content/docs, per the audit's sequencing).
+2. `/components` filters to `kind==="component"`; fix View story routing (`/components/<slug>`).
+3. Component canvas fills remaining space (View canvas stays pane-width).
+4. Drop the promotion rule; adopt View/ItemView/readable-line-length + primitive/composed language in docs/skills.
+5. UI labels: "Panel width" → "Pane width", "Theme / panel" → "pane", story titles, stale/duplicate CSS comments.
+6. Resolve the `SettingsPanel` `kind:"view"` vs `componentPath: src/components/` smell.
+7. ➕ Enhancement: resizable/collapsible sandbox chrome panels.
+Then `create:sync` → bump → republish.
