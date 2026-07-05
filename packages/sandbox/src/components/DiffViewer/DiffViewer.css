@@ -29,6 +29,13 @@
 	color: var(--text-normal);
 }
 
+/* The editor is a flex column; its scroller must grow to fill it. Obsidian/merge
+   styling leaves the scroller at flex-grow:0, so it collapsed to content height
+   and left empty space below the diff. Force it to fill. */
+.oas-diff-viewer .cm-mergeView .cm-scroller {
+	flex-grow: 1 !important;
+}
+
 .oas-diff-viewer .cm-scroller {
 	overflow: auto;
 	font-family: var(--font-monospace);
