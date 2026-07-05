@@ -236,3 +236,17 @@ Steps run in order; each result logged. Any breakage → **Findings & gaps** (bo
 6. Resolve the `SettingsPanel` `kind:"view"` vs `componentPath: src/components/` smell.
 7. ➕ Enhancement: resizable/collapsible sandbox chrome panels.
 Then `create:sync` → bump → republish.
+
+---
+
+## Viewer/model-polish — DONE & reviewed (2026-07-05)
+
+All 7 items above shipped on `polish/viewer-model`, merged to `main` (fast-forward) with
+version bumps (`0332dab`: oasbox 0.1.1 + create-obsidian-arrow 0.5.3 + template sync). Final
+whole-branch review: **GO** — model fidelity PASS, coherence PASS, commit messages clean.
+See [**review-2026-07-05-viewer-model-polish.md**](review-2026-07-05-viewer-model-polish.md).
+
+**Still open (Minor, deferred to a future polish):**
+1. Stale "panel" comments in `client.ts:43`, `layout.ts:4–5`, `StoryPage.ts:20` (UI labels already fixed).
+2. "Pane width" slider is a no-op on component stories (component canvas fills via `flex:1`) — consider hiding it for `kind:"component"`.
+3. Views still route under `/components/<slug>` — the audit's optional `/stories|/views/<slug>` unification was not done (index filtering was).
