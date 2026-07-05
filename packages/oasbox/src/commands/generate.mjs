@@ -265,13 +265,13 @@ export const state = reactive({
 });
 `;
 
-	const surfaceLine = isEditor ? '\tsurface: "editor",\n' : '\tsurface: "panel",\n';
+	const readableWidthLine = isEditor ? "\treadableWidth: true,\n" : "";
 	const storyContent = `import { ${name} } from "../../src/views/${name}/${name}";
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
 \tkind: "view",
-${surfaceLine}\tdescription: "TODO: describe ${name}.",
+${readableWidthLine}\tdescription: "TODO: describe ${name}.",
 \tstatus: "draft",
 \tvariants: {
 \t\tdefault: () => ${name}(),
@@ -314,18 +314,15 @@ export function generateStory(root, name, opts = {}) {
 	let storyAbs;
 	let componentImport;
 	let kindLine;
-	let surfaceLine;
 
 	if (kind === "view") {
 		storyAbs = path.join(root, "stories", "views", `${name}.stories.ts`);
 		componentImport = `../../src/views/${name}/${name}`;
 		kindLine = '\tkind: "view",\n';
-		surfaceLine = '\tsurface: "panel",\n';
 	} else {
 		storyAbs = path.join(root, "stories", "components", `${name}.stories.ts`);
 		componentImport = `../../src/components/${name}/${name}`;
 		kindLine = "";
-		surfaceLine = "";
 	}
 
 	if (fs.existsSync(storyAbs)) {
@@ -336,7 +333,7 @@ export function generateStory(root, name, opts = {}) {
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
-${kindLine}${surfaceLine}\tdescription: "TODO: describe ${name}.",
+${kindLine}\tdescription: "TODO: describe ${name}.",
 \tstatus: "draft",
 \tvariants: {
 \t\tdefault: () => ${name}(),
@@ -376,7 +373,7 @@ export function registerGenerate(program) {
 
 	g.command("view <name>")
 		.description("generate a view scaffold")
-		.option("--editor", "wrap body in oas-readable-width for editor surface")
+		.option("--editor", "wrap body in oas-readable-width (readable line length)")
 		.action((name, opts, cmd) => {
 			const json = cmd.optsWithGlobals().json;
 			try {

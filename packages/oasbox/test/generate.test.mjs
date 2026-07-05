@@ -73,7 +73,7 @@ test("generate component story has component import before defineStories import 
 // generate view
 // ---------------------------------------------------------------------------
 
-test("generate view Bar creates three view files and story with kind:view surface:panel", () => {
+test("generate view Bar creates three view files and story with kind:view (no readableWidth)", () => {
 	const root = makeTmpProject();
 	const result = generateView(root, "Bar", {});
 
@@ -87,10 +87,11 @@ test("generate view Bar creates three view files and story with kind:view surfac
 
 	const story = fs.readFileSync(path.join(root, "stories/views/Bar.stories.ts"), "utf8");
 	assert.match(story, /kind: "view"/);
-	assert.match(story, /surface: "panel"/);
+	assert.doesNotMatch(story, /readableWidth/);
+	assert.doesNotMatch(story, /surface/);
 });
 
-test("generate view Baz --editor wraps body in oas-readable-width and sets surface:editor in story", () => {
+test("generate view Baz --editor wraps body in oas-readable-width and sets readableWidth:true in story", () => {
 	const root = makeTmpProject();
 	const result = generateView(root, "Baz", { editor: true });
 
@@ -100,7 +101,7 @@ test("generate view Baz --editor wraps body in oas-readable-width and sets surfa
 	assert.match(ts, /oas-readable-width/);
 
 	const story = fs.readFileSync(path.join(root, "stories/views/Baz.stories.ts"), "utf8");
-	assert.match(story, /surface: "editor"/);
+	assert.match(story, /readableWidth: true/);
 });
 
 test("generate view story has src import before tools import", () => {
