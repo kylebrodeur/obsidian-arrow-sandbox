@@ -51,5 +51,8 @@
 	],
 	"src/components/SettingsPanel.ts": [
 		"58f418893350a541c788c5613befc57f7b4cee7cbcd00159da13f306309e5c85"
+	],
+	"src/components/FilterInput/FilterInput.ts": [
+		"44d0b1e826960d531cc6ca1953525cde73adda1df7ee91132a682b0e95486661"
 	]
 }

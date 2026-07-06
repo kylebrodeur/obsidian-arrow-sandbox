@@ -3,9 +3,8 @@
  *
  * Demonstrates the full structural primitive set in one view:
  *   Button       — sort trigger, filter-options button, row icon-button, footer CTA
- *   Popover      — sort dropdown, filter-options picker, autosuggest, row actions menu
- *   SearchField  — inline text filter with autosuggest
- *   ListItem     — autosuggest suggestion rows
+ *   Popover      — sort dropdown, filter-options picker, row actions menu
+ *   FilterInput  — search field + autosuggest Popover (composed primitive)
  *   ItemRow      — main settings-density list rows with controls
  *   EmptyState   — zero-matches placeholder
  *
@@ -19,9 +18,9 @@ import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
+import { FilterInput } from "../../components/FilterInput/FilterInput";
 import { ItemRow } from "../../components/ItemRow";
 import { Popover } from "../../components/Popover/Popover";
-import { SearchField } from "../../components/SearchField/SearchField";
 
 interface ExampleItem {
 	id: string;
@@ -50,21 +49,12 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 		sort: "Name",
 		filterOpen: false,
 		filterBy: "All",
-		suggestOpen: false,
 		menuRow: null as string | null,
 		query: "",
 	});
 	let sortAnchor: HTMLElement | null = null;
 	let filterAnchor: HTMLElement | null = null;
-	let suggestAnchor: HTMLElement | null = null;
 	let rowAnchor: HTMLElement | null = null;
-
-	// Derive matching items for the autosuggest dropdown.
-	const suggestions = (): ExampleItem[] => {
-		const q = ui.query.trim().toLowerCase();
-		if (!q) return [];
-		return items.filter((i) => i.label.toLowerCase().includes(q));
-	};
 
 	// Derive the filtered list (query + filterBy combined).
 	const filtered = (): ExampleItem[] => {
@@ -122,47 +112,22 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 			<div class="oas-shell-view-body oas-py-2">
 				<div class="oas-flex oas-items-center oas-gap-2 oas-px-3 oas-mb-2">
 
-					${
-						/* SearchField wrapper — provides the anchor for the autosuggest Popover.
-					     Captures the element on first input so the Popover positions correctly. */ ""
-					}
-					<span class="oas-grow example-view-search">
-						${SearchField({
+					<span class="oas-grow">
+						${FilterInput({
 							value: () => ui.query,
 							onInput: (q) => {
-								if (!suggestAnchor) {
-									suggestAnchor = document.querySelector(".example-view-search") as HTMLElement;
-								}
 								ui.query = q;
-								ui.suggestOpen = q.trim().length > 0;
 							},
-						})}
-					</span>
-					${Popover({
-						isOpen: () => ui.suggestOpen,
-						onDismiss: () => {
-							ui.suggestOpen = false;
-						},
-						position: {
-							mode: "anchor",
-							anchor: () => suggestAnchor,
-							placement: "bottom",
-							align: "start",
-						},
-						width: "260px",
-						variant: {
-							kind: "list",
-							items: suggestions,
+							placeholder: "Filter items…",
+							items: () => items,
 							key: (i) => i.id,
 							label: (i) => i.label,
 							description: (i) => i.note,
-							emptyText: "No matches",
 							onSelect: (i) => {
 								ui.query = i.label;
-								ui.suggestOpen = false;
 							},
-						},
-					})}
+						})}
+					</span>
 
 					${Button({
 						label: () => (ui.filterBy === "All" ? "Filters" : ui.filterBy),

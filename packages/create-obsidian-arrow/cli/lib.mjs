@@ -56,6 +56,7 @@ export const LIBRARY = [
 	"src/components/SearchField",
 	"src/components/SectionLabel",
 	"src/components/Popover",
+	"src/components/FilterInput",
 	"src/components/EmptyState",
 	"src/components/DiffViewer",
 	"src/components/ItemRow.ts",
