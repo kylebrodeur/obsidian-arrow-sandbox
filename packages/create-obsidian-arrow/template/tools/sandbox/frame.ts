@@ -1,5 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { icon } from "../../src/components/icons";
 import { chromeState, startFrameResize, toggleFrameCollapsed } from "./layout";
 
 /**
@@ -18,7 +19,7 @@ export const Frame = (content: ArrowExpression): ArrowTemplate => html`
 			class="oasbox-frame-toggle clickable-icon"
 			aria-label="Toggle details pane"
 			@click="${toggleFrameCollapsed}"
-		>${() => (chromeState.frameCollapsed ? "›" : "‹")}</button>
+		>${() => (chromeState.frameCollapsed ? icon("chevron-right") : icon("chevron-left"))}</button>
 		<div class="oasbox-view-content">${content}</div>
 		<div
 			class="oasbox-frame-resize-handle"

@@ -1,15 +1,13 @@
 /* Tab bar container — horizontal strip that sits at the bottom of a view header.
- * Stretches to fill the header (align-self:stretch), overriding the header's
- * default align-items:center so the underline merges with the header border. */
+ * Stretches to fill the header (align-self:stretch). No horizontal padding here —
+ * the header's own margin already provides the inset from the pane edge. */
 .oas-tab-bar {
 	display: flex;
 	align-items: flex-end;
 	align-self: stretch;
-	gap: 0;
-	padding: 0 var(--size-4-3);
+	gap: var(--size-2-2);
 	overflow-x: auto;
 	scrollbar-width: none;
-	/* Header border-bottom doubles as the tab bar underline; no separate border here. */
 }
 
 .oas-tab-bar::-webkit-scrollbar {
@@ -22,20 +20,23 @@ button.oas-tab {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--size-2-2);
-	padding: 0 var(--size-4-2) var(--size-2-3);
+	padding: var(--size-2-2) var(--size-4-2) var(--size-2-3);
 	height: 100%;
 	background: none;
 	border: none;
 	border-bottom: 2px solid transparent;
 	/* Overlap the bar's border-bottom so the active underline merges with it. */
 	margin-bottom: -1px;
+	border-radius: var(--radius-s) var(--radius-s) 0 0;
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 	white-space: nowrap;
 	cursor: pointer;
+	transition: background 80ms, color 80ms;
 }
 
 button.oas-tab:hover {
+	background: var(--background-modifier-hover);
 	color: var(--text-normal);
 }
 

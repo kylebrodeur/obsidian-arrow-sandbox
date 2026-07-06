@@ -1,5 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { icon } from "../../src/components/icons";
 import { chromeState, startSidebarResize, toggleSidebarCollapsed } from "../sandbox/layout";
 
 /**
@@ -24,7 +25,7 @@ export function ViewerSidebar(activePath: string): ArrowExpression {
 				class="oasbox-sidebar-toggle clickable-icon"
 				aria-label="Toggle sidebar"
 				@click="${toggleSidebarCollapsed}"
-			>${() => (chromeState.sidebarCollapsed ? "›" : "‹")}</button>
+			>${() => (chromeState.sidebarCollapsed ? icon("chevron-right") : icon("chevron-left"))}</button>
 			<div class="oasbox-sidebar-content">
 				<div class="vertical-tab-header-group">
 					<div class="vertical-tab-header-group-title">Sandbox</div>

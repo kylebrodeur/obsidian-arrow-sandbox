@@ -1,5 +1,6 @@
 import { component, html, reactive } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { icon } from "../../src/components/icons";
 import { layoutState } from "./layout";
 import { themeState } from "./theme";
 
@@ -87,7 +88,7 @@ export const Home = component((): ArrowTemplate => {
 				}}"
 			>
 				<span class="oas-card-title">Getting started</span>
-				<span class="oas-card-chevron">›</span>
+				<span class="oas-card-chevron">${icon("chevron-right")}</span>
 			</div>
 			<div class="oas-card-body">
 				<div class="oasbox-settings">

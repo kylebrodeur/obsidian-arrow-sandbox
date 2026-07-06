@@ -1,5 +1,6 @@
 import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { icon } from "../../src/components/icons";
 import { MIN_WIDTH, WIDTH_PRESETS, layoutState, pageState, setWidth } from "./layout";
 import { themeState, toggleTheme } from "./theme";
 
@@ -13,7 +14,7 @@ const onRangeInput = (event: Event): void => {
 
 export const Toolbar = (): ArrowTemplate => html`
 	<div class="oasbox-toolbar">
-		<a class="clickable-icon oasbox-home" href="/" aria-label="Home">⌂</a>
+		<a class="clickable-icon oasbox-home" href="/" aria-label="Home">${icon("home")}</a>
 		${() =>
 			pageState.breadcrumb
 				? html`<span class="oasbox-breadcrumb">${() => pageState.breadcrumb}</span>`
@@ -48,6 +49,6 @@ export const Toolbar = (): ArrowTemplate => html`
 			aria-label="Toggle light/dark theme"
 			title="${() => (themeState.theme === "theme-dark" ? "Switch to light theme" : "Switch to dark theme")}"
 			@click="${toggleTheme}"
-		>${() => (themeState.theme === "theme-dark" ? "☾" : "☀")}</button>
+		>${() => (themeState.theme === "theme-dark" ? icon("moon") : icon("sun"))}</button>
 	</div>
 `;
