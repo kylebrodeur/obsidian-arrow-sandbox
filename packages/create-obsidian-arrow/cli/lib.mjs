@@ -57,6 +57,8 @@ export const LIBRARY = [
 	"src/components/SectionLabel",
 	"src/components/Popover",
 	"src/components/FilterInput",
+	"src/components/Tab",
+	"src/components/TabBar",
 	"src/components/EmptyState",
 	"src/components/DiffViewer",
 	"src/components/ItemRow.ts",
