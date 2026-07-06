@@ -1,0 +1,9 @@
+/* Per-tab panel — fills the body; hidden tabs are removed from layout. */
+.oas-tab-panel {
+	height: 100%;
+	overflow-y: auto;
+}
+
+.oas-tab-panel.is-hidden {
+	display: none;
+}

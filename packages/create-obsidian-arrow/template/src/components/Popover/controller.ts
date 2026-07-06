@@ -60,6 +60,10 @@ export function placePopover(
 	if (position.mode === "inline") return;
 	el.style.position = "fixed";
 	const { minX, maxX, minY, maxY } = boundsBox(bounds);
+	// Cap the popover's width to the available bounds before measuring — this
+	// prevents a width: 100% or oversized explicit width from exceeding the pane.
+	const availableW = maxX - minX;
+	if (el.offsetWidth > availableW) el.style.maxWidth = `${availableW}px`;
 	const w = el.offsetWidth;
 	const h = el.offsetHeight;
 

@@ -1,0 +1,53 @@
+/* Tab bar container — horizontal strip that sits at the bottom of a view header. */
+.oas-tab-bar {
+	display: flex;
+	align-items: flex-end;
+	gap: 0;
+	height: 100%;
+	padding: 0 var(--size-4-3);
+	border-bottom: 1px solid var(--background-modifier-border);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.oas-tab-bar::-webkit-scrollbar {
+	display: none;
+}
+
+/* Individual tab button. Scoped element+class so it beats Obsidian's global
+   button:not(.clickable-icon) padding/border rule. */
+button.oas-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	padding: 0 var(--size-4-2) var(--size-2-3);
+	height: 100%;
+	background: none;
+	border: none;
+	border-bottom: 2px solid transparent;
+	/* Overlap the bar's border-bottom so the active underline merges with it. */
+	margin-bottom: -1px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+button.oas-tab:hover {
+	color: var(--text-normal);
+}
+
+button.oas-tab.is-active {
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+	border-bottom-color: var(--interactive-accent);
+}
+
+.oas-tab-icon {
+	line-height: 1;
+	color: inherit;
+}
+
+.oas-tab-label {
+	line-height: 1.4;
+}

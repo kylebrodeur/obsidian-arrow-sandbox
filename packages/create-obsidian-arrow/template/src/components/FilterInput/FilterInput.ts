@@ -81,7 +81,7 @@ export function FilterInput<T>({
 				state.open = false;
 			},
 			position: { mode: "anchor", anchor: () => anchor, placement: "bottom", align: "start" },
-			width: suggestWidth ?? "100%",
+			width: suggestWidth,
 			variant: {
 				kind: "list",
 				items: suggestions,
