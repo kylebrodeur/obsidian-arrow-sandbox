@@ -345,6 +345,37 @@ html`<div class="oas-flex oas-items-center oas-gap-2">`
 The `TokensPage` search query is intentionally module-level so the filter
 survives route changes. A modal open/closed state should be per-instance.
 
+### Interactive stories with floating UI (popovers, menus)
+
+Reuse the shared **`Popover`** primitive (`src/components/Popover/Popover.ts`) — one
+shell with `list` / `filterable` / `grouped` / `action` variants and a built-in
+positioning + dismiss controller. Trigger it from the **`Button`** primitive. Give a
+story both **static** variants (open, `position: { mode: "inline" }`) and an
+**interactive** one (a `Button` toggles `isOpen`, `position: { mode: "anchor", … }`).
+
+Two rules make interactive floating stories actually work (see
+[`docs/arrow-notes.md`](../../docs/arrow-notes.md)):
+
+- **Keep the trigger element in a plain closure `let`, never in `reactive()`** — a
+  reactive proxy wraps the DOM node and positioning silently no-ops. Resolve it in
+  the handler with `e.target.closest("button")`.
+
+```ts
+interactive: () => {
+    const s = reactive({ open: false });
+    let anchor: HTMLElement | null = null;               // NOT in reactive()
+    return html`
+        ${Button({ label: () => s.model, trailingIcon: "chevron-down", variant: "ghost",
+            onClick: (e) => { anchor = (e.target as HTMLElement).closest("button"); s.open = !s.open; } })}
+        ${Popover({ isOpen: () => s.open, onDismiss: () => { s.open = false; },
+            position: { mode: "anchor", anchor: () => anchor, placement: "bottom", align: "start" },
+            variant: { kind: "filterable", /* … */ } })}`;
+},
+```
+
+- Popovers position via `nextTick` (microtask), so they position correctly even when
+  the sandbox tab is not focused — don't wire your own `requestAnimationFrame`.
+
 ## 6. Setting status
 
 | Value | When | Effect |

@@ -241,6 +241,14 @@ Only after the user has confirmed the structure, produce the locked hierarchy do
 
 Save to: `docs/plans/<area>-composition-<date>.md`
 
+**Worked example:** the `Popover` primitive was designed with this exact process —
+see [`docs/popover-consolidation-index.md`](../../docs/popover-consolidation-index.md)
+(the survey/index step) and [`docs/plans/popover-composition-2026-07-06.md`](../../docs/plans/popover-composition-2026-07-06.md)
+(the locked hierarchy). It landed a primitive shell (`Popover`) + structural
+primitives (`Button`, `ListItem`, `SearchField`, `SectionLabel`) — a clean
+primitive/composed split. If the area involves floating UI, also read
+[`docs/arrow-notes.md`](../../docs/arrow-notes.md) before designing.
+
 ---
 
 ## Red flags — stop and ask

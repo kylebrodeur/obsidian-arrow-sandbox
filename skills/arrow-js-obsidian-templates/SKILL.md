@@ -119,3 +119,14 @@ Type-time (silently passes `tsc`, fails at render — CI cannot catch):
    If a genuine narrowing is needed, prefer a helper function with an explicit
    type guard over a double-cast through `unknown`. Treat any `as unknown as`
    targeting the Arrow template types as a red flag in code review.
+
+## Beyond templates — runtime/lifecycle footguns
+
+The footguns above are about the `html\`\`` template itself. There is a second class
+of trap in **reactivity + imperative DOM** (floating UI, positioning, focus) that
+also passes `tsc` and only bites at render — no DOM nodes in `reactive()`;
+`requestAnimationFrame` is paused in background tabs (use `nextTick`); always-mount
+floating elements and toggle `is-hidden` rather than conditionally creating them;
+drive open/close side-effects from a class getter, not `watch`. These live in the
+**arrow-js-obsidian-patterns** skill and in [`docs/arrow-notes.md`](../../docs/arrow-notes.md).
+Read them before building popovers, menus, or anything positioned.
