@@ -140,8 +140,17 @@ deeper (e.g. `stories/views/MyView/MyView.stories.ts`) uses `../../../`.
 
 ```ts
 defineStories({
-    /** Display title — defaults to start-cased filename if omitted. */
-    title?: string;
+    /** Display title — always set explicitly; do not rely on filename derivation.
+     *  Format: "Group / ComponentName" where ComponentName is PascalCase.
+     *  Established groups (use these; don't invent new ones without good reason):
+     *    "Structural"  — layout and composition primitives (Button, ListItem, Popover, …)
+     *    "Popover"     — Button+Popover usage patterns (Picker)
+     *    "Controls"    — interactive form controls (Toggle)
+     *    "Settings"    — settings-panel components (SettingsPanel)
+     *    "Editor"      — editor/diff components (DiffViewer)
+     *    "Example"     — reference/demo views (ExampleView)
+     *  Views (stories/views/) use the same "Group / Name" pattern with kind: "view". */
+    title: string;
 
     /** One-liner shown in the sidebar, Components index, and story header. */
     description?: string;
