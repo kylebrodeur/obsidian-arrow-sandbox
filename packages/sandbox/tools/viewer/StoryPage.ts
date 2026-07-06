@@ -1,10 +1,17 @@
 import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { ItemRow } from "../../src/components/ItemRow";
 import type { DiscoveredStory } from "./discovery";
 import { findStory, storyPath } from "./discovery";
 
 export function copyText(text: string): void {
 	void navigator.clipboard?.writeText(text);
+}
+
+/** Humanize a variant key into a proper display name: `body_only` → "Body only". */
+function humanize(key: string): string {
+	const words = key.replace(/[_-]+/g, " ").trim();
+	return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function pathRow(label: string, path: string): ArrowExpression {
@@ -45,21 +52,23 @@ function presentationMeta(story: DiscoveredStory): { label: string; hint: string
 	};
 }
 
-/** Metadata pane: story info, references, variants, notes, children.
+/** Metadata pane: story info, references, variants (with per-variant notes), children.
  *  Sections are visually separated with labels. Used as the left details pane for
  *  both component and view stories. */
 export function StoryPageDetails(story: DiscoveredStory, variantName: string): ArrowExpression {
 	const variantNames = Object.keys(story.variants);
-	const variant = story.variants[variantName];
 	const badge =
 		story.status === "live"
 			? html`<span class="oas-badge is-live" title="Production-ready">live</span>`
 			: html`<span class="oas-badge is-draft" title="Still in development">draft</span>`;
 	const meta = presentationMeta(story);
+	const backHref = story.kind === "view" ? "/views" : "/components";
+	const backLabel = story.kind === "view" ? "Views" : "Components";
 
 	return html`
 		<div class="oasbox-story">
 			<div class="oasbox-story-header">
+				<a class="oasbox-story-back" href="${backHref}" title="${`Back to ${backLabel}`}">← ${backLabel}</a>
 				<div class="oasbox-story-title">${story.title} ${badge}</div>
 				<div class="oasbox-story-meta">
 					<span class="oasbox-meta-chip" title="${meta.hint}">${meta.label}</span>
@@ -78,22 +87,19 @@ export function StoryPageDetails(story: DiscoveredStory, variantName: string): A
 					? html`<div class="oasbox-story-section">
 						<div class="oasbox-section-label">Variants</div>
 						<div class="oasbox-section-hint">Click to switch — each is a separate render of this story.</div>
-						<div class="oasbox-variants">
+						<div class="oasbox-variant-list">
 							${variantNames.map((name) => {
-								const cls = name === variantName ? "oasbox-variant is-active" : "oasbox-variant";
+								const active = name === variantName;
+								const btnCls = active ? "oasbox-variant-switch is-active" : "oasbox-variant-switch";
 								const href = `${storyPath(story)}?variant=${encodeURIComponent(name)}`;
-								return html`<a class="${cls}" href="${href}">${name}</a>`;
+								const notes = story.variants[name]?.notes;
+								return ItemRow({
+									name: html`${humanize(name)}<code class="oasbox-variant-key">${name}</code>`,
+									description: notes ?? undefined,
+									control: html`<a class="${btnCls}" href="${href}">${active ? "Active" : "View"}</a>`,
+								}).key(name);
 							})}
 						</div>
-					</div>`
-					: ""
-			}
-
-			${
-				variant?.notes
-					? html`<div class="oasbox-story-section">
-						<div class="oasbox-section-label">Notes</div>
-						<div class="oasbox-story-notes">${variant.notes}</div>
 					</div>`
 					: ""
 			}

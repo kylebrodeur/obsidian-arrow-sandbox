@@ -9,7 +9,13 @@ export default defineStories({
 	kind: "view",
 	componentPath: "src/views/ExampleView/ExampleView.ts",
 	variants: {
-		with_items: () => ExampleView(),
-		empty: () => ExampleView([]),
+		with_items: {
+			render: () => ExampleView(),
+			notes: "The view populated with its default list of stub items.",
+		},
+		empty: {
+			render: () => ExampleView([]),
+			notes: "The view with no items, showing the EmptyState placeholder.",
+		},
 	},
 });

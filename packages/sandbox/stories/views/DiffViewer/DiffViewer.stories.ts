@@ -77,19 +77,25 @@ export default defineStories({
 	fill: true,
 	componentPath: "src/views/DiffViewer/DiffViewerView.ts",
 	variants: {
-		markdown: () =>
-			DiffViewerView({
-				original: ORIGINAL,
-				modified: MODIFIED,
-				originalLabel: "notes-draft.md",
-				modifiedLabel: "notes-revised.md",
-			}),
-		code: () =>
-			DiffViewerView({
-				original: CODE_ORIGINAL,
-				modified: CODE_MODIFIED,
-				originalLabel: "utils.ts (original)",
-				modifiedLabel: "utils.ts (modified)",
-			}),
+		markdown: {
+			render: () =>
+				DiffViewerView({
+					original: ORIGINAL,
+					modified: MODIFIED,
+					originalLabel: "notes-draft.md",
+					modifiedLabel: "notes-revised.md",
+				}),
+			notes: "A Markdown file diff — front-matter and prose changes shown side by side.",
+		},
+		code: {
+			render: () =>
+				DiffViewerView({
+					original: CODE_ORIGINAL,
+					modified: CODE_MODIFIED,
+					originalLabel: "utils.ts (original)",
+					modifiedLabel: "utils.ts (modified)",
+				}),
+			notes: "A TypeScript file diff — a refactored function shown side by side.",
+		},
 	},
 });

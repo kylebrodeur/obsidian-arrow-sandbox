@@ -10,30 +10,42 @@ export default defineStories({
 	status: "live",
 	componentPath: "src/components/ItemRow.ts",
 	variants: {
-		default: () =>
-			ItemRow({
-				name: "Setting name",
-				description: "One-line description of what this row is for.",
-			}),
-		with_toggle: () => {
-			const state = reactive({ enabled: true });
-			return ItemRow({
-				name: "Enable feature",
-				description: "Turns the feature on or off.",
-				control: Toggle(
-					() => state.enabled,
-					() => {
-						state.enabled = !state.enabled;
-					}
-				),
-			});
+		default: {
+			render: () =>
+				ItemRow({
+					name: "Setting name",
+					description: "One-line description of what this row is for.",
+				}),
+			notes: "A name and a one-line description, with no right-side control.",
 		},
-		with_button: () =>
-			ItemRow({
-				name: "Rebuild index",
-				description: "Re-scan the vault and rebuild the search index.",
-				control: html`<button class="mod-cta">Rebuild</button>`,
-			}),
-		name_only: () => ItemRow({ name: "Just a label, no description or control" }),
+		with_toggle: {
+			render: () => {
+				const state = reactive({ enabled: true });
+				return ItemRow({
+					name: "Enable feature",
+					description: "Turns the feature on or off.",
+					control: Toggle(
+						() => state.enabled,
+						() => {
+							state.enabled = !state.enabled;
+						}
+					),
+				});
+			},
+			notes: "A row whose control slot holds a Toggle for an on/off setting.",
+		},
+		with_button: {
+			render: () =>
+				ItemRow({
+					name: "Rebuild index",
+					description: "Re-scan the vault and rebuild the search index.",
+					control: html`<button class="mod-cta">Rebuild</button>`,
+				}),
+			notes: "A row whose control slot holds a call-to-action button for an action.",
+		},
+		name_only: {
+			render: () => ItemRow({ name: "Just a label, no description or control" }),
+			notes: "Just a name — no description line and no control slot.",
+		},
 	},
 });

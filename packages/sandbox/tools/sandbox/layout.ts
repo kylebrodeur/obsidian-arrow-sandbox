@@ -14,7 +14,7 @@ export const WIDTH_PRESETS = [280, 360, 480, 640, 800];
 
 const CHROME_STORAGE_KEY = "oasbox-chrome-state";
 const SIDEBAR_DEFAULT_WIDTH = 220;
-export const FRAME_DEFAULT_WIDTH = 280;
+export const FRAME_DEFAULT_WIDTH = 380;
 /** Wider default frame for reference pages (Classes/Tokens) — their content is a
  *  dense list with inline previews, so it needs more room than a story's
  *  details panel. Still user-resizable; this is just the per-route default. */

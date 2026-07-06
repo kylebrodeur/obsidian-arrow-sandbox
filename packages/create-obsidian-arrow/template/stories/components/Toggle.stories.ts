@@ -9,23 +9,29 @@ export default defineStories({
 	status: "live",
 	componentPath: "src/components/Toggle.ts",
 	variants: {
-		on: () => {
-			const state = reactive({ enabled: true });
-			return Toggle(
-				() => state.enabled,
-				() => {
-					state.enabled = !state.enabled;
-				}
-			);
+		on: {
+			render: () => {
+				const state = reactive({ enabled: true });
+				return Toggle(
+					() => state.enabled,
+					() => {
+						state.enabled = !state.enabled;
+					}
+				);
+			},
+			notes: "The toggle in its enabled (checked) state — click to flip it off.",
 		},
-		off: () => {
-			const state = reactive({ enabled: false });
-			return Toggle(
-				() => state.enabled,
-				() => {
-					state.enabled = !state.enabled;
-				}
-			);
+		off: {
+			render: () => {
+				const state = reactive({ enabled: false });
+				return Toggle(
+					() => state.enabled,
+					() => {
+						state.enabled = !state.enabled;
+					}
+				);
+			},
+			notes: "The toggle in its disabled (unchecked) state — click to flip it on.",
 		},
 	},
 });

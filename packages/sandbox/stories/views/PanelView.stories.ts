@@ -9,34 +9,41 @@ export default defineStories({
 	kind: "view",
 	componentPath: "src/utilities.css",
 	variants: {
-		default: () => html`
-			<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
-				<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
-					View header (breadcrumbs, actions)
+		default: {
+			render: () => html`
+				<div class="oas-shell-view" style="min-height: 320px;">
+					<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
+						View header (breadcrumbs, actions)
+					</div>
+					<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
+						<p>Scrollable content area. Add more items here to see scrolling.</p>
+						${Array.from({ length: 8 }, (_, i) =>
+							html`<div class="setting-item"><div class="setting-item-info"><div class="setting-item-name">Item ${i + 1}</div></div></div>`.key(
+								i
+							)
+						)}
+					</div>
+					<div class="oas-shell-view-footer" style="padding: var(--size-4-2) var(--size-4-3);">
+						View footer (status bar, actions)
+					</div>
 				</div>
-				<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
-					<p>Scrollable content area. Add more items here to see scrolling.</p>
-					${Array.from({ length: 8 }, (_, i) =>
-						html`<div class="setting-item"><div class="setting-item-info"><div class="setting-item-name">Item ${i + 1}</div></div></div>`.key(
-							i
-						)
-					)}
+			`,
+			notes:
+				"The full shell: a pinned header, a scrollable body, and a pinned footer — the baseline structure to copy for a new view.",
+		},
+		body_only: {
+			render: () => html`
+				<div class="oas-shell-view" style="min-height: 320px;">
+					<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
+						<p>View with body only — no header or footer.</p>
+					</div>
 				</div>
-				<div class="oas-shell-view-footer" style="padding: var(--size-4-2) var(--size-4-3);">
-					View footer (status bar, actions)
-				</div>
-			</div>
-		`,
-		body_only: () => html`
-			<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
-				<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
-					<p>View with body only — no header or footer.</p>
-				</div>
-			</div>
-		`,
+			`,
+			notes: "Just the scrollable body region, with no header or footer chrome.",
+		},
 		expanding_footer: {
 			render: () => html`
-				<div class="oas-shell-view" style="min-height: 320px; border: 1px dashed var(--background-modifier-border);">
+				<div class="oas-shell-view" style="min-height: 320px;">
 					<div class="oas-shell-view-header oas-flex oas-items-center" style="padding: 0 var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
 						Header — pinned top at min-height (${"40px"})
 					</div>

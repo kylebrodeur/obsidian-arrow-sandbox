@@ -307,6 +307,20 @@ body {
 	border-bottom: 1px solid var(--background-modifier-border);
 }
 
+.oasbox-frame a.oasbox-story-back {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	margin-bottom: var(--size-4-1);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.oasbox-frame a.oasbox-story-back:hover {
+	color: var(--text-normal);
+}
+
 .oasbox-frame .oasbox-story-title {
 	font-size: var(--font-ui-small);
 	font-weight: var(--font-semibold);
@@ -409,43 +423,47 @@ body {
 }
 
 /* Variant tabs */
-.oasbox-frame .oasbox-variants {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--size-4-1);
+/* Variant list: each variant is an ItemRow (.setting-item) — proper name +
+   snake_case key subheading + one-line description, with the switch button in
+   the control slot. Only the key subheading and switch button need custom CSS;
+   the row structure comes from Obsidian's .setting-item classes via ItemRow. */
+.oasbox-frame .oasbox-variant-key {
+	display: block;
+	margin-top: var(--size-2-1);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	color: var(--text-faint);
 }
 
-.oasbox-frame a.oasbox-variant {
-	padding: var(--size-2-1) var(--size-4-2);
+/* Switch button — an anchor (router intercepts navigation) styled to match the
+   .oasbox-copy / .oasbox-preview reference buttons; scoped so it never leaks. */
+.oasbox-frame a.oasbox-variant-switch {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	height: var(--size-4-4);
+	padding: 0 var(--size-4-2);
 	border-radius: var(--radius-s);
 	background: var(--background-modifier-hover);
 	border: 1px solid var(--background-modifier-border);
 	color: var(--text-normal);
 	font-size: var(--font-ui-smaller);
 	text-decoration: none;
-	overflow-wrap: anywhere;
 	cursor: pointer;
 }
 
-.oasbox-frame a.oasbox-variant:hover {
+.oasbox-frame a.oasbox-variant-switch:hover {
 	border-color: var(--interactive-accent);
-	color: var(--text-normal);
 }
 
-.oasbox-frame a.oasbox-variant.is-active {
+.oasbox-frame a.oasbox-variant-switch.is-active {
 	background: var(--interactive-accent);
 	border-color: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
 
-/* Notes and children (now inside labeled sections — no own padding/border). */
-.oasbox-frame .oasbox-story-notes {
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
-	overflow-wrap: break-word;
-	line-height: 1.5;
-}
-
+/* Children (inside labeled sections — no own padding/border). */
 .oasbox-frame .oasbox-story-children {
 	display: flex;
 	flex-wrap: wrap;

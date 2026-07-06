@@ -8,21 +8,27 @@ export default defineStories({
 	status: "live",
 	componentPath: "src/utilities.css",
 	variants: {
-		default: () => html`
-			<div class="oas-shell-panel" style="max-width: 320px;">
-				<div class="setting-item-name">Panel heading</div>
-				<div class="setting-item-description">Panel description or sub-content goes here.</div>
-				<div><button class="mod-cta">Primary action</button></div>
-			</div>
-		`,
-		with_badge: () => html`
-			<div class="oas-shell-panel" style="max-width: 320px;">
-				<div class="oas-flex oas-items-center oas-justify-between">
-					<div class="setting-item-name">Panel with badge</div>
-					<span class="oas-badge is-live">live</span>
+		default: {
+			render: () => html`
+				<div class="oas-shell-panel" style="max-width: 320px;">
+					<div class="setting-item-name">Panel heading</div>
+					<div class="setting-item-description">Panel description or sub-content goes here.</div>
+					<div><button class="mod-cta">Primary action</button></div>
 				</div>
-				<div class="setting-item-description">Panel using oas-badge alongside shell.</div>
-			</div>
-		`,
+			`,
+			notes: "A card with a heading, a description, and a primary action button.",
+		},
+		with_badge: {
+			render: () => html`
+				<div class="oas-shell-panel" style="max-width: 320px;">
+					<div class="oas-flex oas-items-center oas-justify-between">
+						<div class="setting-item-name">Panel with badge</div>
+						<span class="oas-badge is-live">live</span>
+					</div>
+					<div class="setting-item-description">Panel using oas-badge alongside shell.</div>
+				</div>
+			`,
+			notes: "A card whose heading pairs with an oas-badge status pill.",
+		},
 	},
 });
