@@ -1,18 +1,19 @@
 /**
  * ExampleView — a fuller reference for a new Obsidian plugin view.
  *
- * Shows header + scrollable list body + pinned footer input, matching the
- * ChatView shell pattern from pi-vault-mind. Duplicate this folder, rename
- * ExampleView → YourView everywhere, and replace the stub content.
+ * Demonstrates the full structural primitive set in one view:
+ *   Button     — header sort trigger, row icon-button, footer CTA
+ *   Popover    — sort dropdown, per-row actions menu
+ *   SearchField — body filter input
+ *   ListItem   — compact pinned-items section
+ *   SectionLabel — "Pinned" + "All items" group captions
+ *   ItemRow    — main settings-density list rows with controls
+ *   EmptyState — zero-items placeholder
  *
- * Shell anatomy (oas-shell-* classes handle all layout — no flex CSS to write):
+ * Shell anatomy (oas-shell-* classes handle all layout):
  *   oas-shell-view-header  pinned top bar: title + actions
  *   oas-shell-view-body    scrollable content area
  *   oas-shell-view-footer  pinned bottom bar: input + action button
- *
- * Also demonstrates the Button + Popover combo: the header "Sort" control is a
- * ghost Button that opens a list Popover, positioned off the button and dismissed
- * on outside-click / Escape by the shared controller.
  */
 
 import { html, reactive } from "@arrow-js/core";
@@ -20,9 +21,11 @@ import type { ArrowExpression } from "@arrow-js/core";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { ItemRow } from "../../components/ItemRow";
+import { ListItem } from "../../components/ListItem/ListItem";
 import { Popover } from "../../components/Popover/Popover";
+import { SearchField } from "../../components/SearchField/SearchField";
+import { SectionLabel } from "../../components/SectionLabel/SectionLabel";
 
-/** Stub item type — replace with your real data model. */
 interface ExampleItem {
 	id: string;
 	label: string;
@@ -40,14 +43,17 @@ const STUB_ITEMS: ExampleItem[] = [
 	{ id: "8", label: "Eighth item" },
 ];
 
+const PINNED = ["First item", "Third item"];
 const SORTS = ["Name", "Recently updated", "Notes first"];
-
 const ROW_ACTIONS = ["Rename", "Duplicate", "Delete"];
 
 export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression {
-	// `menuRow` holds the id of the row whose actions menu is open (one at a time).
-	const ui = reactive({ sortOpen: false, sort: "Name", menuRow: null as string | null });
-	// Trigger elements are read imperatively for positioning — kept out of the reactive store.
+	const ui = reactive({
+		sortOpen: false,
+		sort: "Name",
+		menuRow: null as string | null,
+		filter: "",
+	});
 	let sortAnchor: HTMLElement | null = null;
 	let rowAnchor: HTMLElement | null = null;
 
@@ -92,32 +98,64 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 				})}
 			</div>
 
-			<div class="oas-shell-view-body oas-px-3 oas-py-2">
+			<div class="oas-shell-view-body oas-py-2">
+				${SearchField({
+					value: () => ui.filter,
+					onInput: (q) => {
+						ui.filter = q;
+					},
+					placeholder: "Filter items…",
+				})}
+
 				${
-					items.length === 0
-						? EmptyState({
-								icon: "file",
-								title: "No items yet",
-								description: "Create your first item to get started.",
-								action: { label: "New item", onClick: () => {} },
-							})
-						: ""
+					/* Pinned section — stable slot; hidden by returning "" when filtering.
+				     Arrow handles "" vs template reliably as long as the slot's own
+				     template shape doesn't change between re-runs. */ ""
 				}
-				${items.map((item) =>
-					ItemRow({
-						name: item.label,
-						description: item.note,
-						control: Button({
-							icon: "more",
-							variant: "icon",
-							ariaLabel: "Options",
-							onClick: (e) => {
-								rowAnchor = (e.target as HTMLElement).closest("button");
-								ui.menuRow = ui.menuRow === item.id ? null : item.id;
-							},
-						}),
-					}).key(item.id)
-				)}
+				${() => {
+					const q = ui.filter.trim().toLowerCase();
+					return q
+						? ""
+						: html`${SectionLabel("Pinned")}${PINNED.map((label) =>
+								ListItem({ label, onClick: () => {} }).key(`pinned:${label}`)
+							)}${SectionLabel("All items")}`;
+				}}
+
+				${/* Empty state — shown only when filter matches nothing. */ ""}
+				${() => {
+					const q = ui.filter.trim().toLowerCase();
+					const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+					return filtered.length === 0
+						? EmptyState({
+								icon: "search",
+								title: "No matches",
+								description: `Nothing matched "${ui.filter}".`,
+							})
+						: "";
+				}}
+
+				${/* Filtered rows — stable outer div; the array inside updates reactively. */ ""}
+				<div class="oas-px-3">
+					${() => {
+						const q = ui.filter.trim().toLowerCase();
+						const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
+						return filtered.map((item) =>
+							ItemRow({
+								name: item.label,
+								description: item.note,
+								control: Button({
+									icon: "more",
+									variant: "icon",
+									ariaLabel: "Options",
+									onClick: (e) => {
+										rowAnchor = (e.target as HTMLElement).closest("button");
+										ui.menuRow = ui.menuRow === item.id ? null : item.id;
+									},
+								}),
+							}).key(item.id)
+						);
+					}}
+				</div>
 			</div>
 
 			${Popover({

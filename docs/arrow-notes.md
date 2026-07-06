@@ -156,6 +156,33 @@ closes cleanly instead of close-then-reopen. See
 
 ---
 
+## 6. Don't return different template structures from one reactive slot
+
+A reactive slot `${() => ...}` that returns a *different `html\`\`` object* on each
+run — switching between two distinct template shapes — may not update the DOM when
+the reactive value changes, because Arrow diffs the return value and may not know
+how to swap between structurally-different templates.
+
+```ts
+// UNRELIABLE — returns two completely different templates based on condition
+${() => {
+  if (q) return EmptyState({...});             // template shape A
+  return html`${SectionLabel(...)}${rows}`;    // template shape B — may not swap
+}}
+
+// RELIABLE — separate slots, each with a stable shape
+${() => q ? EmptyState({...}) : ""}           // A or nothing
+${() => q ? "" : html`${SectionLabel(...)}${rows}`}  // B or nothing
+<div>${() => rows.map(...)}</div>              // stable wrapper; array updates well
+```
+
+The pattern that works: one stable **outer container per section**, each with a
+single reactive slot inside that returns an array (for lists) or a primitive/simple
+expression. Arrow handles `"" vs template` reliably when there's nothing else to
+diff against; it handles `array` updates reliably inside a stable container.
+
+---
+
 ## Checklist
 
 - [ ] No DOM nodes, class instances, or functions stored in `reactive()`.
@@ -164,3 +191,4 @@ closes cleanly instead of close-then-reopen. See
 - [ ] Open/close side effects run from an attribute (class) getter, not a side-effect-only slot or `watch`; guarded to be idempotent.
 - [ ] Event handlers typed `(e: Event)`; trigger elements resolved via `e.target.closest(...)`.
 - [ ] Floating elements use the shared positioning + dismiss controller, not per-component listeners.
+- [ ] Conditional sections use separate reactive slots (each `"" vs one template`), never one slot switching between two template shapes.
