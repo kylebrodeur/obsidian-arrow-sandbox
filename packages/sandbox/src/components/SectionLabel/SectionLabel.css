@@ -1,0 +1,9 @@
+/* Uppercase group caption for sectioned lists / grouped popovers. */
+.oas-section-label {
+	padding: var(--size-2-2) var(--size-4-3);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}

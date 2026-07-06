@@ -1,6 +1,6 @@
 ---
 name: arrow-js-obsidian-patterns
-description: Use when building reactive Obsidian plugin UI with @arrow-js/core beyond basic templates — icons (Obsidian uses Lucide; the data-icon sweep since setIcon can't run inside templates), CSS scoping/specificity against Obsidian's global rules, component mount/unmount lifecycle in an ItemView, and organizing shared reactive state. Complements arrow-js-obsidian-templates (syntax) with integration patterns. For the full CSS decision hierarchy (Obsidian classes → oas-* utilities → custom CSS) and token/class reference, see obsidian-arrow-css.
+description: Use when building reactive Obsidian plugin UI with @arrow-js/core beyond basic templates — icons (Obsidian uses Lucide; the data-icon sweep since setIcon can't run inside templates), CSS scoping/specificity against Obsidian's global rules, component mount/unmount lifecycle in an ItemView, organizing shared reactive state, and imperative-DOM/floating-UI work (popovers, menus, positioning, focus, measuring). Complements arrow-js-obsidian-templates (syntax) with integration patterns. For the full CSS decision hierarchy (Obsidian classes → oas-* utilities → custom CSS) and token/class reference, see obsidian-arrow-css.
 ---
 
 # Arrow.js + Obsidian integration patterns
@@ -36,6 +36,35 @@ import { reactive } from "@arrow-js/core"
 export const state = reactive({ model: "", streaming: false, items: [] })
 // pass getters into components: Toggle(() => state.streaming, () => { ... })
 ```
+
+## Reactivity & imperative DOM (floating UI) gotchas
+
+Runtime traps that typecheck clean — hit them building popovers/menus. Full write-up
+with code: `docs/arrow-notes.md`.
+
+- **Never put a DOM node (or class instance / function) in `reactive()`.** It gets
+  deep-proxied, so you get a Proxy of the element back — geometry reads misbehave and
+  positioning silently no-ops. Keep DOM refs (e.g. a popover's anchor/trigger) in a
+  **plain closure variable**; only put serialisable data in `reactive()`. Resolve a
+  trigger in the handler via `e.target.closest("…")`; type handlers `(e: Event)`.
+- **`requestAnimationFrame` is paused in background/unfocused tabs** — a popover that
+  positions or wires its dismiss inside a rAF silently never runs (intermittently). Use
+  a **microtask** (`nextTick` / `queueMicrotask` / `setTimeout`) for any
+  correctness-critical DOM work; reserve rAF for skippable visual animation.
+- **Always-mount floating elements; toggle an `is-hidden` class** rather than
+  conditionally creating them. A conditionally-rendered nested `html\`\`` may not be
+  committed when `nextTick` fires (`getElementById` → `null`); an always-mounted box is
+  committed once, so lookups are reliable and there's no race. (Mirrors the plugin's
+  session popover.)
+- **Drive open/close side-effects from an attribute (class) getter, not `watch` or a
+  side-effect-only slot.** Both `watch(() => state.x, cb)` and a trailing
+  `${() => { fx(); return "" }}` slot were observed **not** to re-run. A `class`/`style`
+  getter re-runs reliably (Arrow must recompute the attribute) — co-locate the effect
+  there, guarded to be idempotent.
+- **Floating controller:** one shared controller, `position: fixed`, positioned off the
+  trigger's `getBoundingClientRect()`, clamped to bounds, flipped on overflow;
+  reposition on scroll/resize; wire dismiss (click-outside/Escape) synchronously from
+  the positioning nextTick, and ignore clicks on the trigger so a toggle closes cleanly.
 
 ## Icons (Obsidian uses Lucide)
 

@@ -1,0 +1,72 @@
+/* Compact clickable list row (dense menus, popover lists). */
+.oas-list-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	padding: var(--size-2-3) var(--size-4-3);
+	border-radius: var(--radius-s);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.oas-list-item:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.oas-list-item.is-selected {
+	color: var(--interactive-accent);
+	font-weight: var(--font-semibold);
+}
+
+.oas-list-item-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.oas-list-item-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.oas-list-item-desc {
+	margin-top: var(--size-2-1);
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.oas-list-item-caret {
+	flex-shrink: 0;
+	color: var(--text-faint);
+	line-height: 1;
+}
+
+/* Multi-select tick — an empty box that fills when the row is selected. */
+.oas-list-item-check {
+	position: relative;
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+}
+
+.oas-list-item.is-selected .oas-list-item-check {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+
+.oas-list-item.is-selected .oas-list-item-check::after {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 1px;
+	width: 4px;
+	height: 8px;
+	border: solid var(--text-on-accent);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}

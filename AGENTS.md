@@ -127,6 +127,12 @@ events via `@event` (`@click="${fn}"`), keyed lists via
 `html\`…\`.key(id)`, async sections via `component(asyncFn, { fallback })` wrapped
 in `boundary()`.
 
+Beyond templates, [`docs/arrow-notes.md`](docs/arrow-notes.md) collects **runtime**
+gotchas for reactivity + imperative DOM / floating UI (no DOM nodes in `reactive()`;
+always-mount floating elements + toggle `is-hidden`; `requestAnimationFrame` is paused
+in background tabs — use `nextTick`; drive open/close side-effects from a class getter,
+not `watch`). Read it before building popovers/menus/positioned UI.
+
 ## Conventions
 
 - **Check `/reference/classes` first** — Obsidian has semantic classes for most patterns.

@@ -152,7 +152,12 @@ overlay("README.md");
 overlay("AGENTS.md");
 overlay("CLAUDE.md");
 overlay("LICENSE");
-overlay("docs", { excludeRel: new Set(["superpowers"]) });
+// Exclude this repo's working design record from scaffolds; keep generic references
+// (workflow.md, prompts/, arrow-notes.md). superpowers/ + plans/ are the design log;
+// popover-consolidation-index.md is a one-off analysis specific to pi-vault-mind.
+overlay("docs", {
+	excludeRel: new Set(["superpowers", "plans", "popover-consolidation-index.md"]),
+});
 
 // 3. Standalone package.json.
 synthesizePackageJson();

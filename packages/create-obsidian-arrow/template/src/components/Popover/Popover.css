@@ -1,0 +1,45 @@
+/* Popover shell — the box. Positioning (top/left) is set by the controller. */
+.oas-popover {
+	display: flex;
+	flex-direction: column;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
+	overflow: hidden;
+	z-index: 1000;
+}
+
+/* Floating modes — controller sets fixed top/left off the anchor rect or caret. */
+.oas-popover--anchor,
+.oas-popover--caret {
+	position: fixed;
+	min-width: 220px;
+}
+
+/* In-flow mode — renders where it sits (static showcases, embedded panels). */
+.oas-popover--inline {
+	position: static;
+}
+
+/* Closed state — the box stays in the DOM (reliable positioning), just hidden. */
+.oas-popover.is-hidden {
+	display: none;
+}
+
+.oas-popover-header {
+	padding: var(--size-2-3) var(--size-4-3);
+	font-size: var(--font-ui-smaller);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.oas-popover-list {
+	max-height: 240px;
+	overflow-y: auto;
+	padding: var(--size-2-2);
+	scrollbar-width: thin;
+}
