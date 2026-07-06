@@ -5,21 +5,29 @@ import { detectPM } from "./detect-pm.mjs";
 import {
 	LIBRARY,
 	MANAGED,
+	classifyPrimitive,
 	copyTree,
-	copyTreeAdditive,
 	ensureTemplate,
 	fail,
+	loadPrimitivesManifest,
 	mergePackageJson,
 	templateDir,
+	walkFiles,
 } from "./lib.mjs";
 
 /**
  * Refresh an existing project's *managed* files from the template and merge
  * package.json scripts + missing deps. Preserves user code. `--dry-run` first.
+ *
+ * Framework primitives (src/components/Popover, Button, …) are delivered
+ * content-safely: added if missing, auto-updated when the local copy is unchanged
+ * from a version we shipped, and skipped when you've edited them. `--force`
+ * overwrites them regardless.
  */
 export function refresh(targetArg, opts = {}) {
 	ensureTemplate();
 	const dryRun = Boolean(opts.dryRun);
+	const force = Boolean(opts.force);
 	const root = path.resolve(process.cwd(), targetArg ?? ".");
 	if (!fs.existsSync(path.join(root, "package.json"))) {
 		fail(`no package.json in ${root} — is this a scaffolded project?`);
@@ -33,13 +41,32 @@ export function refresh(targetArg, opts = {}) {
 		}
 	}
 
-	// Deliver framework primitives additively — add missing ones, never overwrite.
+	// Deliver framework primitives content-safely (see classifyPrimitive).
+	const manifest = loadPrimitivesManifest();
 	const libAdded = [];
+	const libUpdated = [];
 	const libSkipped = [];
 	for (const name of LIBRARY) {
-		const src = path.join(templateDir, name);
-		if (fs.existsSync(src)) {
-			copyTreeAdditive(src, path.join(root, name), root, libAdded, libSkipped, dryRun);
+		for (const srcFile of walkFiles(path.join(templateDir, name))) {
+			const rel = path.relative(templateDir, srcFile);
+			const dest = path.join(root, rel);
+			const exists = fs.existsSync(dest);
+			const decision = classifyPrimitive({
+				exists,
+				localText: exists ? fs.readFileSync(dest, "utf8") : undefined,
+				templateText: fs.readFileSync(srcFile, "utf8"),
+				knownHashes: manifest[rel],
+				force,
+			});
+			if (decision === "add" || decision === "update") {
+				if (!dryRun) {
+					fs.mkdirSync(path.dirname(dest), { recursive: true });
+					fs.copyFileSync(srcFile, dest);
+				}
+				(decision === "add" ? libAdded : libUpdated).push(rel);
+			} else if (decision === "skip") {
+				libSkipped.push(rel);
+			}
 		}
 	}
 
@@ -60,7 +87,8 @@ export function refresh(targetArg, opts = {}) {
 				dir: root,
 				written,
 				libraryAdded: libAdded,
-				libraryPresent: libSkipped,
+				libraryUpdated: libUpdated,
+				librarySkipped: libSkipped,
 				pkgChanges,
 			})}\n`
 		);
@@ -81,18 +109,18 @@ export function refresh(targetArg, opts = {}) {
 			`  stories/  ${dryRun ? "(would create empty)" : "(created empty — add your *.stories.ts files here)"}`
 		);
 	}
-	if (libAdded.length > 0) {
-		console.log(
-			`${dryRun ? "Would add" : "Added"} ${libAdded.length} framework primitive file(s):`
-		);
-		for (const file of libAdded) {
-			console.log(`  ${file}`);
-		}
-	}
+	const reportLib = (label, list) => {
+		if (list.length === 0) return;
+		console.log(`${dryRun ? "Would " : ""}${label} ${list.length} framework primitive file(s):`);
+		for (const file of list) console.log(`  ${file}`);
+	};
+	reportLib(dryRun ? "add" : "Added", libAdded);
+	reportLib(dryRun ? "update" : "Updated", libUpdated);
 	if (libSkipped.length > 0) {
 		console.log(
-			`${libSkipped.length} framework primitive file(s) already present (left untouched).`
+			`${libSkipped.length} framework primitive file(s) left untouched (you've edited them). Re-run with --force to overwrite:`
 		);
+		for (const file of libSkipped) console.log(`  ${file}`);
 	}
 	if (pkgChanges.length > 0) {
 		console.log(`package.json: ${dryRun ? "would update" : "updated"} ${pkgChanges.join(", ")}`);
@@ -100,6 +128,6 @@ export function refresh(targetArg, opts = {}) {
 	console.log(
 		dryRun
 			? "\n(dry run — nothing written.)"
-			: `\nFramework primitives (Popover, Button, ListItem, …) are delivered additively — added if missing, never overwriting your files. Your own components in src/components/, plus stories/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore, are left alone.\n(tools/, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nIf an added primitive references a missing icon, add it to src/components/icons.ts.\nRun \`${pm.name} install\` then \`${run} check\`. Update skills separately with \`${run} skills:update\`.\n`
+			: `\nFramework primitives (Popover, Button, ListItem, …) are added if missing and auto-updated only when your copy is unchanged from a shipped version; edited ones are preserved (use --force to overwrite). Your own components in src/components/, plus stories/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore, are left alone.\n(tools/, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nIf an added primitive references a missing icon, add it to src/components/icons.ts.\nRun \`${pm.name} install\` then \`${run} check\`. Update skills separately with \`${run} skills:update\`.\n`
 	);
 }

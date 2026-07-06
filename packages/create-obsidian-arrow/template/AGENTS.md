@@ -92,13 +92,17 @@ oasbox dev               # pass-through to project dev server
 local install needed):
 
 ```sh
-npx create-obsidian-arrow create <dir>    # scaffold a new project
-npx create-obsidian-arrow refresh [dir]   # refresh managed tooling files from the current template
+npx create-obsidian-arrow create <dir>            # scaffold a new project
+npx create-obsidian-arrow refresh [dir]           # refresh managed tooling + deliver framework primitives
+npx create-obsidian-arrow refresh [dir] --force   # also overwrite primitives you've edited
 ```
 
-`refresh` (formerly `update`) pulls fresh managed files; `--dry-run` shows what
-would change without writing. Genuine version bumps (skills, dependencies) are
-handled separately. Works with any PM: `npx` / `pnpm dlx` / `bunx`.
+`refresh` (formerly `update`) pulls fresh managed files and **delivers the framework
+primitives** (`Popover`, `Button`, `ListItem`, …) content-safely — adds missing ones,
+auto-updates ones you haven't edited (canonical-hash detected), preserves ones you
+have (`--force` to overwrite). `--dry-run` shows what would change without writing.
+Genuine version bumps (skills, dependencies) are handled separately. Works with any
+PM: `npx` / `pnpm dlx` / `bunx`.
 
 ## Arrow v1.0.6 footguns — READ BEFORE WRITING TEMPLATES
 

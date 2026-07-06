@@ -6,6 +6,8 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { detectPM } from "../cli/detect-pm.mjs";
+import { canonicalHash } from "../cli/hash.mjs";
+import { classifyPrimitive } from "../cli/lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, "..");
@@ -176,4 +178,65 @@ test("refresh delivers missing framework primitives additively, never overwritin
 		"// my custom ItemRow\n",
 		"customized primitive not overwritten"
 	);
+});
+
+test("classifyPrimitive covers add / uptodate / update / skip / force", () => {
+	const tpl = "export const X = 2;\n";
+	const oldText = "export const X = 1;\n";
+
+	assert.equal(classifyPrimitive({ exists: false, templateText: tpl }), "add");
+	assert.equal(classifyPrimitive({ exists: true, localText: tpl, templateText: tpl }), "uptodate");
+	// canonical: import-only / whitespace differences still read as up to date
+	assert.equal(
+		classifyPrimitive({
+			exists: true,
+			localText: `import { y } from "z";\n${tpl}`,
+			templateText: tpl,
+		}),
+		"uptodate"
+	);
+	// unmodified but outdated (local hash is a known shipped hash) → update
+	assert.equal(
+		classifyPrimitive({
+			exists: true,
+			localText: oldText,
+			templateText: tpl,
+			knownHashes: [canonicalHash(oldText)],
+		}),
+		"update"
+	);
+	// edited (hash unknown) → skip
+	assert.equal(
+		classifyPrimitive({ exists: true, localText: oldText, templateText: tpl, knownHashes: [] }),
+		"skip"
+	);
+	// edited but forced → update
+	assert.equal(
+		classifyPrimitive({ exists: true, localText: oldText, templateText: tpl, force: true }),
+		"update"
+	);
+});
+
+test("refresh --force overwrites an edited framework primitive", () => {
+	const parent = mktemp("coa-refresh-force-");
+	const target = path.join(parent, "app");
+	assert.equal(run(["create", target]).status, 0);
+
+	const itemRow = path.join(target, "src/components/ItemRow.ts");
+	fs.writeFileSync(itemRow, "// edited by user\n");
+
+	// Without --force the edit is preserved…
+	run(["refresh", target]);
+	assert.equal(
+		fs.readFileSync(itemRow, "utf8"),
+		"// edited by user\n",
+		"preserved without --force"
+	);
+
+	// …with --force it's overwritten from the template.
+	const res = run(["refresh", target, "--force"]);
+	assert.equal(res.status, 0, res.stderr);
+	const after = fs.readFileSync(itemRow, "utf8");
+	assert.notEqual(after, "// edited by user\n", "overwritten with --force");
+	assert.match(after, /export/, "restored template content");
 });

@@ -1,10 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { canonicalHash } from "./hash.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)); // cli/
 export const pkgRoot = path.resolve(here, ".."); // packages/create-obsidian-arrow
 export const templateDir = path.join(pkgRoot, "template");
+
+// Canonical hashes of every framework-primitive version ever shipped, keyed by
+// project-relative path → [hash, …]. Built + accumulated by sync-template.mjs so
+// refresh can tell an unmodified-but-outdated primitive (safe to auto-update)
+// from one the user edited. See cli/hash.mjs.
+export const primitivesManifestPath = path.join(here, "primitives-hashes.json");
+
+export function loadPrimitivesManifest() {
+	try {
+		return JSON.parse(fs.readFileSync(primitivesManifestPath, "utf8"));
+	} catch {
+		return {};
+	}
+}
 
 // Files/dirs the template owns and `refresh` may overwrite/merge.
 //
@@ -93,27 +108,37 @@ export function copyTree(src, dest, base, written, dryRun) {
 	}
 }
 
-/** Recursively copy src→dest but **skip files that already exist** (never
- * overwrite). Records added files in `added` and pre-existing ones in `skipped`
- * (both relative to `base`). Honors `dryRun`. Used to deliver framework
- * primitives without clobbering user edits. */
-export function copyTreeAdditive(src, dest, base, added, skipped, dryRun) {
-	const stat = fs.statSync(src);
-	if (stat.isDirectory()) {
-		for (const entry of fs.readdirSync(src)) {
-			copyTreeAdditive(path.join(src, entry), path.join(dest, entry), base, added, skipped, dryRun);
-		}
-		return;
+/** List every file under `abs` (a file or directory) as absolute paths. */
+export function walkFiles(abs) {
+	if (!fs.existsSync(abs)) return [];
+	const stat = fs.statSync(abs);
+	if (!stat.isDirectory()) return [abs];
+	const out = [];
+	for (const entry of fs.readdirSync(abs)) {
+		out.push(...walkFiles(path.join(abs, entry)));
 	}
-	if (fs.existsSync(dest)) {
-		skipped.push(path.relative(base, dest));
-		return;
-	}
-	added.push(path.relative(base, dest));
-	if (!dryRun) {
-		fs.mkdirSync(path.dirname(dest), { recursive: true });
-		fs.copyFileSync(src, dest);
-	}
+	return out;
+}
+
+/**
+ * Decide what refresh should do with one framework-primitive file.
+ *   - not present            → "add"      (deliver it)
+ *   - canonically identical  → "uptodate" (nothing to do)
+ *   - `force`                → "update"   (overwrite regardless)
+ *   - local hash is a known shipped hash → "update" (unmodified but outdated)
+ *   - otherwise              → "skip"     (user-modified — preserve)
+ *
+ * @param {{ exists: boolean, localText?: string, templateText: string,
+ *           knownHashes?: string[], force?: boolean }} args
+ * @returns {"add"|"uptodate"|"update"|"skip"}
+ */
+export function classifyPrimitive({ exists, localText, templateText, knownHashes, force }) {
+	if (!exists) return "add";
+	const local = canonicalHash(localText ?? "");
+	if (local === canonicalHash(templateText)) return "uptodate";
+	if (force) return "update";
+	if ((knownHashes ?? []).includes(local)) return "update";
+	return "skip";
 }
 
 /** Merge template package.json scripts + missing deps into the target's,

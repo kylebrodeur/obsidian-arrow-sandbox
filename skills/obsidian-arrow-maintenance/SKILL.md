@@ -61,11 +61,13 @@ New projects get it automatically; existing projects can copy it manually from
 primitive (`src/components/Popover/` — shell + `controller.ts`, with
 `list`/`filterable`/`grouped`/`action` variants and one positioning + dismiss
 system) plus the primitives it composes: `Button`, `ListItem`, `SearchField`,
-`SectionLabel`. **`create-obsidian-arrow refresh` delivers these additively** — it
-copies any framework primitive you're missing and **never overwrites** your own
-files, so existing projects adopt them without hand-copying. If an added primitive
-references an icon your `icons.ts` lacks (e.g. `chevron-left`, `more`), add that one
-entry. To scaffold a ready-wired popup, run `oasbox generate popover <Name>
+`SectionLabel`. **`create-obsidian-arrow refresh` delivers these content-safely** —
+it **adds** any you're missing, **auto-updates** ones you haven't edited (detected by
+a canonical hash of every shipped version), and **preserves** ones you've edited
+(reported so you can reconcile). `create-obsidian-arrow refresh --force` overwrites
+them regardless. No hand-copying either way. If an added primitive references an icon
+your `icons.ts` lacks (e.g. `chevron-left`, `more`), add that one entry. To scaffold a
+ready-wired popup, run `oasbox generate popover <Name>
 [--variant list|filterable|grouped|action]`. Read
 [`docs/arrow-notes.md`](../../docs/arrow-notes.md) for the runtime patterns the
 controller relies on (no DOM in `reactive()`; `nextTick` not `requestAnimationFrame`;

@@ -42,6 +42,7 @@ program
 	.argument("[dir]", "project directory (default: cwd)")
 	.description("refresh an existing project's managed tooling")
 	.option("--dry-run", "list what would change without writing")
+	.option("--force", "overwrite framework primitives even if you've edited them")
 	.option("--json", "emit a single JSON line describing the result")
 	.allowExcessArguments(false)
 	.action((dir, opts) => refresh(dir, opts));

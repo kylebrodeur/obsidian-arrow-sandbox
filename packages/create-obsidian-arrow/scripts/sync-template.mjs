@@ -20,6 +20,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { canonicalHash } from "../cli/hash.mjs";
+import { LIBRARY, loadPrimitivesManifest, primitivesManifestPath, walkFiles } from "../cli/lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url)); // packages/create-obsidian-arrow/scripts
 const pkgRoot = path.resolve(here, ".."); // packages/create-obsidian-arrow
@@ -161,5 +163,23 @@ overlay("docs", {
 
 // 3. Standalone package.json.
 synthesizePackageJson();
+
+// 4. Accumulate framework-primitive canonical hashes so `refresh` can tell an
+//    unmodified-but-outdated primitive (safe to auto-update) from a user-edited
+//    one. Hashes are appended (never dropped) so every shipped version stays
+//    recognizable across releases.
+{
+	const manifest = loadPrimitivesManifest();
+	for (const name of LIBRARY) {
+		for (const file of walkFiles(path.join(templateDir, name))) {
+			const rel = path.relative(templateDir, file);
+			const hash = canonicalHash(fs.readFileSync(file, "utf8"));
+			const known = manifest[rel] ?? [];
+			if (!known.includes(hash)) known.push(hash);
+			manifest[rel] = known;
+		}
+	}
+	fs.writeFileSync(primitivesManifestPath, `${JSON.stringify(manifest, null, "\t")}\n`);
+}
 
 console.log(`Synced standalone template/ from ${path.relative(process.cwd(), sandboxRoot) || "."}`);
