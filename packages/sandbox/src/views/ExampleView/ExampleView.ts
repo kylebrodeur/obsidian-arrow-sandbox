@@ -2,13 +2,12 @@
  * ExampleView — a fuller reference for a new Obsidian plugin view.
  *
  * Demonstrates the full structural primitive set in one view:
- *   Button     — header sort trigger, row icon-button, footer CTA
- *   Popover    — sort dropdown, per-row actions menu
- *   SearchField — body filter input
- *   ListItem   — compact pinned-items section
- *   SectionLabel — "Pinned" + "All items" group captions
- *   ItemRow    — main settings-density list rows with controls
- *   EmptyState — zero-items placeholder
+ *   Button       — sort trigger, filter-options button, row icon-button, footer CTA
+ *   Popover      — sort dropdown, filter-options picker, autosuggest, row actions menu
+ *   SearchField  — inline text filter with autosuggest
+ *   ListItem     — autosuggest suggestion rows
+ *   ItemRow      — main settings-density list rows with controls
+ *   EmptyState   — zero-matches placeholder
  *
  * Shell anatomy (oas-shell-* classes handle all layout):
  *   oas-shell-view-header  pinned top bar: title + actions
@@ -21,10 +20,8 @@ import type { ArrowExpression } from "@arrow-js/core";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { ItemRow } from "../../components/ItemRow";
-import { ListItem } from "../../components/ListItem/ListItem";
 import { Popover } from "../../components/Popover/Popover";
 import { SearchField } from "../../components/SearchField/SearchField";
-import { SectionLabel } from "../../components/SectionLabel/SectionLabel";
 
 interface ExampleItem {
 	id: string;
@@ -43,19 +40,43 @@ const STUB_ITEMS: ExampleItem[] = [
 	{ id: "8", label: "Eighth item" },
 ];
 
-const PINNED = ["First item", "Third item"];
 const SORTS = ["Name", "Recently updated", "Notes first"];
 const ROW_ACTIONS = ["Rename", "Duplicate", "Delete"];
+const FILTER_OPTIONS = ["All", "Has note", "No note"];
 
 export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression {
 	const ui = reactive({
 		sortOpen: false,
 		sort: "Name",
+		filterOpen: false,
+		filterBy: "All",
+		suggestOpen: false,
 		menuRow: null as string | null,
-		filter: "",
+		query: "",
 	});
 	let sortAnchor: HTMLElement | null = null;
+	let filterAnchor: HTMLElement | null = null;
+	let suggestAnchor: HTMLElement | null = null;
 	let rowAnchor: HTMLElement | null = null;
+
+	// Derive matching items for the autosuggest dropdown.
+	const suggestions = (): ExampleItem[] => {
+		const q = ui.query.trim().toLowerCase();
+		if (!q) return [];
+		return items.filter((i) => i.label.toLowerCase().includes(q));
+	};
+
+	// Derive the filtered list (query + filterBy combined).
+	const filtered = (): ExampleItem[] => {
+		const q = ui.query.trim().toLowerCase();
+		const byNote =
+			ui.filterBy === "Has note"
+				? (i: ExampleItem) => !!i.note
+				: ui.filterBy === "No note"
+					? (i: ExampleItem) => !i.note
+					: () => true;
+		return items.filter((i) => byNote(i) && (!q || i.label.toLowerCase().includes(q)));
+	};
 
 	return html`
 		<div class="oas-shell-view">
@@ -99,47 +120,98 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 			</div>
 
 			<div class="oas-shell-view-body oas-py-2">
-				${SearchField({
-					value: () => ui.filter,
-					onInput: (q) => {
-						ui.filter = q;
-					},
-					placeholder: "Filter items…",
-				})}
+				<div class="oas-flex oas-items-center oas-gap-2 oas-px-3 oas-mb-2">
 
-				${
-					/* Pinned section — stable slot; hidden by returning "" when filtering.
-				     Arrow handles "" vs template reliably as long as the slot's own
-				     template shape doesn't change between re-runs. */ ""
-				}
-				${() => {
-					const q = ui.filter.trim().toLowerCase();
-					return q
-						? ""
-						: html`${SectionLabel("Pinned")}${PINNED.map((label) =>
-								ListItem({ label, onClick: () => {} }).key(`pinned:${label}`)
-							)}${SectionLabel("All items")}`;
-				}}
+					${
+						/* SearchField wrapper — provides the anchor for the autosuggest Popover.
+					     Captures the element on first input so the Popover positions correctly. */ ""
+					}
+					<span class="oas-grow example-view-search">
+						${SearchField({
+							value: () => ui.query,
+							onInput: (q) => {
+								if (!suggestAnchor) {
+									suggestAnchor = document.querySelector(".example-view-search") as HTMLElement;
+								}
+								ui.query = q;
+								ui.suggestOpen = q.trim().length > 0;
+							},
+						})}
+					</span>
+					${Popover({
+						isOpen: () => ui.suggestOpen,
+						onDismiss: () => {
+							ui.suggestOpen = false;
+						},
+						position: {
+							mode: "anchor",
+							anchor: () => suggestAnchor,
+							placement: "bottom",
+							align: "start",
+						},
+						width: "260px",
+						variant: {
+							kind: "list",
+							items: suggestions,
+							key: (i) => i.id,
+							label: (i) => i.label,
+							description: (i) => i.note,
+							emptyText: "No matches",
+							onSelect: (i) => {
+								ui.query = i.label;
+								ui.suggestOpen = false;
+							},
+						},
+					})}
 
-				${/* Empty state — shown only when filter matches nothing. */ ""}
-				${() => {
-					const q = ui.filter.trim().toLowerCase();
-					const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
-					return filtered.length === 0
+					${Button({
+						label: () => (ui.filterBy === "All" ? "Filters" : ui.filterBy),
+						trailingIcon: "chevron-down",
+						variant: "ghost",
+						onClick: (e) => {
+							filterAnchor = (e.target as HTMLElement).closest("button");
+							ui.filterOpen = !ui.filterOpen;
+						},
+					})}
+					${Popover({
+						isOpen: () => ui.filterOpen,
+						onDismiss: () => {
+							ui.filterOpen = false;
+						},
+						position: {
+							mode: "anchor",
+							anchor: () => filterAnchor,
+							placement: "bottom",
+							align: "end",
+						},
+						header: "Filter by",
+						width: "180px",
+						variant: {
+							kind: "list",
+							items: () => FILTER_OPTIONS,
+							key: (f) => f,
+							label: (f) => f,
+							selected: (f) => f === ui.filterBy,
+							onSelect: (f) => {
+								ui.filterBy = f;
+								ui.filterOpen = false;
+							},
+						},
+					})}
+				</div>
+
+				${() =>
+					filtered().length === 0
 						? EmptyState({
 								icon: "search",
 								title: "No matches",
-								description: `Nothing matched "${ui.filter}".`,
+								description: "Try adjusting your filter or search.",
 							})
-						: "";
-				}}
+						: ""}
 
-				${/* Filtered rows — stable outer div; the array inside updates reactively. */ ""}
 				<div class="oas-px-3">
-					${() => {
-						const q = ui.filter.trim().toLowerCase();
-						const filtered = q ? items.filter((i) => i.label.toLowerCase().includes(q)) : items;
-						return filtered.map((item) =>
+					${() =>
+						filtered().map((item) =>
 							ItemRow({
 								name: item.label,
 								description: item.note,
@@ -153,8 +225,7 @@ export function ExampleView(items: ExampleItem[] = STUB_ITEMS): ArrowExpression 
 									},
 								}),
 							}).key(item.id)
-						);
-					}}
+						)}
 				</div>
 			</div>
 
