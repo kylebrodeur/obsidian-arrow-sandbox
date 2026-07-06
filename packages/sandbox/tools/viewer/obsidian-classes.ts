@@ -1,5 +1,6 @@
 import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { icon } from "../../src/components/icons";
 
 /**
  * Curated catalog of the Obsidian pattern classes worth leveraging, each with
@@ -102,8 +103,8 @@ export const classGroups: ClassGroup[] = [
 					"Icon button — escapes Obsidian's global button background rule. Use aria-label for accessibility.",
 				preview: () => html`
 					<div style="display:flex;gap:4px;">
-						<button class="clickable-icon" aria-label="Close">✕</button>
-						<button class="clickable-icon is-active" aria-label="Star">★</button>
+						<button class="clickable-icon" aria-label="Close">${icon("x")}</button>
+						<button class="clickable-icon is-active" aria-label="Star">${icon("star")}</button>
 					</div>
 				`,
 			},
@@ -200,8 +201,8 @@ export const classGroups: ClassGroup[] = [
 				preview: () => html`
 					<div class="nav-header">
 						<div class="nav-buttons-container">
-							<button class="clickable-icon" aria-label="New note">+</button>
-							<button class="clickable-icon" aria-label="Sort">⇅</button>
+							<button class="clickable-icon" aria-label="New note">${icon("plus")}</button>
+							<button class="clickable-icon" aria-label="Sort">${icon("sort-asc")}</button>
 						</div>
 					</div>
 				`,
@@ -212,8 +213,8 @@ export const classGroups: ClassGroup[] = [
 					"Icon button inside .nav-header — use .is-active to show the pressed/selected state.",
 				preview: () => html`
 					<div style="display:flex;gap:4px;">
-						<button class="nav-action-button clickable-icon is-active" aria-label="Files">📁</button>
-						<button class="nav-action-button clickable-icon" aria-label="Search">🔍</button>
+						<button class="nav-action-button clickable-icon is-active" aria-label="Files">${icon("folder")}</button>
+						<button class="nav-action-button clickable-icon" aria-label="Search">${icon("search")}</button>
 					</div>
 				`,
 			},
@@ -281,16 +282,16 @@ export const classGroups: ClassGroup[] = [
 				preview: () => html`
 					<div class="menu" style="position:relative;width:180px;">
 						<div class="menu-item">
-							<span class="menu-item-icon">✏️</span>
+							<span class="menu-item-icon">${icon("edit")}</span>
 							<span class="menu-item-title">Edit</span>
 						</div>
 						<div class="menu-item">
-							<span class="menu-item-icon">📋</span>
+							<span class="menu-item-icon">${icon("copy")}</span>
 							<span class="menu-item-title">Copy</span>
 						</div>
 						<div class="menu-separator"></div>
 						<div class="menu-item mod-warning">
-							<span class="menu-item-icon">🗑️</span>
+							<span class="menu-item-icon">${icon("trash")}</span>
 							<span class="menu-item-title">Delete</span>
 						</div>
 					</div>
@@ -453,7 +454,7 @@ export const classGroups: ClassGroup[] = [
 					"Tooltip bubble — Obsidian creates these via aria-label; replicate the DOM for custom tooltips.",
 				preview: () => html`
 					<div style="position:relative;display:inline-block;padding-bottom:28px;">
-						<button class="clickable-icon" aria-label="Example">★</button>
+						<button class="clickable-icon" aria-label="Example">${icon("star")}</button>
 						<div class="tooltip" style="position:absolute;top:28px;left:0;">Tooltip text</div>
 					</div>
 				`,
