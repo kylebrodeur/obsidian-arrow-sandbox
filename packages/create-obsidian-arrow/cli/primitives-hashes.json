@@ -58,7 +58,8 @@
 		"769aa4d07123d6f2a698cb3d419c7439583c0418c206552877aafb48fda91a5c"
 	],
 	"src/components/Tab/Tab.css": [
-		"fb331b20d40bcfa6e3f231f68229438b839d0f8ca3865e71e49b4591ed9fdc6b"
+		"fb331b20d40bcfa6e3f231f68229438b839d0f8ca3865e71e49b4591ed9fdc6b",
+		"72f361f6f0fe82ed5155f0343fcaba5171f724393bde2f0b0425707b34751890"
 	],
 	"src/components/Tab/Tab.ts": ["aa20a78d8d5144c52ed2f4259a77f895a0dd9aa0b4945a1356f571e305da7fc5"],
 	"src/components/TabBar/TabBar.ts": [

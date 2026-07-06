@@ -12,7 +12,7 @@ export default defineStories({
 		default: {
 			render: () => html`
 				<div class="oas-shell-view" style="min-height: 320px;">
-					<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
+					<div class="oas-shell-view-header">
 						View header (breadcrumbs, actions)
 					</div>
 					<div class="oas-shell-view-body" style="padding: var(--size-4-3);">
@@ -44,7 +44,7 @@ export default defineStories({
 		expanding_footer: {
 			render: () => html`
 				<div class="oas-shell-view" style="min-height: 320px;">
-					<div class="oas-shell-view-header oas-flex oas-items-center" style="padding: 0 var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
+					<div class="oas-shell-view-header oas-flex oas-items-center">
 						Header — pinned top at min-height (${"40px"})
 					</div>
 					<div class="oas-shell-view-body" style="padding: var(--size-4-3);">

@@ -1,13 +1,15 @@
-/* Tab bar container — horizontal strip that sits at the bottom of a view header. */
+/* Tab bar container — horizontal strip that sits at the bottom of a view header.
+ * Stretches to fill the header (align-self:stretch), overriding the header's
+ * default align-items:center so the underline merges with the header border. */
 .oas-tab-bar {
 	display: flex;
 	align-items: flex-end;
+	align-self: stretch;
 	gap: 0;
-	height: 100%;
 	padding: 0 var(--size-4-3);
-	border-bottom: 1px solid var(--background-modifier-border);
 	overflow-x: auto;
 	scrollbar-width: none;
+	/* Header border-bottom doubles as the tab bar underline; no separate border here. */
 }
 
 .oas-tab-bar::-webkit-scrollbar {

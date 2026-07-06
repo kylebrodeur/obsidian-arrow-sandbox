@@ -35,6 +35,7 @@ export function ViewerSidebar(activePath: string): ArrowExpression {
 					<div class="vertical-tab-header-group-title">Reference</div>
 					<a class="${navClass(activePath === "/reference")}" href="/reference">Tokens</a>
 					<a class="${navClass(activePath === "/reference/classes")}" href="/reference/classes">Classes</a>
+					<a class="${navClass(activePath === "/reference/icons")}" href="/reference/icons">Icons</a>
 				</div>
 			</div>
 			<div

@@ -33,6 +33,7 @@ const VIEWS = [
 	{ label: "Views", path: "/views", note: "Full-pane view stories" },
 	{ label: "Tokens", path: "/reference", note: "CSS custom property reference" },
 	{ label: "Classes", path: "/reference/classes", note: "Obsidian class catalog" },
+	{ label: "Icons", path: "/reference/icons", note: "Lucide icon library" },
 ];
 
 export const Home = component((): ArrowTemplate => {

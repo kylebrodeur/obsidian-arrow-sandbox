@@ -13,7 +13,7 @@ export default defineStories({
 		default: {
 			render: () => html`
 				<div class="oas-shell-view" style="min-height: 420px;">
-					<div class="oas-shell-view-header" style="padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border);">
+					<div class="oas-shell-view-header">
 						Editor header (title, actions) — spans the full pane
 					</div>
 					<div class="oas-shell-view-body">

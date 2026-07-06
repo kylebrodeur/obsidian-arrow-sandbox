@@ -419,10 +419,16 @@
 	min-height: 0;
 }
 /* Header: pinned to the top, never shrinks, has a min-height floor but grows
- * to fit taller content (e.g. a wrapping toolbar). */
+ * to fit taller content (e.g. a wrapping toolbar). Border-bottom separates it
+ * from the body. Default flex + vertical centering prevents content from touching
+ * the top chrome edge; TabBar overrides align-items to flex-end (underline tabs). */
 .oas-shell-view-header {
 	flex: 0 0 auto;
 	min-height: var(--header-height);
+	display: flex;
+	align-items: center;
+	border-bottom: 1px solid var(--background-modifier-border);
+	margin: var(--size-4-3) var(--size-4-3) 0 var(--size-4-3);
 }
 /* Body: fills all space between header and footer; scrolls its own overflow. */
 .oas-shell-view-body {
@@ -436,6 +442,7 @@
 	flex: 0 0 auto;
 	min-height: var(--header-height);
 	border-top: 1px solid var(--background-modifier-border);
+	margin: 0 var(--size-4-3) var(--size-4-3) var(--size-4-3);
 }
 .oas-shell-panel {
 	display: flex;
@@ -484,4 +491,21 @@
 	max-width: var(--file-line-width);
 	margin-inline: auto;
 	padding-inline: var(--file-margins-x);
+}
+
+/* ── Icon wrapper (Lucide) ─────────────────────────────── */
+/* Inline wrapper for Lucide SVGs rendered via icons.ts. Sized to the SVG it
+   contains; vertical-align middle keeps it aligned with adjacent text. */
+.oas-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	vertical-align: middle;
+}
+
+.oas-icon--missing {
+	display: inline-block;
+	width: var(--icon-m);
+	height: var(--icon-m);
 }

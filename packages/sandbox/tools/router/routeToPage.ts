@@ -4,6 +4,8 @@ import { Home } from "../sandbox/home";
 import { REFERENCE_FRAME_WIDTH, VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
+import { IconPreviewCanvas } from "../viewer/IconPreviewCanvas";
+import { IconsPage } from "../viewer/IconsPage";
 import { ReferencePreviewCanvas } from "../viewer/ReferencePreviewCanvas";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
 import { TokensPage } from "../viewer/TokensPage";
@@ -147,6 +149,18 @@ export function routeToPage(url: string): Page | Redirect {
 			view: ClassesPage(),
 			sidebar: ViewerSidebar(pathname),
 			canvas: ReferencePreviewCanvas(),
+			frameWidth: REFERENCE_FRAME_WIDTH,
+		};
+	}
+
+	if (pathname === "/reference/icons") {
+		return {
+			status: 200,
+			title: `Icons · ${APP_NAME}`,
+			breadcrumb: "Icons",
+			view: IconsPage(),
+			sidebar: ViewerSidebar(pathname),
+			canvas: IconPreviewCanvas(),
 			frameWidth: REFERENCE_FRAME_WIDTH,
 		};
 	}
