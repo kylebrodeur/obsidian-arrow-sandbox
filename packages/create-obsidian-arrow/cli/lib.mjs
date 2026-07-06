@@ -47,10 +47,15 @@ export const MANAGED = [
 // Framework primitive components the template ships and maintains. `refresh`
 // delivers these **additively** — copied only if missing, never overwriting a
 // file you already have — so existing projects can adopt them without hand-copying,
-// while your own edits and components are left untouched. (icons.ts is intentionally
-// omitted: it's user-extended; adopting a primitive that needs a new glyph may mean
-// adding one entry to your icons.ts.)
+// while your own edits and components are left untouched.
+//
+// icons.ts is included here: it's needed by every other primitive, so it must
+// be seeded if missing. Because users are expected to ADD entries to it (never
+// remove), the content hash will always diverge after the first customization —
+// which means the classifier will mark it as user-modified and preserve it on
+// all future refreshes. Use `--force` to reset it to the shipped version.
 export const LIBRARY = [
+	"src/components/icons.ts",
 	"src/components/Button",
 	"src/components/ListItem",
 	"src/components/SearchField",

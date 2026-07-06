@@ -65,5 +65,6 @@
 	"src/components/Tab/Tab.ts": ["aa20a78d8d5144c52ed2f4259a77f895a0dd9aa0b4945a1356f571e305da7fc5"],
 	"src/components/TabBar/TabBar.ts": [
 		"72c5bf88277273a2e8dac0493cb77334513003c9ee1bdc071942b42eda74d3c2"
-	]
+	],
+	"src/components/icons.ts": ["75a2aa13d4e9cff7b6967509160fae496648b3c3ad3902c52ca187a777a7bb08"]
 }

@@ -65,8 +65,20 @@ system) plus the primitives it composes: `Button`, `ListItem`, `SearchField`,
 it **adds** any you're missing, **auto-updates** ones you haven't edited (detected by
 a canonical hash of every shipped version), and **preserves** ones you've edited
 (reported so you can reconcile). `create-obsidian-arrow refresh --force` overwrites
-them regardless. No hand-copying either way. If an added primitive references an icon
-your `icons.ts` lacks (e.g. `chevron-left`, `more`), add that one entry. To scaffold a
+them regardless. No hand-copying either way. `icons.ts` is also seeded by `refresh`
+if missing — it is the Lucide icon system all primitives depend on. Because you are
+expected to extend it with your own icons, the hash diverges after the first addition
+and refresh will always preserve your copy (use `--force` to reset). To add a new
+glyph, append one entry to the `ICON_MAP` in `src/components/icons.ts`:
+
+```ts
+import { YourIcon } from "lucide";       // or from "@lucide/lab" for lab icons
+// inside ICON_MAP:
+"your-icon": YourIcon as unknown as LucideIconData,
+```
+
+Then use it anywhere: `${icon("your-icon")}`. It will appear in the Icons reference
+page (`/reference/icons`) automatically. To scaffold a
 ready-wired popup, run `oasbox generate popover <Name>
 [--variant list|filterable|grouped|action]`. Read
 [`docs/arrow-notes.md`](../../docs/arrow-notes.md) for the runtime patterns the

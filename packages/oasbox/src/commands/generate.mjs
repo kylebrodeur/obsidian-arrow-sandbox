@@ -362,7 +362,7 @@ function popoverVariantParts(variant) {
 				block: [
 					'kind: "action",',
 					// eslint-disable-next-line -- literal html template in generated output
-					'body: html`<div class="oas-p-3 oas-text-sm oas-text-muted">TODO: any content — a toggle, info, or a confirm.</div>`,',
+					'body: html`<div class="oas-p-3 oas-text-sm oas-text-muted">Replace with your action body — a Toggle, info rows, or a confirm prompt.</div>`,',
 				],
 			};
 		default: // filterable
@@ -464,7 +464,7 @@ ${variantBlock}
 import { defineStories } from "../../tools/viewer/stories";
 
 export default defineStories({
-\ttitle: "Popovers / ${name}",
+\ttitle: "Popover / ${name}",
 \tdescription: "TODO: describe ${name} — a Button that opens a ${variant} Popover.",
 \tstatus: "draft",
 \tvariants: {
