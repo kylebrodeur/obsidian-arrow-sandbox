@@ -1,8 +1,5 @@
 import { html, reactive } from "@arrow-js/core";
-import { Button } from "../../src/components/Button/Button";
-import { ListItem } from "../../src/components/ListItem/ListItem";
 import { Popover } from "../../src/components/Popover/Popover";
-import { Toggle } from "../../src/components/Toggle";
 import { defineStories } from "../../tools/viewer/stories";
 
 const MODELS = [
@@ -24,18 +21,13 @@ const MODEL_GROUPS = [
 	{ label: "Other providers", items: ["GPT-4o", "Gemini 2.5 Pro"] },
 ];
 
-// A padded stage so an anchored (fixed) popover has room to open below its trigger.
-const stage = (inner: ReturnType<typeof html>) =>
-	html`<div style="padding: var(--size-4-6); display: flex; justify-content: center;">${inner}</div>`;
-
 export default defineStories({
-	title: "Popover / Full",
+	title: "Structural / Popover",
 	description:
-		"The Popover primitive: one contained shell + four variants (basic list, filterable, grouped, single-action), all sharing one positioning + dismiss controller. Static renders show each variant open; the interactive stories trigger it off a Button — the shapes behind a model picker, a reasoning toggle, and a sessions menu.",
+		"One contained shell + four variant bodies (basic list, filterable, grouped, single-action), all sharing one positioning + dismiss controller. All rendered inline here — see Popover / Picker for interactive Button-triggered usage.",
 	status: "live",
 	componentPath: "src/components/Popover/Popover.ts",
 	variants: {
-		// ── Static renders (each variant shown open, in-flow) ──
 		list: {
 			render: () => {
 				const s = reactive({ sel: "Meeting notes" });
@@ -87,8 +79,7 @@ export default defineStories({
 					},
 				});
 			},
-			notes:
-				"Filterable single-select — search + list, accent highlight on the chosen row (Model picker).",
+			notes: "Filterable single-select — search + list, accent highlight on the chosen row.",
 		},
 		filterable_multi: {
 			render: () => {
@@ -117,7 +108,7 @@ export default defineStories({
 					},
 				});
 			},
-			notes: "Filterable multi-select — trailing checkmarks toggle on/off (Tools picker).",
+			notes: "Filterable multi-select — trailing checkmarks toggle on/off.",
 		},
 		grouped: {
 			render: () => {
@@ -161,165 +152,7 @@ export default defineStories({
 						</div>`,
 					},
 				}),
-			notes:
-				"Single-action — one content block, not a list (Info popover; also toggle/confirm bodies).",
-		},
-
-		// ── Interactive (Button trigger toggles the popover open) ──
-		filterable_dropdown: {
-			render: () => {
-				const s = reactive({ open: false, model: "Claude Opus 4.8", q: "" });
-				// The trigger element is read imperatively for positioning — keep it out of
-				// the reactive store (a reactive proxy would wrap the DOM node and break it).
-				let anchorEl: HTMLElement | null = null;
-				return stage(html`
-					${Button({
-						label: () => s.model,
-						trailingIcon: "chevron-down",
-						variant: "ghost",
-						onClick: (e) => {
-							anchorEl = (e.target as HTMLElement).closest("button");
-							s.open = !s.open;
-						},
-					})}
-					${Popover({
-						isOpen: () => s.open,
-						onDismiss: () => {
-							s.open = false;
-						},
-						position: {
-							mode: "anchor",
-							anchor: () => anchorEl,
-							placement: "bottom",
-							align: "start",
-						},
-						header: "Model",
-						width: "260px",
-						variant: {
-							kind: "filterable",
-							items: () => MODELS,
-							filter: () => s.q,
-							onFilter: (q) => {
-								s.q = q;
-							},
-							key: (m) => m,
-							label: (m) => m,
-							select: "single",
-							selected: (m) => m === s.model,
-							onSelect: (m) => {
-								s.model = m;
-								s.open = false;
-							},
-							placeholder: "Search models…",
-						},
-					})}
-				`);
-			},
-			notes:
-				"Button opens a filterable single-select dropdown — the shape behind a model picker. Pick an item, or click-outside / Esc to close.",
-		},
-		toggle_dropdown: {
-			render: () => {
-				const s = reactive({ open: false, on: true, level: "Standard" });
-				let anchorEl: HTMLElement | null = null;
-				return stage(html`
-					${Button({
-						label: () => `Thinking: ${s.on ? s.level : "Off"}`,
-						trailingIcon: "chevron-down",
-						variant: "ghost",
-						onClick: (e) => {
-							anchorEl = (e.target as HTMLElement).closest("button");
-							s.open = !s.open;
-						},
-					})}
-					${Popover({
-						isOpen: () => s.open,
-						onDismiss: () => {
-							s.open = false;
-						},
-						position: {
-							mode: "anchor",
-							anchor: () => anchorEl,
-							placement: "bottom",
-							align: "start",
-						},
-						header: "Reasoning",
-						width: "240px",
-						variant: {
-							kind: "action",
-							body: html`
-								<div
-									style="display:flex; align-items:center; justify-content:space-between; gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3);"
-								>
-									<span>Enable thinking</span>
-									${Toggle(
-										() => s.on,
-										() => {
-											s.on = !s.on;
-										}
-									)}
-								</div>
-								${() =>
-									s.on
-										? html`<div class="oas-popover-list">
-												${["Standard", "Advanced"].map((lvl) =>
-													ListItem({
-														label: lvl,
-														selected: () => s.level === lvl,
-														onClick: () => {
-															s.level = lvl;
-														},
-													}).key(lvl)
-												)}
-											</div>`
-										: ""}
-							`,
-						},
-					})}
-				`);
-			},
-			notes:
-				"Button opens a toggle + option chips in a single-action body — the shape behind a reasoning/thinking picker.",
-		},
-		list_dropdown: {
-			render: () => {
-				const s = reactive({ open: false, sel: "Meeting notes" });
-				let anchorEl: HTMLElement | null = null;
-				return stage(html`
-					${Button({
-						icon: "folder",
-						label: "Sessions",
-						variant: "ghost",
-						onClick: (e) => {
-							anchorEl = (e.target as HTMLElement).closest("button");
-							s.open = !s.open;
-						},
-					})}
-					${Popover({
-						isOpen: () => s.open,
-						onDismiss: () => {
-							s.open = false;
-						},
-						position: { mode: "anchor", anchor: () => anchorEl, placement: "bottom", align: "end" },
-						header: "Sessions",
-						width: "280px",
-						variant: {
-							kind: "list",
-							items: () => SESSIONS,
-							key: (x) => x.name,
-							label: (x) => x.name,
-							description: (x) => x.meta,
-							selected: (x) => x.name === s.sel,
-							onSelect: (x) => {
-								s.sel = x.name;
-								s.open = false;
-							},
-						},
-					})}
-				`);
-			},
-			notes:
-				"Button opens a list menu aligned to its right edge — the shape behind a sessions menu.",
+			notes: "Single-action — one content block, not a list (info, toggle, or confirm body).",
 		},
 	},
 });
