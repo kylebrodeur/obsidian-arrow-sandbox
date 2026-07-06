@@ -57,17 +57,19 @@ at `src/components/DiffViewer/DiffViewer.ts` (with co-located `DiffViewer.css`).
 New projects get it automatically; existing projects can copy it manually from
 `kylebrodeur/obsidian-arrow-sandbox` or run `create-obsidian-arrow refresh`.
 
-**Popover + structural primitives** — the scaffold now also ships a reusable
-`Popover` primitive (`src/components/Popover/` — shell + `controller.ts`, with
+**Popover + structural primitives** — the scaffold ships a reusable `Popover`
+primitive (`src/components/Popover/` — shell + `controller.ts`, with
 `list`/`filterable`/`grouped`/`action` variants and one positioning + dismiss
 system) plus the primitives it composes: `Button`, `ListItem`, `SearchField`,
-`SectionLabel`. New projects get them automatically. Because `refresh` **never
-touches `src/components/`**, existing projects must copy these folders in by hand
-from a fresh scaffold (or `kylebrodeur/obsidian-arrow-sandbox`) — along with the
-`chevron-left`/`more` entries in `icons.ts`. Read
-[`docs/arrow-notes.md`](../../docs/arrow-notes.md) first: it documents the runtime
-Arrow patterns the controller relies on (no DOM in `reactive()`; `nextTick` not
-`requestAnimationFrame`; always-mount + `is-hidden`).
+`SectionLabel`. **`create-obsidian-arrow refresh` delivers these additively** — it
+copies any framework primitive you're missing and **never overwrites** your own
+files, so existing projects adopt them without hand-copying. If an added primitive
+references an icon your `icons.ts` lacks (e.g. `chevron-left`, `more`), add that one
+entry. To scaffold a ready-wired popup, run `oasbox generate popover <Name>
+[--variant list|filterable|grouped|action]`. Read
+[`docs/arrow-notes.md`](../../docs/arrow-notes.md) for the runtime patterns the
+controller relies on (no DOM in `reactive()`; `nextTick` not `requestAnimationFrame`;
+always-mount + `is-hidden`).
 
 ## 2. Update the installed agent skills
 

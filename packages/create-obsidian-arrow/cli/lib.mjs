@@ -29,6 +29,26 @@ export const MANAGED = [
 	"test",
 ];
 
+// Framework primitive components the template ships and maintains. `refresh`
+// delivers these **additively** — copied only if missing, never overwriting a
+// file you already have — so existing projects can adopt them without hand-copying,
+// while your own edits and components are left untouched. (icons.ts is intentionally
+// omitted: it's user-extended; adopting a primitive that needs a new glyph may mean
+// adding one entry to your icons.ts.)
+export const LIBRARY = [
+	"src/components/Button",
+	"src/components/ListItem",
+	"src/components/SearchField",
+	"src/components/SectionLabel",
+	"src/components/Popover",
+	"src/components/EmptyState",
+	"src/components/DiffViewer",
+	"src/components/ItemRow.ts",
+	"src/components/Toggle.ts",
+	"src/components/LoadingState.ts",
+	"src/components/SettingsPanel.ts",
+];
+
 export function fail(message) {
 	console.error(`create-obsidian-arrow: ${message}`);
 	process.exit(1);
@@ -67,6 +87,29 @@ export function copyTree(src, dest, base, written, dryRun) {
 		return;
 	}
 	written.push(path.relative(base, dest));
+	if (!dryRun) {
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		fs.copyFileSync(src, dest);
+	}
+}
+
+/** Recursively copy src→dest but **skip files that already exist** (never
+ * overwrite). Records added files in `added` and pre-existing ones in `skipped`
+ * (both relative to `base`). Honors `dryRun`. Used to deliver framework
+ * primitives without clobbering user edits. */
+export function copyTreeAdditive(src, dest, base, added, skipped, dryRun) {
+	const stat = fs.statSync(src);
+	if (stat.isDirectory()) {
+		for (const entry of fs.readdirSync(src)) {
+			copyTreeAdditive(path.join(src, entry), path.join(dest, entry), base, added, skipped, dryRun);
+		}
+		return;
+	}
+	if (fs.existsSync(dest)) {
+		skipped.push(path.relative(base, dest));
+		return;
+	}
+	added.push(path.relative(base, dest));
 	if (!dryRun) {
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
 		fs.copyFileSync(src, dest);

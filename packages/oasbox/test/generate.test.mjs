@@ -9,7 +9,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const generateMjs = path.join(here, "..", "src", "commands", "generate.mjs");
 
 // Import pure generator functions directly
-const { generateComponent, generateView, generateStory } = await import(generateMjs);
+const { generateComponent, generateView, generateStory, generatePopover } = await import(
+	generateMjs
+);
 
 /**
  * Create a throwaway project root in os.tmpdir().
@@ -283,5 +285,47 @@ test("calling generateStory twice for the same name/kind throws", () => {
 	assert.throws(
 		() => generateStory(root, "Qux", { kind: "view" }),
 		(err) => err instanceof Error && err.message.includes("Qux")
+	);
+});
+
+// ---------------------------------------------------------------------------
+// generate popover
+// ---------------------------------------------------------------------------
+
+test("generate popover Picker creates a wired flat component + story", () => {
+	const root = makeTmpProject();
+	const result = generatePopover(root, "Picker", {});
+
+	assert.deepEqual(result.created, [
+		"src/components/Picker.ts",
+		"stories/components/Picker.stories.ts",
+	]);
+
+	const ts = fs.readFileSync(path.join(root, "src/components/Picker.ts"), "utf8");
+	// Composes the shipped primitives
+	assert.match(ts, /import \{ Button \} from "\.\/Button\/Button"/);
+	assert.match(ts, /import \{ Popover \} from "\.\/Popover\/Popover"/);
+	// Encodes the Arrow wiring lessons: closure anchor (not reactive) + closest()
+	assert.match(ts, /let anchor: HTMLElement \| null = null/);
+	assert.match(ts, /\(e\.target as HTMLElement\)\.closest\("button"\)/);
+	assert.doesNotMatch(ts, /anchor:.*reactive/);
+	// Default variant is filterable
+	assert.match(ts, /kind: "filterable"/);
+});
+
+test("generate popover --variant list uses the list variant", () => {
+	const root = makeTmpProject();
+	generatePopover(root, "Menu", { variant: "list" });
+	const ts = fs.readFileSync(path.join(root, "src/components/Menu.ts"), "utf8");
+	assert.match(ts, /kind: "list"/);
+	assert.doesNotMatch(ts, /kind: "filterable"/);
+});
+
+test("generate popover twice for the same name throws", () => {
+	const root = makeTmpProject();
+	generatePopover(root, "Dup", {});
+	assert.throws(
+		() => generatePopover(root, "Dup", {}),
+		(err) => err instanceof Error && err.message.includes("Dup")
 	);
 });

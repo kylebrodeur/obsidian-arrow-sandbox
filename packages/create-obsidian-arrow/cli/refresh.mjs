@@ -2,7 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import chalk from "chalk";
 import { detectPM } from "./detect-pm.mjs";
-import { MANAGED, copyTree, ensureTemplate, fail, mergePackageJson, templateDir } from "./lib.mjs";
+import {
+	LIBRARY,
+	MANAGED,
+	copyTree,
+	copyTreeAdditive,
+	ensureTemplate,
+	fail,
+	mergePackageJson,
+	templateDir,
+} from "./lib.mjs";
 
 /**
  * Refresh an existing project's *managed* files from the template and merge
@@ -23,6 +32,17 @@ export function refresh(targetArg, opts = {}) {
 			copyTree(src, path.join(root, name), root, written, dryRun);
 		}
 	}
+
+	// Deliver framework primitives additively — add missing ones, never overwrite.
+	const libAdded = [];
+	const libSkipped = [];
+	for (const name of LIBRARY) {
+		const src = path.join(templateDir, name);
+		if (fs.existsSync(src)) {
+			copyTreeAdditive(src, path.join(root, name), root, libAdded, libSkipped, dryRun);
+		}
+	}
+
 	const pkgChanges = mergePackageJson(path.join(root, "package.json"), dryRun);
 
 	// Create stories/ if missing — user-owned (never overwritten), but must
@@ -35,7 +55,14 @@ export function refresh(targetArg, opts = {}) {
 
 	if (opts.json) {
 		process.stdout.write(
-			`${JSON.stringify({ action: "refresh", dir: root, written, pkgChanges })}\n`
+			`${JSON.stringify({
+				action: "refresh",
+				dir: root,
+				written,
+				libraryAdded: libAdded,
+				libraryPresent: libSkipped,
+				pkgChanges,
+			})}\n`
 		);
 		return;
 	}
@@ -54,12 +81,25 @@ export function refresh(targetArg, opts = {}) {
 			`  stories/  ${dryRun ? "(would create empty)" : "(created empty — add your *.stories.ts files here)"}`
 		);
 	}
+	if (libAdded.length > 0) {
+		console.log(
+			`${dryRun ? "Would add" : "Added"} ${libAdded.length} framework primitive file(s):`
+		);
+		for (const file of libAdded) {
+			console.log(`  ${file}`);
+		}
+	}
+	if (libSkipped.length > 0) {
+		console.log(
+			`${libSkipped.length} framework primitive file(s) already present (left untouched).`
+		);
+	}
 	if (pkgChanges.length > 0) {
 		console.log(`package.json: ${dryRun ? "would update" : "updated"} ${pkgChanges.join(", ")}`);
 	}
 	console.log(
 		dryRun
 			? "\n(dry run — nothing written.)"
-			: `\nLeft alone: src/components/, stories/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore.\n(tools/, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nRun \`${pm.name} install\` then \`${run} check\`. Update skills separately with \`${run} skills:update\`.\n`
+			: `\nFramework primitives (Popover, Button, ListItem, …) are delivered additively — added if missing, never overwriting your files. Your own components in src/components/, plus stories/, public/, index.html, vite.config.ts, tsconfig.json, .gitignore, are left alone.\n(tools/, src/main.ts, src/utilities.css, and test/ were refreshed above.)\nIf an added primitive references a missing icon, add it to src/components/icons.ts.\nRun \`${pm.name} install\` then \`${run} check\`. Update skills separately with \`${run} skills:update\`.\n`
 	);
 }

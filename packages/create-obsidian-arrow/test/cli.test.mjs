@@ -145,3 +145,35 @@ test("command is `refresh`, not `update`", () => {
 	const legacy = run(["update", "."]);
 	assert.notEqual(legacy.status, 0, "`update` is not a valid command");
 });
+
+test("refresh delivers missing framework primitives additively, never overwriting user files", () => {
+	const parent = mktemp("coa-refresh-lib-");
+	const target = path.join(parent, "app");
+	assert.equal(run(["create", target]).status, 0);
+
+	// The scaffold ships the Popover primitive; remove it to simulate an older project.
+	const popoverDir = path.join(target, "src/components/Popover");
+	assert.ok(fs.existsSync(popoverDir), "scaffold ships Popover");
+	fs.rmSync(popoverDir, { recursive: true, force: true });
+
+	// A user's own component (never touched) and a customized primitive (never overwritten).
+	const userComp = path.join(target, "src/components/MyThing.ts");
+	fs.writeFileSync(userComp, "export const MyThing = 1;\n");
+	const itemRow = path.join(target, "src/components/ItemRow.ts");
+	fs.writeFileSync(itemRow, "// my custom ItemRow\n");
+
+	const res = run(["refresh", target]);
+	assert.equal(res.status, 0, res.stderr);
+
+	assert.ok(fs.existsSync(path.join(popoverDir, "Popover.ts")), "missing Popover re-added");
+	assert.equal(
+		fs.readFileSync(userComp, "utf8"),
+		"export const MyThing = 1;\n",
+		"user component left untouched"
+	);
+	assert.equal(
+		fs.readFileSync(itemRow, "utf8"),
+		"// my custom ItemRow\n",
+		"customized primitive not overwritten"
+	);
+});

@@ -70,6 +70,7 @@ obsidian-arrow-maintenance skill).
 ```sh
 oasbox generate component <Name> [--css]       # flat or Parent/Child (view-scoped)
 oasbox generate view <Name> [--editor]         # --editor → readableWidth: true (readable line width)
+oasbox generate popover <Name> [--variant list|filterable|grouped|action]  # fully-wired Button + Popover
 oasbox generate story <Name> [--kind view|component]
 ```
 

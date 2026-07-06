@@ -308,6 +308,180 @@ ${widthLine}\tdescription: "TODO: describe ${name}.",
 }
 
 // ---------------------------------------------------------------------------
+// Popover generator — a fully-wired Button + Popover consumer
+// ---------------------------------------------------------------------------
+
+/**
+ * Per-variant pieces for the popover scaffold: sample data, reactive state,
+ * trigger label, popover width, and the `variant: {…}` block.
+ */
+function popoverVariantParts(variant) {
+	switch (variant) {
+		case "list":
+			return {
+				data: 'const ITEMS = ["First", "Second", "Third"];',
+				state: "{ open: false, selected: ITEMS[0] }",
+				label: "() => s.selected",
+				width: "220px",
+				block: [
+					'kind: "list",',
+					"items: () => ITEMS,",
+					"key: (i) => i,",
+					"label: (i) => i,",
+					"selected: (i) => i === s.selected,",
+					"onSelect: (i) => {",
+					"\ts.selected = i;",
+					"\ts.open = false;",
+					"},",
+				],
+			};
+		case "grouped":
+			return {
+				data: 'const GROUPS = [\n\t{ label: "Group A", items: ["First", "Second"] },\n\t{ label: "Group B", items: ["Third"] },\n];',
+				state: '{ open: false, selected: "First" }',
+				label: "() => s.selected",
+				width: "240px",
+				block: [
+					'kind: "grouped",',
+					"groups: () => GROUPS,",
+					"key: (i) => i,",
+					"label: (i) => i,",
+					"selected: (i) => i === s.selected,",
+					"onSelect: (i) => {",
+					"\ts.selected = i;",
+					"\ts.open = false;",
+					"},",
+				],
+			};
+		case "action":
+			return {
+				data: "",
+				state: "{ open: false }",
+				label: '"Options"',
+				width: "220px",
+				block: [
+					'kind: "action",',
+					// eslint-disable-next-line -- literal html template in generated output
+					'body: html`<div class="oas-p-3 oas-text-sm oas-text-muted">TODO: any content — a toggle, info, or a confirm.</div>`,',
+				],
+			};
+		default: // filterable
+			return {
+				data: 'const ITEMS = ["First", "Second", "Third"];',
+				state: '{ open: false, query: "", selected: ITEMS[0] }',
+				label: "() => s.selected",
+				width: "260px",
+				block: [
+					'kind: "filterable",',
+					"items: () => ITEMS,",
+					"filter: () => s.query,",
+					"onFilter: (q) => {",
+					"\ts.query = q;",
+					"},",
+					"key: (i) => i,",
+					"label: (i) => i,",
+					'select: "single",',
+					"selected: (i) => i === s.selected,",
+					"onSelect: (i) => {",
+					"\ts.selected = i;",
+					"\ts.open = false;",
+					"},",
+					'placeholder: "Search…",',
+				],
+			};
+	}
+}
+
+/**
+ * Generate a fully-wired popover: a trigger `Button` that opens a `Popover`,
+ * managing open state internally. Encodes the correct Arrow patterns (trigger
+ * element in a plain closure, `e.target.closest`, the shared positioning/dismiss
+ * controller). Flat single file — it composes primitives and needs no own CSS.
+ *
+ * @param {string} root
+ * @param {string} name
+ * @param {{ variant?: "list"|"filterable"|"grouped"|"action" }} opts
+ * @returns {{ created: string[] }}
+ */
+export function generatePopover(root, name, opts = {}) {
+	const variant = ["list", "filterable", "grouped", "action"].includes(opts.variant)
+		? opts.variant
+		: "filterable";
+	const parts = popoverVariantParts(variant);
+
+	const tsAbs = path.join(root, "src", "components", `${name}.ts`);
+	const storyAbs = path.join(root, "stories", "components", `${name}.stories.ts`);
+	if (fs.existsSync(tsAbs)) throw new Error(`already exists: ${tsAbs}`);
+	if (fs.existsSync(storyAbs)) throw new Error(`already exists: ${storyAbs}`);
+
+	// Indent the variant block to sit inside `variant: { … }` (5 tabs).
+	const variantBlock = parts.block.map((line) => `\t\t\t\t\t${line}`).join("\n");
+	const dataLine = parts.data ? `\n${parts.data}\n` : "\n";
+
+	const tsContent = `import { html, reactive } from "@arrow-js/core";
+import type { ArrowTemplate } from "@arrow-js/core";
+import { Button } from "./Button/Button";
+import { Popover } from "./Popover/Popover";
+${dataLine}
+/**
+ * ${name} — a Button that opens a ${variant} Popover, managing its own open state.
+ *
+ * Arrow wiring (see docs/arrow-notes.md): the trigger element lives in a plain
+ * closure (\`anchor\`), never in reactive() — a reactive proxy would break the DOM
+ * node. Resolve it with e.target.closest("button"). The Popover handles positioning
+ * + dismiss via the shared controller (nextTick, always-mounted).
+ */
+export function ${name}(): ArrowTemplate {
+\tconst s = reactive(${parts.state});
+\tlet anchor: HTMLElement | null = null;
+\treturn html\`<span class="oas-inline-flex">
+\t\t\${Button({
+\t\t\tlabel: ${parts.label},
+\t\t\ttrailingIcon: "chevron-down",
+\t\t\tvariant: "ghost",
+\t\t\tonClick: (e) => {
+\t\t\t\tanchor = (e.target as HTMLElement).closest("button");
+\t\t\t\ts.open = !s.open;
+\t\t\t},
+\t\t})}
+\t\t\${Popover({
+\t\t\tisOpen: () => s.open,
+\t\t\tonDismiss: () => {
+\t\t\t\ts.open = false;
+\t\t\t},
+\t\t\tposition: { mode: "anchor", anchor: () => anchor, placement: "bottom", align: "start" },
+\t\t\theader: "${name}",
+\t\t\twidth: "${parts.width}",
+\t\t\tvariant: {
+${variantBlock}
+\t\t\t},
+\t\t})}
+\t</span>\`;
+}
+`;
+
+	const storyContent = `import { ${name} } from "../../src/components/${name}";
+import { defineStories } from "../../tools/viewer/stories";
+
+export default defineStories({
+\ttitle: "Popovers / ${name}",
+\tdescription: "TODO: describe ${name} — a Button that opens a ${variant} Popover.",
+\tstatus: "draft",
+\tvariants: {
+\t\tdefault: {
+\t\t\trender: () => ${name}(),
+\t\t\tnotes: "Click the trigger to open; pick an item, or click-outside / Esc to close.",
+\t\t},
+\t},
+});
+`;
+
+	writeNew(tsAbs, tsContent);
+	writeNew(storyAbs, storyContent);
+	return { created: [`src/components/${name}.ts`, `stories/components/${name}.stories.ts`] };
+}
+
+// ---------------------------------------------------------------------------
 // Story generator
 // ---------------------------------------------------------------------------
 
@@ -391,6 +565,21 @@ export function registerGenerate(program) {
 			try {
 				const root = resolveProjectRoot();
 				const result = generateView(root, name, opts);
+				emit(result, { json });
+			} catch (err) {
+				emit({ errors: [err.message] }, { json });
+				process.exit(1);
+			}
+		});
+
+	g.command("popover <name>")
+		.description("generate a fully-wired Button + Popover (a popup) + story")
+		.option("--variant <variant>", "popover body: filterable (default), list, grouped, or action")
+		.action((name, opts, cmd) => {
+			const json = cmd.optsWithGlobals().json;
+			try {
+				const root = resolveProjectRoot();
+				const result = generatePopover(root, name, opts);
 				emit(result, { json });
 			} catch (err) {
 				emit({ errors: [err.message] }, { json });
