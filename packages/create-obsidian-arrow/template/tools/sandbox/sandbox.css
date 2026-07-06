@@ -820,10 +820,9 @@ body {
 	align-items: center;
 	justify-content: center;
 }
-.oasbox-icon-preview-glyph svg {
-	width: var(--icon-xl) !important;
-	height: var(--icon-xl) !important;
-}
+/* The SVG's inline width/height attributes (set by buildSvg via the size token)
+   drive the preview size — no override here. The preview stage is 160×160px and
+   center-aligns the icon, so even xs (14px) is visible. */
 
 .oasbox-icon-preview-meta {
 	font-size: var(--font-ui-small);
