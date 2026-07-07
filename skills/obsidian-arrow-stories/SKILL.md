@@ -143,8 +143,12 @@ defineStories({
     /** Display title — always set explicitly; do not rely on filename derivation.
      *  Format: "Group / ComponentName" where ComponentName is PascalCase.
      *  Established groups (use these; don't invent new ones without good reason):
-     *    "Structural"  — layout and composition primitives (Button, ListItem, Popover, …)
-     *    "Popover"     — Button+Popover usage patterns (Picker)
+     *    "Structural"  — ALL primitives and composed components (Button, ListItem, Popover,
+     *                    SearchField, FilterInput, Tab, TabBar, …). Use this for anything
+     *                    that is a reusable building block, regardless of what it composes.
+     *    "Popover"     — Interactive Button+Popover usage PATTERNS (Picker). Not the Popover
+     *                    primitive itself — that lives in Structural. Use Popover/ for stories
+     *                    where the whole point is demonstrating the Button→open→Popover flow.
      *    "Controls"    — interactive form controls (Toggle)
      *    "Settings"    — settings-panel components (SettingsPanel)
      *    "Editor"      — editor/diff components (DiffViewer)
