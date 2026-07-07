@@ -17,6 +17,7 @@
  * .gitignore is vendored as _gitignore (npm omits .gitignore from tarballs;
  * the initializer restores it on scaffold).
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -179,6 +180,10 @@ synthesizePackageJson();
 		}
 	}
 	fs.writeFileSync(primitivesManifestPath, `${JSON.stringify(manifest, null, "\t")}\n`);
+	// Normalize formatting so biome's pre-commit hook never sees a diff.
+	execFileSync("pnpm", ["biome", "format", "--write", primitivesManifestPath], {
+		stdio: "inherit",
+	});
 }
 
 console.log(`Synced standalone template/ from ${path.relative(process.cwd(), sandboxRoot) || "."}`);
