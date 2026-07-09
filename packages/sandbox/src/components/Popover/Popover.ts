@@ -1,11 +1,11 @@
 import "./Popover.css";
-import { html, nextTick } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html, nextTick } from "@arrow-js/core";
 import { EmptyState } from "../EmptyState/EmptyState";
 import { ListItem } from "../ListItem/ListItem";
 import { SearchField } from "../SearchField/SearchField";
 import { SectionLabel } from "../SectionLabel/SectionLabel";
-import { type PopoverPosition, bindDismiss, placePopover } from "./controller";
+import { bindDismiss, type PopoverPosition, placePopover } from "./controller";
 
 export type { PopoverPosition } from "./controller";
 

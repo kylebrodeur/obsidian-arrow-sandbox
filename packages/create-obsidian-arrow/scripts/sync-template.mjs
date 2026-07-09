@@ -120,8 +120,8 @@ function synthesizePackageJson() {
 		dependencies: { ...sandboxPkg.dependencies },
 		devDependencies: {
 			...sandboxPkg.devDependencies,
-			husky: "^9.1.6",
-			"lint-staged": "^15.2.10",
+			husky: "^9.1.7",
+			"lint-staged": "^17.0.8",
 			oasbox: `^${oasboxPkg.version}`,
 		},
 		pnpm: { onlyBuiltDependencies: ["@biomejs/biome"] },

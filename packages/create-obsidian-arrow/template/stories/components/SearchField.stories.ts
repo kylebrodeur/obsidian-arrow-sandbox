@@ -1,5 +1,5 @@
-import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html, reactive } from "@arrow-js/core";
 import { SearchField } from "../../src/components/SearchField/SearchField";
 import { defineStories } from "../../tools/viewer/stories";
 

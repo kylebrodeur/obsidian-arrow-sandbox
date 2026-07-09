@@ -1,5 +1,5 @@
-import { component, html, reactive } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { component, html, reactive } from "@arrow-js/core";
 import { boundary } from "@arrow-js/framework";
 import { loadStatus } from "../data/loadStatus";
 import { ItemRow } from "./ItemRow";

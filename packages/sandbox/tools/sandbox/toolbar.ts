@@ -1,7 +1,7 @@
-import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { icon } from "../../src/components/icons";
-import { MIN_WIDTH, WIDTH_PRESETS, layoutState, pageState, setWidth } from "./layout";
+import { layoutState, MIN_WIDTH, pageState, setWidth, WIDTH_PRESETS } from "./layout";
 import { themeState, toggleTheme } from "./theme";
 
 /**

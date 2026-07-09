@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 
 /**
  * Obsidian-native checkbox toggle. `enabled` is a getter so the control tracks

@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { ItemRow } from "../../src/components/ItemRow";
 import { stories, storyPath } from "./discovery";
 

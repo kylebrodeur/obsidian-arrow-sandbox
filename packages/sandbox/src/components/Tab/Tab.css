@@ -32,7 +32,9 @@ button.oas-tab {
 	font-size: var(--font-ui-small);
 	white-space: nowrap;
 	cursor: pointer;
-	transition: background 80ms, color 80ms;
+	transition:
+		background 80ms,
+		color 80ms;
 }
 
 button.oas-tab:hover {

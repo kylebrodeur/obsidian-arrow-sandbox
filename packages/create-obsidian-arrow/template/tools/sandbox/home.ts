@@ -1,5 +1,5 @@
-import { component, html, reactive } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { component, html, reactive } from "@arrow-js/core";
 import { icon } from "../../src/components/icons";
 import { layoutState } from "./layout";
 import { themeState } from "./theme";

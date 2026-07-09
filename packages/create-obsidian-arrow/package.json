@@ -6,7 +6,11 @@
 	"bin": {
 		"create-obsidian-arrow": "index.mjs"
 	},
-	"files": ["index.mjs", "cli", "template"],
+	"files": [
+		"index.mjs",
+		"cli",
+		"template"
+	],
 	"scripts": {
 		"prepack": "node scripts/sync-template.mjs",
 		"test": "node --test test/**/*.test.mjs",
@@ -41,6 +45,6 @@
 	},
 	"dependencies": {
 		"chalk": "^5.6.2",
-		"commander": "^12.1.0"
+		"commander": "^15.0.0"
 	}
 }

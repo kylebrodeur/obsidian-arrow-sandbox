@@ -10,8 +10,8 @@
  * your real file content. The oas-shell-* classes handle the flex layout.
  */
 
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { DiffViewer } from "../../components/DiffViewer/DiffViewer";
 import "./DiffViewerView.css";
 

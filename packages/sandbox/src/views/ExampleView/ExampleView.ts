@@ -14,8 +14,8 @@
  *   oas-shell-view-footer  pinned bottom bar: input + action button
  */
 
-import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html, reactive } from "@arrow-js/core";
 import { Button } from "../../components/Button/Button";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { FilterInput } from "../../components/FilterInput/FilterInput";

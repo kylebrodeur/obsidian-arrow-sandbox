@@ -1,17 +1,17 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { Home } from "../sandbox/home";
 import { REFERENCE_FRAME_WIDTH, VIEW_DEFAULT_WIDTH } from "../sandbox/layout";
 import { ClassesPage } from "../viewer/ClassesPage";
 import { ComponentsIndex } from "../viewer/ComponentsIndex";
+import { findStory, storyPath } from "../viewer/discovery";
 import { IconPreviewCanvas } from "../viewer/IconPreviewCanvas";
 import { IconsPage } from "../viewer/IconsPage";
 import { ReferencePreviewCanvas } from "../viewer/ReferencePreviewCanvas";
 import { StoryPageCanvas, StoryPageDetails } from "../viewer/StoryPage";
+import { ViewerSidebar } from "../viewer/sidebar";
 import { TokensPage } from "../viewer/TokensPage";
 import { ViewsIndex } from "../viewer/ViewsIndex";
-import { findStory, storyPath } from "../viewer/discovery";
-import { ViewerSidebar } from "../viewer/sidebar";
 
 /**
  * Single route resolver, shared by every entry point (Arrow scaffold shape, so

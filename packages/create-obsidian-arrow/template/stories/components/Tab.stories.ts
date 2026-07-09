@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { Tab } from "../../src/components/Tab/Tab";
 import { defineStories } from "../../tools/viewer/stories";
 

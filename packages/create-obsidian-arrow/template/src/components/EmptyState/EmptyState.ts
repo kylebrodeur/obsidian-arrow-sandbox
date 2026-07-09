@@ -1,6 +1,6 @@
 import "./EmptyState.css";
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { icon } from "../icons";
 
 export interface EmptyStateOptions {

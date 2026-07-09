@@ -13,8 +13,9 @@
  * for icon design principles and templates. Custom icons should follow the same
  * 24×24 viewBox, currentColor stroke, rounded linecap/linejoin conventions.
  */
-import { html } from "@arrow-js/core";
+
 import type { ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import {
 	// Lucide Labs — experimental icons (https://lucide.dev/guide/lucide/advanced/with-lucide-lab)
 	copyText as LabCopyText,

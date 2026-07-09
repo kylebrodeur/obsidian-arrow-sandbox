@@ -1,10 +1,10 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { Frame } from "../sandbox/frame";
 import {
-	FRAME_DEFAULT_WIDTH,
 	applyDefaultFrameWidth,
 	applyDefaultWidth,
+	FRAME_DEFAULT_WIDTH,
 	layoutState,
 	pageState,
 	startResize,

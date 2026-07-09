@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 
 export interface ItemRowOptions {
 	/** Row title. A string renders once; a `() => string` getter tracks live state. */

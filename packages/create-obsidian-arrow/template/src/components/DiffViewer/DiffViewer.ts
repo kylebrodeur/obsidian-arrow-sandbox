@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { markdown } from "@codemirror/lang-markdown";
 import { MergeView } from "@codemirror/merge";
 import { EditorState } from "@codemirror/state";

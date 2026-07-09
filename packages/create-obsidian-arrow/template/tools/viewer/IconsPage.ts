@@ -1,7 +1,7 @@
 import { component, html, reactive } from "@arrow-js/core";
 import { iconNames, iconSvg } from "../../src/components/icons";
-import { copyText } from "./StoryPage";
 import { iconPreviewState } from "./iconPreview";
+import { copyText } from "./StoryPage";
 
 const state = reactive({ query: "" });
 

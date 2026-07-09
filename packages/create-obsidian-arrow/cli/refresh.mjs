@@ -3,13 +3,13 @@ import path from "node:path";
 import chalk from "chalk";
 import { detectPM } from "./detect-pm.mjs";
 import {
-	LIBRARY,
-	MANAGED,
 	classifyPrimitive,
 	copyTree,
 	ensureTemplate,
 	fail,
+	LIBRARY,
 	loadPrimitivesManifest,
+	MANAGED,
 	mergePackageJson,
 	templateDir,
 	walkFiles,

@@ -1,5 +1,5 @@
-import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html, reactive } from "@arrow-js/core";
 import { Popover } from "../Popover/Popover";
 import { SearchField } from "../SearchField/SearchField";
 

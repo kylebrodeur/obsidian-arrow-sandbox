@@ -1,5 +1,5 @@
-import { reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { reactive } from "@arrow-js/core";
 
 /**
  * Shared reactive state for the Preview-in-canvas feature on reference pages

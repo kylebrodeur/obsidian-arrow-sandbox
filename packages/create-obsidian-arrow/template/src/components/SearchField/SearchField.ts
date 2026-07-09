@@ -1,6 +1,6 @@
 import "./SearchField.css";
-import { html } from "@arrow-js/core";
 import type { ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { icon } from "../icons";
 
 export interface SearchFieldOptions {

@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { Toolbar } from "./toolbar";
 
 /**

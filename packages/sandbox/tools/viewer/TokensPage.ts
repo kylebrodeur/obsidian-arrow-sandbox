@@ -1,8 +1,8 @@
-import { component, html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { component, html, reactive } from "@arrow-js/core";
 import { themeState } from "../sandbox/theme";
-import { copyText } from "./StoryPage";
 import { previewState, setPreview } from "./referencePreview";
+import { copyText } from "./StoryPage";
 import type { TokenDecl } from "./token-utils";
 import { classifyValue, filterTokens, groupTokens } from "./token-utils";
 import { collectTokenDecls, resolveToken } from "./tokens";

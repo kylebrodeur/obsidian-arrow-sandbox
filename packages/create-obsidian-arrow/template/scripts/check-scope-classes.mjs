@@ -29,7 +29,7 @@ function walk(dir, ext, results = []) {
 
 // Collect all ancestor selector classes from CSS files in src/ and tools/
 // Pattern: .ancestor-class followed by whitespace and another selector
-const ancestorRe = /\.([\w-]+)\s+[.#\[a-zA-Z]/g;
+const ancestorRe = /\.([\w-]+)\s+[.#[a-zA-Z]/g;
 const cssFiles = [...walk(srcDir, ".css"), ...walk(toolsDir, ".css")];
 const ancestorClasses = new Map(); // class → [cssFile, ...]
 

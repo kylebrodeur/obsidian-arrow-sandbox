@@ -1,6 +1,6 @@
 import "./TabbedView.css";
-import { html } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { ItemRow } from "../../components/ItemRow";
 import { TabBar } from "../../components/TabBar/TabBar";

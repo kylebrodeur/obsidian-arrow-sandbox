@@ -1,6 +1,6 @@
 import { component, html } from "@arrow-js/core";
 import { iconSvg } from "../../src/components/icons";
-import { COLOR_OPTIONS, SIZE_OPTIONS, iconPreviewState } from "./iconPreview";
+import { COLOR_OPTIONS, iconPreviewState, SIZE_OPTIONS } from "./iconPreview";
 
 /**
  * Canvas component for the Icons reference page. Renders inside the right-side

@@ -1,6 +1,6 @@
 import "./SectionLabel.css";
-import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 
 /**
  * An uppercase caption labelling a group of rows — used by grouped popovers and

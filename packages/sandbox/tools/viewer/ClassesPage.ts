@@ -1,7 +1,7 @@
 import { component, html, reactive } from "@arrow-js/core";
-import { copyText } from "./StoryPage";
 import { classGroups } from "./obsidian-classes";
 import { previewState, setPreview } from "./referencePreview";
+import { copyText } from "./StoryPage";
 
 const state = reactive({ query: "" });
 

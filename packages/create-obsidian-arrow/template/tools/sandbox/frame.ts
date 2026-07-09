@@ -1,5 +1,5 @@
-import { html } from "@arrow-js/core";
 import type { ArrowExpression, ArrowTemplate } from "@arrow-js/core";
+import { html } from "@arrow-js/core";
 import { icon } from "../../src/components/icons";
 import { chromeState, startFrameResize, toggleFrameCollapsed } from "./layout";
 

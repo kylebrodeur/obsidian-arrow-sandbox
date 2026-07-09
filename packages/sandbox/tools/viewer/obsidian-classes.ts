@@ -1,5 +1,5 @@
-import { html, reactive } from "@arrow-js/core";
 import type { ArrowExpression } from "@arrow-js/core";
+import { html, reactive } from "@arrow-js/core";
 import { icon } from "../../src/components/icons";
 
 /**

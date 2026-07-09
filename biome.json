@@ -1,12 +1,10 @@
 {
-	"$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
-	"organizeImports": {
-		"enabled": true
-	},
+	"$schema": "https://biomejs.dev/schemas/2.5.3/schema.json",
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"suspicious": {
 				"noExplicitAny": "off"
 			}
@@ -25,12 +23,13 @@
 		}
 	},
 	"files": {
-		"ignore": [
-			"dist",
-			"node_modules",
-			"public",
-			"pnpm-lock.yaml",
-			"packages/create-obsidian-arrow/template"
+		"includes": [
+			"**",
+			"!**/dist",
+			"!**/node_modules",
+			"!**/public",
+			"!**/pnpm-lock.yaml",
+			"!**/packages/create-obsidian-arrow/template"
 		]
 	}
 }
