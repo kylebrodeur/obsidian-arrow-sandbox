@@ -24,4 +24,4 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: CI (lint + typecheck + test + build, all packages)
-        run: pnpm -r ci
+        run: pnpm -r run ci
